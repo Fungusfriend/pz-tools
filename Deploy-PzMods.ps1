@@ -11,9 +11,9 @@
   README etc. never reach the game or a Workshop upload.
 
 .EXAMPLE
-  .\Deploy-PzMod.ps1 MyModA                    # working tree -> dev profile
-  .\Deploy-PzMod.ps1 MyModA -Ref v1.2.0        # committed tag/branch/commit only (git archive)
-  .\Deploy-PzMod.ps1 MyModA, MyModB -DryRun    # show what would change
+  .\Deploy-PzMods.ps1 MyModA                    # working tree -> dev profile
+  .\Deploy-PzMods.ps1 MyModA -Ref v1.2.0        # committed tag/branch/commit only (git archive)
+  .\Deploy-PzMods.ps1 MyModA, MyModB -DryRun    # show what would change
 #>
 [CmdletBinding()]
 param(
@@ -23,8 +23,9 @@ param(
     # Git ref to deploy. Omit to deploy the working tree (including uncommitted edits).
     [string]$Ref,
 
-    # Folder containing the mod repos. Default: folder this script lives in.
-    [string]$ReposRoot = $PSScriptRoot,
+    # Folder containing the mod repos. Default: parent of the pz-tools folder this script lives in,
+    # so mod repos sit next to pz-tools (e.g. project-zomboid\MyModA).
+    [string]$ReposRoot = (Split-Path -Parent $PSScriptRoot),
 
     # Dev game profile, same value as the -cachedir launch option. Avoid spaces.
     [string]$CacheDir = 'D:\PZ-Dev',
