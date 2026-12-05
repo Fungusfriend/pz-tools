@@ -28,7 +28,7 @@ param(
     [string]$ReposRoot = (Split-Path -Parent $PSScriptRoot),
 
     # Dev game profile, same value as the -cachedir launch option. Avoid spaces.
-    [string]$CacheDir = 'D:\PZ-Dev',
+    [string]$CacheDir = 'C:\Development\PZ-Dev',
 
     [switch]$DryRun
 )
