@@ -107,6 +107,9 @@ Set Hunger to about 20 in the debugger and spawn a large uncooked item (canned f
 The debugger's Eaten Food Timer control doesn't stick in multiplayer: a changed value goes back. To get a high timer (e.g. for
 the Split menu case), eat to it instead, such as with Gorge. Reading the value works.
 
+Vanilla sound bugs, not mod bugs (see `PZ-NOTES.md`): opening a can while depressed takes longer but the sound stays the
+same length, and some foods (e.g. canned chili) make no sound when eaten.
+
 - [x] **Sandbox sync.** Snack's tooltip reads `Hunger: -5`, not `-10`. If it says -10, the client didn't get the server's
       SnackMax.
 - [x] **Odd fraction accepted.** Eat Dine and note its tooltip value N. Hunger drops by about N, and the item loses about N.
@@ -117,36 +120,50 @@ the Split menu case), eat to it instead, such as with Gorge. Reading the value w
 - [x] **Consume label.** At high hunger with a small item, the only option reads Consume and eats all of it.
 - [x] **Open and Eat.** On an unopened can, Open and Eat → Dine opens the can and eats Dine's amount. Relog: an opened can
       with the remainder is left in your inventory.
-- [x] **Cancel mid-bite.** Start Gorge and walk away halfway. Relog: hunger and the item match what was eaten before the cancel.
+- [x] **Cancel mid-bite.** Start Gorge and press Esc halfway. Relog: hunger and the item match what was eaten before the cancel.
 - [x] **Drinkable food.** On canned milk or a hot drink (an item whose option is "Drink"), the menu shows Chug / Gulp / Sip
       with the same amounts.
 - [x] **Stuffed block.** While Stuffed, vanilla still blocks eating. The menu either doesn't appear or is greyed out, the
       same as without the mod.
+- [x] **Taste.** Listed last; its tooltip reads `Hunger: -1`. It takes about 14.5 s (3 eating loops), finishes normally,
+      and the item's shown hunger drops by 1. Relog: still 1 lower. On drinkable food it takes about 11 s.
+- [x] **Taste with Open and Eat.** On an unopened can, Open and Eat → Taste opens the can and eats a token bite. In
+      multiplayer the server queues this eat itself, so it takes vanilla's short eating time, not 14.5 s, and eats a whole
+      percentage of the can (shown hunger 1 or 2 lower). Both expected. Relog: the opened can keeps the reduced amount.
+- [x] **"(all of it)".** On an item with less left than an option eats (e.g. a nearly finished can), that option's tooltip
+      ends in `(all of it)` and eating it leaves nothing. Relog: the item is gone.
 
 ## Sip, Gulp, Chug
 
-Set Thirst high in the debugger and use a full water bottle.
+Set Thirst high in the debugger and use a full non-water container: a Carton of Milk (`Base.Milk`, 1 L) is best. Water is
+auto-drunk when the character is thirsty, which drains the container between checks. Whiskey (`Base.Whiskey`, 1 L) also
+works, but it makes the character drunk, and moodle slowdowns change drink times.
 
-- [ ] **Sandbox sync.** Sip's tooltip shows 30 ml.
-- [ ] **Duration.** With rate 50 ml/s, a 200 ml Gulp should take about 4 s, but MinDrinkTime is 5, so it takes 5 s. Time it.
+- [x] **Sandbox sync.** Sip's tooltip shows 30 ml.
+- [x] **Duration.** With rate 50 ml/s, a 200 ml Gulp should take about 4 s, but MinDrinkTime is 5, so it takes 5 s. Time it.
       It must last the whole time and finish normally, not end early, rubber-band or restart. An action that ends early
       means the server is using the vanilla duration instead of the shared file.
-- [ ] **Long drink.** Chug 1000 ml: about 20 s at 50 ml/s. The progress bar runs to the end without being interrupted.
-- [ ] **Amount.** After each drink, relog. The bottle's remaining ml matches the amount drunk, and Thirst dropped to match.
-- [ ] **Cancel mid-drink.** Walk away halfway through a Chug. Relog: the bottle lost only part of the drink, matching the
+- [x] **Long drink.** Chug 1000 ml: about 20 s at 50 ml/s. The progress bar runs to the end without being interrupted.
+- [x] **Amount.** After each drink, relog. The container's remaining ml matches the amount drunk, and Thirst dropped to
+      match.
+- [x] **Cancel mid-drink.** Press Esc halfway through a Chug. Relog: the container lost only part of the drink, matching the
       client's view before the relog.
+- [x] **Taste.** Listed last; its tooltip reads `Drinks 10 ml.` and `A slow, savoring drink.` It takes about 14.5 s
+      whatever DrinkRate and MinDrinkTime say, and finishes normally. Relog: the container is 10 ml lower.
+- [x] **"(all of it)".** Drink the container down to about 150 ml. Chug's tooltip reads `Drinks 150 ml (all of it).` (Gulp
+      is hidden: it would drink no less than Chug). Chug empties it. Relog: still empty.
 - [ ] **Lag.** Optional. Repeat the Duration case with a second client connected, or over a slower link. It must not desync.
 
 ## Both mods together
 
-- [ ] Canned milk shows snack-dine-gorge's Chug / Gulp / Sip (drinkable food) and a water bottle shows sip-gulp-chug's.
+- [x] Canned milk shows snack-dine-gorge's Chug / Gulp / Sip (drinkable food) and a water bottle shows sip-gulp-chug's.
       Neither menu shows duplicate or vanilla options.
 
 ## Results
 
 | Build | Server type | Date | Pass / fail | Notes |
 |---|---|---|---|---|
-|  |  |  |  |  |
+| 26486631 (game), 26486687 (server) | Dedicated | 2026-12-06 | Pass | Optional Lag case not run. |
 
 ## If something fails
 
