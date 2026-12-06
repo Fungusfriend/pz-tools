@@ -4,7 +4,7 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later).
 
 | Script | What it does |
 | --- | --- |
-| `Deploy-PzMods.ps1` | Deploys mod repos into a dev game profile (`-cachedir`), never the play profile. See the help at the top of the script. |
+| `Deploy-PzMods.ps1` | Deploys mod repos into the dev game and dev server profiles (`-cachedir`), never the play profile. See the help at the top of the script. |
 | `Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
 
 ## Dump-PzBytecode.ps1
