@@ -6,7 +6,10 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 ## Layout
 - Each mod is its own repo next to `pz-tools`, e.g. `project-zomboid\<ModName>\`.
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
-- Deploy to the dev game profile with `pz-tools\Deploy-PzMods.ps1 <ModName>` (copies into `-cachedir`, never the play profile).
+- Deploy with `pz-tools\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
+  dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
+- Dedicated server: debug mode is the JVM property `-Ddebug`, not a game argument, and `StartServer64.bat` forwards only two
+  arguments, so launch `java.exe` directly. See `MP-TEST-CHECKLIST.md` for the shortcut.
 
 ## Reading the game's Java code
 - Use `pz-tools\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua
@@ -25,3 +28,7 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 - **Sandbox options: "Apply Changes" in the debug menu is unreliable.** Changed values may not take effect
   until the game is restarted. When testing anything that depends on sandbox options, restart the game after
   changing them. Don't conclude code is broken (or working) based on a sandbox change applied mid-session.
+- **`NoSuchFileException ... \media\AnimSets` (or `\media\actiongroups`) in console.txt is harmless.** At startup,
+  `AdvancedAnimator.loadModMedia` walks those two folders in every mod version folder (`common`, `42`) without
+  checking they exist, and logs a stack trace for each missing one. Every mod without custom animations gets four of
+  these. Not a mod bug; don't add empty folders to silence it.
