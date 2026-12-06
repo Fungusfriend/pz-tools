@@ -28,3 +28,7 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 - **Sandbox options: "Apply Changes" in the debug menu is unreliable.** Changed values may not take effect
   until the game is restarted. When testing anything that depends on sandbox options, restart the game after
   changing them. Don't conclude code is broken (or working) based on a sandbox change applied mid-session.
+- **`NoSuchFileException ... \media\AnimSets` (or `\media\actiongroups`) in console.txt is harmless.** At startup,
+  `AdvancedAnimator.loadModMedia` walks those two folders in every mod version folder (`common`, `42`) without
+  checking they exist, and logs a stack trace for each missing one. Every mod without custom animations gets four of
+  these. Not a mod bug; don't add empty folders to silence it.
