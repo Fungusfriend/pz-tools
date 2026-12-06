@@ -115,12 +115,12 @@ the Split menu case), eat to it instead, such as with Gorge. Reading the value w
       Full to Bursting shows. Relog: the moodle and timer are still there.
 - [x] **Split menu.** At hunger 0 with the timer at 2400 or more, the menu shows Gorge and Light Gorge only.
 - [x] **Consume label.** At high hunger with a small item, the only option reads Consume and eats all of it.
-- [ ] **Open and Eat.** On an unopened can, Open and Eat → Dine opens the can and eats Dine's amount. Relog: an opened can
+- [x] **Open and Eat.** On an unopened can, Open and Eat → Dine opens the can and eats Dine's amount. Relog: an opened can
       with the remainder is left in your inventory.
-- [ ] **Cancel mid-bite.** Start Gorge and walk away halfway. Relog: hunger and the item match what was eaten before the cancel.
-- [ ] **Drinkable food.** On canned milk or a hot drink (an item whose option is "Drink"), the menu shows Chug / Gulp / Sip
+- [x] **Cancel mid-bite.** Start Gorge and walk away halfway. Relog: hunger and the item match what was eaten before the cancel.
+- [x] **Drinkable food.** On canned milk or a hot drink (an item whose option is "Drink"), the menu shows Chug / Gulp / Sip
       with the same amounts.
-- [ ] **Stuffed block.** While Stuffed, vanilla still blocks eating. The menu either doesn't appear or is greyed out, the
+- [x] **Stuffed block.** While Stuffed, vanilla still blocks eating. The menu either doesn't appear or is greyed out, the
       same as without the mod.
 
 ## Sip, Gulp, Chug
