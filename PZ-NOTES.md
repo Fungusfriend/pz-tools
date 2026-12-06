@@ -32,3 +32,6 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
   `AdvancedAnimator.loadModMedia` walks those two folders in every mod version folder (`common`, `42`) without
   checking they exist, and logs a stack trace for each missing one. Every mod without custom animations gets four of
   these. Not a mod bug; don't add empty folders to silence it.
+- **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
+  hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it
+  (e.g. Gorge), or test that case in single player, where the control works. Reading the value is fine.

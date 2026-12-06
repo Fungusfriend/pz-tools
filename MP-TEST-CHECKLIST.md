@@ -97,27 +97,30 @@ your stats then come from the server, so a value only the client changed shows u
 
 ## Both mods
 
-- [ ] Joining shows no Lua errors in either console. Search for `SnackDineGorge`, `SipGulpChug`, `ERROR` and `tried to call nil`.
-- [ ] The Sandbox Options page, viewed from the client in admin, shows the values set on the server.
+- [x] Joining shows no Lua errors in either console. Search for `SnackDineGorge`, `SipGulpChug`, `ERROR` and `tried to call nil`.
+- [x] The Sandbox Options page, viewed from the client in admin, shows the values set on the server.
 
 ## Snack, Dine, Gorge
 
 Set Hunger to about 20 in the debugger and spawn a large uncooked item (canned food holds about 50 hunger once opened).
 
-- [ ] **Sandbox sync.** Snack's tooltip reads `Hunger: -5`, not `-10`. If it says -10, the client didn't get the server's
+The debugger's Eaten Food Timer control doesn't stick in multiplayer: a changed value goes back. To get a high timer (e.g. for
+the Split menu case), eat to it instead, such as with Gorge. Reading the value works.
+
+- [x] **Sandbox sync.** Snack's tooltip reads `Hunger: -5`, not `-10`. If it says -10, the client didn't get the server's
       SnackMax.
-- [ ] **Odd fraction accepted.** Eat Dine and note its tooltip value N. Hunger drops by about N, and the item loses about N.
+- [x] **Odd fraction accepted.** Eat Dine and note its tooltip value N. Hunger drops by about N, and the item loses about N.
       Relog: the item still shows the reduced amount, not snapped to ¼ / ½ / all and not refilled.
-- [ ] **Timer.** After Dine the Eaten Food Timer is about 2400 (±300) and no moodle shows. After Gorge it is about 7900 and
+- [x] **Timer.** After Dine the Eaten Food Timer is about 2400 (±300) and no moodle shows. After Gorge it is about 7900 and
       Full to Bursting shows. Relog: the moodle and timer are still there.
-- [ ] **Split menu.** At hunger 0 with the timer at 2400 or more, the menu shows Gorge and Light Gorge only.
-- [ ] **Consume label.** At high hunger with a small item, the only option reads Consume and eats all of it.
-- [ ] **Open and Eat.** On an unopened can, Open and Eat → Dine opens the can and eats Dine's amount. Relog: an opened can
+- [x] **Split menu.** At hunger 0 with the timer at 2400 or more, the menu shows Gorge and Light Gorge only.
+- [x] **Consume label.** At high hunger with a small item, the only option reads Consume and eats all of it.
+- [x] **Open and Eat.** On an unopened can, Open and Eat → Dine opens the can and eats Dine's amount. Relog: an opened can
       with the remainder is left in your inventory.
-- [ ] **Cancel mid-bite.** Start Gorge and walk away halfway. Relog: hunger and the item match what was eaten before the cancel.
-- [ ] **Drinkable food.** On canned milk or a hot drink (an item whose option is "Drink"), the menu shows Chug / Gulp / Sip
+- [x] **Cancel mid-bite.** Start Gorge and walk away halfway. Relog: hunger and the item match what was eaten before the cancel.
+- [x] **Drinkable food.** On canned milk or a hot drink (an item whose option is "Drink"), the menu shows Chug / Gulp / Sip
       with the same amounts.
-- [ ] **Stuffed block.** While Stuffed, vanilla still blocks eating. The menu either doesn't appear or is greyed out, the
+- [x] **Stuffed block.** While Stuffed, vanilla still blocks eating. The menu either doesn't appear or is greyed out, the
       same as without the mod.
 
 ## Sip, Gulp, Chug
