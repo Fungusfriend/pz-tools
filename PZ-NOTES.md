@@ -8,6 +8,19 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
 - Deploy to the dev game profile with `pz-tools\Deploy-PzMods.ps1 <ModName>` (copies into `-cachedir`, never the play profile).
 
+## Reading the game's Java code
+- Use `pz-tools\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua
+  that calls them. Don't guess Java API names from memory: they change between builds.
+- Quick lookup: `.\Dump-PzBytecode.ps1 -Class IsoPlayer -SignaturesOnly` prints one class to the console
+  (partial names like `IsoGameCharacter.Location` work). Drop `-SignaturesOnly` to see method bytecode.
+- Full dump: `.\Dump-PzBytecode.ps1` writes every `zombie.*` class to `C:\Development\PZ-Bytecode\build-<Steam build id>\`,
+  one `.txt` per class plus `_index.txt` (one declaration per line). Search that folder instead of re-dumping;
+  check `_dump-info.txt` for the build id, and re-run after a game update (old builds stay for diffing).
+- Build 42 marks Lua-exposed classes with `@zombie.UsedFromLua`; search the dump for it to see what Lua can reach.
+- The dump is the game's code: never commit it to a mod repo or publish it.
+- No JDK is installed and none is needed: `PzJavap.cs` is compiled by Windows PowerShell 5.1, so edits to it
+  must stay C# 5 (no `$""`, `?.`, `=>` members, `out var`). Start a new PowerShell process to pick up edits.
+
 ## In-game testing gotchas
 - **Sandbox options: "Apply Changes" in the debug menu is unreliable.** Changed values may not take effect
   until the game is restarted. When testing anything that depends on sandbox options, restart the game after
