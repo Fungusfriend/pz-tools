@@ -8,8 +8,16 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
 - Deploy with `pz-tools\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
   dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
+- Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
+  folders, then set the user environment variable `PZ_DEV_ROOT` (or change the default in `pz-tools\PzPaths.ps1`) and
+  fix the `-cachedir` paths in the launch shortcuts. Scripts stop with an error if the root doesn't exist. Docs show
+  the default paths.
 - Dedicated server: debug mode is the JVM property `-Ddebug`, not a game argument, and `StartServer64.bat` forwards only two
   arguments, so launch `java.exe` directly. See `MP-TEST-CHECKLIST.md` for the shortcut.
+- Two players on one PC: run the server and both clients without Steam (`-Dzomboid.steam=0` / `-nosteam`). See
+  `MP-TWO-CLIENTS.md`. Non-Steam mode loads mods only from `<profile>\mods\<ModId>`, never `<profile>\Workshop`, so deploy
+  with `Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop mods for those
+  profiles: `Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to copy).
 
 ## Reading the game's Java code
 - Use `pz-tools\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua

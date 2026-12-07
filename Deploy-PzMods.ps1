@@ -13,11 +13,20 @@
   Each mod goes to <CacheDir>\Workshop\<repo> for every CacheDir: by default the dev game profile and the
   dev dedicated server profile. The client and a Steam-mode server both load mods from there.
 
+  -NoSteam is for the game and server started without Steam (-nosteam, -Dzomboid.steam=0), which read
+  <CacheDir>\mods\<ModId> and ignore the Workshop folder. Each Contents\mods\<ModId> folder is mirrored to
+  <CacheDir>\mods\<ModId>; workshop.txt and preview.png are not copied. The default targets are separate
+  non-Steam profiles (two clients and a server), so a profile never holds the same mod in both places.
+
+  Default profiles are under the dev root (see PzPaths.ps1): -DevRoot, else $env:PZ_DEV_ROOT, else C:\Development.
+
 .EXAMPLE
   .\Deploy-PzMods.ps1 MyModA                    # working tree -> dev game and dev server profiles
-  .\Deploy-PzMods.ps1 MyModA -CacheDir C:\Development\PZ-Dev   # dev game profile only
+  .\Deploy-PzMods.ps1 MyModA -CacheDir D:\Dev\PZ-Dev  # one profile, any path
   .\Deploy-PzMods.ps1 MyModA -Ref v1.2.0        # committed tag/branch/commit only (git archive)
   .\Deploy-PzMods.ps1 MyModA, MyModB -DryRun    # show what would change
+  .\Deploy-PzMods.ps1 MyModA -NoSteam           # -> non-Steam client A, client B and server profiles
+  .\Deploy-PzMods.ps1 MyModA -DevRoot D:\Dev    # default profiles, under another root
 #>
 [CmdletBinding()]
 param(
@@ -31,14 +40,34 @@ param(
     # so mod repos sit next to pz-tools (e.g. project-zomboid\MyModA).
     [string]$ReposRoot = (Split-Path -Parent $PSScriptRoot),
 
-    # Dev profiles, same values as the -cachedir launch option: the game, then the dedicated server.
-    # Avoid spaces.
-    [string[]]$CacheDir = @('C:\Development\PZ-Dev', 'C:\Development\PZ-Dev-Server'),
+    # Dev profiles, same values as the -cachedir launch option. Avoid spaces.
+    # Default: the game and the dedicated server; with -NoSteam, the non-Steam clients A and B and server.
+    [string[]]$CacheDir,
+
+    # Deploy to <CacheDir>\mods\<ModId> for the game and server started without Steam.
+    [switch]$NoSteam,
+
+    # Folder holding the default dev profiles. Default: $env:PZ_DEV_ROOT, else C:\Development (PzPaths.ps1).
+    # Ignored when -CacheDir is given.
+    [string]$DevRoot,
 
     [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
+
+. (Join-Path $PSScriptRoot 'PzPaths.ps1')
+
+if (-not $CacheDir) {
+    $root = Get-PzDevRoot $DevRoot
+    if ($NoSteam) {
+        $CacheDir = @((Get-PzDevPath $root NoSteamA), (Get-PzDevPath $root NoSteamB),
+                      (Get-PzDevPath $root NoSteamServer))
+    }
+    else {
+        $CacheDir = @((Get-PzDevPath $root Game), (Get-PzDevPath $root Server))
+    }
+}
 
 # --- Guard: never deploy into the play profile -------------------------------
 # Every target is checked before anything is copied.
@@ -50,6 +79,15 @@ $targets = @(foreach ($c in $CacheDir) {
     }
     $t
 })
+
+# A mirror into a junction or symbolic link would write into its target (e.g. Steam's Workshop download made
+# available by Link-PzWorkshopMods.ps1) and /MIR would delete files there.
+function Assert-NotLink([string]$Path, [string]$Name) {
+    if (Test-PzReparsePoint $Path) {
+        throw "[$Name] $Path is a link (to $(Get-PzLinkTarget $Path)). Refusing to write through it. " +
+              "Remove it first, e.g. .\Link-PzWorkshopMods.ps1 <item id> -Remove."
+    }
+}
 
 function Test-WorkshopId([string]$Path) {
     (Test-Path -LiteralPath $Path) -and
@@ -85,9 +123,41 @@ foreach ($m in $Mod) {
             Write-Host "[$m] Deploying working tree"
         }
 
+        $rcArgs = @('/MIR', '/XD', '.git', '.vscode', '.idea', '/XF', 'Thumbs.db', 'desktop.ini',
+                    '/NJH', '/NP', '/NDL')
+        if ($DryRun) { $rcArgs += '/L' }
+
+        $modIds = @(Get-ChildItem -LiteralPath (Join-Path $from 'Contents\mods') -Directory |
+                    Select-Object -ExpandProperty Name)
+        if ($modIds.Count -eq 0) { throw "[$m] Contents\mods has no mod folders." }
+
         foreach ($target in $targets) {
+            if ($NoSteam) {
+                # --- Non-Steam: Contents\mods\<ModId> -> <CacheDir>\mods\<ModId> -------
+                # Mirror each mod folder on its own, so other mods in <CacheDir>\mods are left alone.
+                if (Test-Path -LiteralPath (Join-Path $target "Workshop\$m")) {
+                    Write-Warning "[$m] $target\Workshop\$m also exists: the profile has this mod twice in Steam mode."
+                }
+                foreach ($id in $modIds) {
+                    $dst = Join-Path $target "mods\$id"
+                    Write-Host "[$m] -> $dst"
+                    Assert-NotLink $dst $m
+                    robocopy (Join-Path $from "Contents\mods\$id") $dst @rcArgs
+                    if ($LASTEXITCODE -ge 8) { throw "[$m] robocopy failed (exit $LASTEXITCODE)." }
+                }
+                continue
+            }
+
+            foreach ($id in $modIds) {
+                if (Test-Path -LiteralPath (Join-Path $target "mods\$id")) {
+                    Write-Warning "[$m] $target\mods\$id also exists: the profile has mod $id twice."
+                }
+            }
+
             $dst = Join-Path $target "Workshop\$m"
             Write-Host "[$m] -> $dst"
+            Assert-NotLink $dst $m
+            Assert-NotLink (Join-Path $dst 'Contents') $m
 
             # --- Guard: don't drop the Workshop item id -----------------------
             # After the first upload the game writes id=<n> into the deployed workshop.txt.
@@ -99,9 +169,6 @@ foreach ($m in $Mod) {
             }
 
             # --- Mirror Contents\ --------------------------------------------
-            $rcArgs = @('/MIR', '/XD', '.git', '.vscode', '.idea', '/XF', 'Thumbs.db', 'desktop.ini',
-                        '/NJH', '/NP', '/NDL')
-            if ($DryRun) { $rcArgs += '/L' }
             robocopy (Join-Path $from 'Contents') (Join-Path $dst 'Contents') @rcArgs
             if ($LASTEXITCODE -ge 8) { throw "[$m] robocopy failed (exit $LASTEXITCODE)." }
 

@@ -16,7 +16,7 @@
   The output is the game's code: keep it for your own reference, do not commit or redistribute it.
 
 .EXAMPLE
-  .\Dump-PzBytecode.ps1                                   # all zombie.* classes -> C:\Development\PZ-Bytecode\build-<id>
+  .\Dump-PzBytecode.ps1                                   # all zombie.* classes -> <dev root>\PZ-Bytecode\build-<id>
 .EXAMPLE
   .\Dump-PzBytecode.ps1 -Class IsoPlayer                  # print one class to the console
 .EXAMPLE
@@ -44,8 +44,13 @@ param(
     [string[]]$Exclude = @(),
 
     # Root folder for dumps. Each build gets its own subfolder.
+    # Default: PZ-Bytecode under the dev root (-DevRoot, else $env:PZ_DEV_ROOT, else C:\Development; PzPaths.ps1).
     [Parameter(ParameterSetName = 'All')]
-    [string]$OutDir = 'C:\Development\PZ-Bytecode',
+    [string]$OutDir,
+
+    # Folder holding the dev folders. Ignored when -OutDir is given.
+    [Parameter(ParameterSetName = 'All')]
+    [string]$DevRoot,
 
     # Declarations only (no bytecode). Much smaller, good for browsing the API.
     [switch]$SignaturesOnly,
@@ -59,6 +64,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+. (Join-Path $PSScriptRoot 'PzPaths.ps1')
+# -Class prints to the console and needs no output folder.
+if ($PSCmdlet.ParameterSetName -eq 'All' -and -not $OutDir) { $OutDir = Get-PzDevPath (Get-PzDevRoot $DevRoot) Bytecode }
 
 # --- Compile the disassembler ------------------------------------------------
 if (-not ('PzTools.Javap' -as [type])) {
