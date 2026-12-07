@@ -72,7 +72,7 @@ Start the clients from these shortcuts, not from Steam: Steam's Play button star
    - `Open=true` lets any username join and creates the account on first login, so there's no second account to set up.
      It's safe only while the server can't be reached from outside your network: `UPnP=false`, no port forwarding,
      and a network you trust. Otherwise use `Open=false` and add the second account (step 4).
-   - Leave `Mods=` empty to reproduce a vanilla bug first, then add the mod and restart the server.
+   - Leave `Mods=` empty first to get a baseline of vanilla behavior, then add the mod and restart the server.
 
    Set sandbox values in `servertest_SandboxVars.lua` the same way as in `MP-TEST-SETUP.md` (test values are in each mod's `TESTING.md`).
 4. **Second account** (only with `Open=false`). Start the server and type (the console doesn't echo; type blind and
