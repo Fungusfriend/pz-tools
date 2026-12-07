@@ -6,6 +6,8 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 ## Layout
 - Each mod is its own repo next to `pz-tools`, e.g. `project-zomboid\<ModName>\`.
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
+- Each mod's in-game test cases, sandbox test values and results table go in its own `TESTING.md`. General multiplayer
+  setup and test practice stay in `pz-tools\MP-TEST-SETUP.md` (and `MP-TWO-CLIENTS.md`).
 - Deploy with `pz-tools\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
   dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
@@ -13,7 +15,7 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
   fix the `-cachedir` paths in the launch shortcuts. Scripts stop with an error if the root doesn't exist. Docs show
   the default paths.
 - Dedicated server: debug mode is the JVM property `-Ddebug`, not a game argument, and `StartServer64.bat` forwards only two
-  arguments, so launch `java.exe` directly. See `MP-TEST-CHECKLIST.md` for the shortcut.
+  arguments, so launch `java.exe` directly. See `MP-TEST-SETUP.md` for the shortcut.
 - Two players on one PC: run the server and both clients without Steam (`-Dzomboid.steam=0` / `-nosteam`). See
   `MP-TWO-CLIENTS.md`. Non-Steam mode loads mods only from `<profile>\mods\<ModId>`, never `<profile>\Workshop`, so deploy
   with `Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop mods for those
