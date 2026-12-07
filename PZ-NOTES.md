@@ -8,6 +8,9 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
 - Each mod's in-game test cases, sandbox test values and results table go in its own `TESTING.md`. General multiplayer
   setup and test practice stay in `pz-tools\MP-TEST-SETUP.md` (and `MP-TWO-CLIENTS.md`).
+- Workshop page: the `description=` lines of the mod's `workshop.txt`, written and maintained per
+  `pz-tools\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
+  page with `workshop.txt`, so never edit the page on Steam only.
 - Deploy with `pz-tools\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
   dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
