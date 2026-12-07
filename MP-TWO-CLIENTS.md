@@ -6,11 +6,13 @@ Steam allows one game session per account, and a Steam-mode server doesn't accep
 Non-Steam mode reads mods from `<profile>\mods\<ModId>` and ignores `<profile>\Workshop`. That's why it uses its own
 profiles, separate from the Steam dev profiles (`PZ-Dev`, `PZ-Dev-Server`), so no profile holds a mod in both places.
 
-| Role | Profile (`-cachedir`) |
-|---|---|
-| Server | `C:\Development\PZ-Dev-Server-NoSteam` |
-| Client A | `C:\Development\PZ-Dev-NoSteam-A` |
-| Client B | `C:\Development\PZ-Dev-NoSteam-B` |
+| Role | Profile (`-cachedir`) | Account |
+|---|---|---|
+| Server | `C:\Development\PZ-Dev-Server-NoSteam` | |
+| Client A | `C:\Development\PZ-Dev-NoSteam-A` | `admin`, debug mode |
+| Client B | `C:\Development\PZ-Dev-NoSteam-B` | `tester2`, ordinary player, no debug mode |
+
+Client B is a non-admin on purpose: it sees the game the way a normal player does (no admin powers, no debug menus).
 
 Memory: each client takes 3 GB (`-Xmx3072m` from `ProjectZomboid64.json`) and the server 4 GB. Allow about 12 GB free.
 Run the clients windowed at a low resolution, side by side.
@@ -38,8 +40,18 @@ Desktop → New → Shortcut, then fix **Start in** in the shortcut's Properties
   ```
 - Start in: `"C:\Games\Steam\steamapps\common\ProjectZomboid"`
 
-**Client B**
-- The same with `PZ-Dev-NoSteam-B`.
+**Client B** (no `-debug`)
+- Target:
+  ```
+  "C:\Games\Steam\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -nosteam -cachedir=C:\Development\PZ-Dev-NoSteam-B
+  ```
+- Start in: `"C:\Games\Steam\steamapps\common\ProjectZomboid"`
+- Why no `-debug`: a client started in debug mode may only join if its account's role has the `ConnectWithDebug`
+  capability, which by default only moderators and admins have. Otherwise it gets "Debug connection is not allowed for
+  non admin." (`ConnectToServerState.TestTCP`, build 42). Without debug mode, B has no Lua console or debug menu: run
+  debug actions from A or the server console. B's errors still go to its `console.txt`.
+- Making `tester2` a moderator (`setaccesslevel "tester2" "moderator"`) would let B use `-debug`, but then it's no
+  longer testing as an ordinary player.
 
 Start the clients from these shortcuts, not from Steam: Steam's Play button starts a Steam-mode game.
 
@@ -109,9 +121,16 @@ disk space, and all three load the same files. Then add the mod ids to `Mods=` (
 
 ## Useful server console commands
 
-- `teleportto "tester2" 10000,10000,0` / `teleport "tester2" "admin"`: move a player away and back.
+- `teleportto "admin" 10000,10000,0` / `teleport "admin" "tester2"`: move a player away and back.
+- `invisibleplayer "admin" -true` / `-false`: hide a player from ordinary players (`/invisible` toggles it from the
+  admin's own chat).
 - `adduser "<name>" "<password>"`: add a whitelisted account.
 - `quit`: save and stop.
+
+**Staff clients get everyone's updates.** A client whose role ranks above a player's (or is admin) gets that player's
+movement updates every 2 s from anywhere on the map. An ordinary player only gets updates from players in its loaded
+area and visible to it. So anything that depends on a player going out of range, invisible or timing out (5 s without
+updates) only happens on an ordinary player's client: make client B the viewer for those tests.
 
 To simulate a lag spike on one client, suspend its process: Resource Monitor → CPU → right-click its
 `ProjectZomboid64.exe` → Suspend process, then Resume. Both clients have the same process name: find B's PID in Task

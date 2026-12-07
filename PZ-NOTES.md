@@ -47,6 +47,9 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
   - Opening canned food while depressed (Unhappy moodle) takes longer, but the opening sound stays the normal length, so
     it ends before the action does.
   - Some foods, such as canned chili, play no sound when eaten.
+- **Multiplayer: a client started with `-debug` can't join as an ordinary player.** It fails with "Debug connection is
+  not allowed for non admin." unless the account's role has the `ConnectWithDebug` capability (moderator and up by
+  default). Start non-admin test clients without `-debug`.
 - **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
   hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it
   (e.g. Gorge), or test that case in single player, where the control works. Reading the value is fine.
