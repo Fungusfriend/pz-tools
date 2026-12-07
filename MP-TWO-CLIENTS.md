@@ -28,7 +28,7 @@ Desktop → New → Shortcut, then fix **Start in** in the shortcut's Properties
   "C:\Games\Steam\steamapps\common\Project Zomboid Dedicated Server\jre64\bin\java.exe" -Ddebug -Dzomboid.steam=0 -Xmx4g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -cachedir=C:\Development\PZ-Dev-Server-NoSteam
   ```
 - Start in: `"C:\Games\Steam\steamapps\common\Project Zomboid Dedicated Server"`
-- The same as the Steam-mode server shortcut in `MP-TEST-CHECKLIST.md`, except `-Dzomboid.steam=0` and the profile.
+- The same as the Steam-mode server shortcut in `MP-TEST-SETUP.md`, except `-Dzomboid.steam=0` and the profile.
   Steam doesn't need to be running.
 
 **Client A**
@@ -62,7 +62,7 @@ Start the clients from these shortcuts, not from Steam: Steam's Play button star
      and a network you trust. Otherwise use `Open=false` and add the second account (step 4).
    - Leave `Mods=` empty to reproduce a vanilla bug first, then add the mod and restart the server.
 
-   Set sandbox values in `servertest_SandboxVars.lua` the same way as in `MP-TEST-CHECKLIST.md`.
+   Set sandbox values in `servertest_SandboxVars.lua` the same way as in `MP-TEST-SETUP.md` (test values are in each mod's `TESTING.md`).
 4. **Second account** (only with `Open=false`). Start the server and type (the console doesn't echo; type blind and
    press Enter):
    ```
