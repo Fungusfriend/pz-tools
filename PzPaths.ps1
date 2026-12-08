@@ -16,6 +16,7 @@ $PzDevFolders = @{
     Server        = 'PZ-Dev-Server'           # Steam dev dedicated server profile
     NoSteamA      = 'PZ-Dev-NoSteam-A'        # non-Steam client A
     NoSteamB      = 'PZ-Dev-NoSteam-B'        # non-Steam client B
+    NoSteamC      = 'PZ-Dev-NoSteam-C'        # non-Steam client C, optional (see Get-PzNoSteamClients)
     NoSteamServer = 'PZ-Dev-Server-NoSteam'   # non-Steam dedicated server
     Bytecode      = 'PZ-Bytecode'             # Dump-PzBytecode.ps1 output
 }
@@ -79,4 +80,13 @@ function Get-PzLinkTarget([string]$Path) {
 function Get-PzDevPath([string]$Root, [string]$Name) {
     if (-not $PzDevFolders.ContainsKey($Name)) { throw "Unknown dev folder '$Name'." }
     [IO.Path]::Combine($Root, $PzDevFolders[$Name])
+}
+
+# Non-Steam client profiles: A and B always, C only if its folder exists. C is an optional third client
+# (MP-TWO-CLIENTS.md): creating PZ-Dev-NoSteam-C opts in, so two-client setups don't get a third, unused profile.
+function Get-PzNoSteamClients([string]$Root) {
+    $clients = @((Get-PzDevPath $Root NoSteamA), (Get-PzDevPath $Root NoSteamB))
+    $c = Get-PzDevPath $Root NoSteamC
+    if (Test-Path -LiteralPath $c -PathType Container) { $clients += $c }
+    $clients
 }
