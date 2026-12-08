@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Fungusfriend
+# SPDX-License-Identifier: MIT
+
 # Dev folder locations shared by the pz-tools scripts. Dot-source it: . (Join-Path $PSScriptRoot 'PzPaths.ps1')
 #
 # Every dev folder (profiles, bytecode dump) sits under one root. To move them, move the folders and then either:

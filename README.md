@@ -57,3 +57,7 @@ that contains its own `_dump-info.txt`.
 
 - The dump is the game's code. Keep it for your own reference: do not commit or publish it.
 - After editing `PzJavap.cs`, start a new PowerShell window. A session compiles the type only once.
+
+## License
+
+MIT: see [LICENSE](LICENSE). The mods themselves are GPL-3.0-or-later, each in its own repo.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Fungusfriend
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
   Dump Project Zomboid's Java bytecode as readable text (javap -c -p style) for mod research.

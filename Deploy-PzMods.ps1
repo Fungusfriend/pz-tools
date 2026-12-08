@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Fungusfriend
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
   Deploy Project Zomboid mod repos into the DEV game and dev server profiles (-cachedir), never the play profile.

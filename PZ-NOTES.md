@@ -11,6 +11,13 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 - Workshop page: the `description=` lines of the mod's `workshop.txt`, written and maintained per
   `pz-tools\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
   page with `workshop.txt`, so never edit the page on Steam only.
+- License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
+  `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
+  `SPDX-License-Identifier: GPL-3.0-or-later` header in each `.lua`/`.ps1`, a License section in `README.md` and a
+  `License:` line in `workshop.txt`.
+- Code ported from the game (decompiled Java or vanilla Lua) is The Indie Stone's and can't be GPL. Keep it in its own
+  file, headed as not GPL, with the GPLv3 section 7 permission in that header and in the README (see `chat-bubble-fix`
+  `Text.lua`, `player-target-selection` `Targets.lua`).
 - Deploy with `pz-tools\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
   dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
