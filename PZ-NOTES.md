@@ -45,6 +45,11 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
   `AdvancedAnimator.loadModMedia` walks those two folders in every mod version folder (`common`, `42`) without
   checking they exist, and logs a stack trace for each missing one. Every mod without custom animations gets four of
   these. Not a mod bug; don't add empty folders to silence it.
+- **`mpTextColor` in `options.ini` gets a new random value every run.** A vanilla bug (seen in build 26486631):
+  `Core.loadOptions` reads the value into the option but never sets `Core.mpTextColor`, so the first
+  `getMpTextColor()` call picks a random colour and overwrites the loaded one. The options screen calls it, so this
+  happens even in single player. The game then saves the new value. The personal text colour you pick doesn't survive
+  a restart, and `options.ini` diffs always show it. `Sync-PzOptions.ps1` leaves it alone by default (`-KeepKey`).
 - **Walking doesn't cancel eating or drinking.** You can walk while doing either. Press Esc to cancel the action.
 - **Vanilla sound bugs when eating.** Not mod bugs; don't chase them:
   - Opening canned food while depressed (Unhappy moodle) takes longer, but the opening sound stays the normal length, so
