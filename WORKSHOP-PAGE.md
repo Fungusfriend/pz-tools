@@ -1,14 +1,18 @@
 # Workshop page guide
 
-The standard for writing and maintaining a mod's Steam Workshop page. Use it when asked for a Workshop page, and
-when updating a mod whose page no longer matches what the mod does.
+A standard for writing and maintaining a Project Zomboid mod's Steam Workshop page. Use it when writing the page for a
+new mod, and when a mod changes so that its page no longer matches what it does.
+
+It works whether you write the page yourself or have an AI assistant write it: [For assistants](#for-assistants) says
+what an assistant should ask for and report. My own rules for my mods are in [House rules](#house-rules-fungusfriend)
+at the end; if you copy this guide, replace that section with your own or delete it.
 
 ## Where the page lives
 
 - The page is the `description=` lines of the mod's `workshop.txt`. That file is the source of truth: **every upload
   from the game sends `title=`, `description=`, `tags=` and `visibility=` to Steam and overwrites the page**, so edits
   made on the Steam website are lost at the next update. Make every change in `workshop.txt`.
-- One `description=` per line; an empty `description=` is a blank line. Steam BBCode works (see below).
+- One `description=` per line; an empty `description=` is a blank line. Steam BBCode works (see the template).
 - The game appends `Workshop ID: <id>` and `Mod ID: <id>` lines to the end of the description on upload. Don't write
   them yourself.
 - Steam limits: description 8000 characters (including the appended ID lines, so stay under ~7800), title 128.
@@ -17,15 +21,13 @@ when updating a mod whose page no longer matches what the mod does.
   Steam item page ("Add/edit images & videos"); uploads don't touch them.
 - `workshop.txt`, `preview.png` and any page media sit outside `Contents\`, so they don't ship to players.
 
-## What the user provides
+## Media
 
-When a mod is ready, the user asks for its page and provides screenshots, GIFs or other media. Ask for anything
-missing that the page needs: the GitHub URL if the repo has no remote yet (don't guess it), and the hosted URL of
-each image to embed if it isn't known yet.
+Gather screenshots, GIFs or videos of the features worth showing before writing the page.
 
 Inline images use `[img]<url>[/img]` and need a public https URL. Put each one next to the feature it shows. If a URL
-isn't available yet, leave a clear placeholder (`[img]TODO: <what it shows>[/img]`) and list the placeholders in
-the reply. Media that only fits the carousel doesn't go in the description.
+isn't available yet, leave a clear placeholder (`[img]TODO: <what it shows>[/img]`) and replace it before uploading.
+Media that only fits the carousel doesn't go in the description.
 
 ## Sources
 
@@ -37,7 +39,7 @@ Build the page from what the repo already says and what was tested, not from mem
   compatibility section).
 
 Don't claim anything the code or test results don't support. If a section needs facts that aren't in the repo
-(compatibility with a specific mod, an untested multiplayer case), ask, or say plainly that it's untested.
+(compatibility with a specific mod, an untested multiplayer case), find out, or say plainly that it's untested.
 
 ## Content
 
@@ -46,7 +48,7 @@ repo for anyone interested, and the page links to it. A short "how" is fine wher
 expects (e.g. "the server decides the result").
 
 Sections, in this order. Drop a section only if it has nothing true to say (e.g. no bonus features); keep
-Compatibility, Single player and multiplayer, Known issues, Source and AI disclosure on every page.
+Compatibility, Single player and multiplayer, and Known issues on every page.
 
 1. **Intro**: one or two sentences: the problem, and what the mod does about it. No heading.
 2. **Features**: the main features, as a list. Name the menu options, moodles, items etc. exactly as the game shows
@@ -55,7 +57,7 @@ Compatibility, Single player and multiplayer, Known issues, Source and AI disclo
 4. **Options**: sandbox options and mod options (Options > Mods), and who controls each (server/host vs each player).
    Fold into Features if there are only one or two.
 5. **Compatibility**:
-   - Game build (Build 42).
+   - Game build (e.g. Build 42).
    - Client side only, or server and client (who needs it installed).
    - Safe to add to an existing save or server? Safe to remove, and what's left behind if removed?
    - Other mods: which vanilla behaviour it replaces, so players can guess conflicts, and any mods known to work
@@ -64,20 +66,15 @@ Compatibility, Single player and multiplayer, Known issues, Source and AI disclo
    multiplayer cases tested (dedicated server, hosted, several players) if the testing covers them.
 7. **Known issues and limitations**: real bugs and deliberate limits, from `TESTING.md` and the code. Vanilla bugs
    players may blame on the mod belong here too, marked as vanilla. If none are known, say so.
-8. **Source**: link to the GitHub repo, e.g. `[url=https://github.com/Fungusface/<repo>]GitHub[/url]`, and that bug
-   reports and details of how it works are there, then the license line (`License: GPL-3.0-or-later.`, plus any
-   file excluded from it, as in `chat-bubble-fix`).
-9. **AI disclosure**: exactly this text, unchanged:
-
-   > Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software
-   > developer, so I understand good coding practices and security considerations. I generally leave the writing
-   > tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.
-
-   If the model used for the mod changes, ask the user before changing the model name.
+8. **Source**: if the source is public, link to it (e.g. `[url=https://github.com/<owner>/<repo>]GitHub[/url]`) and say
+   that bug reports and details of how it works are there. Then the license line (`License: <license>.`), plus any
+   file excluded from it, such as code ported from the game, which isn't yours to license.
+9. **AI disclosure**: if AI tools helped make the mod or the page, say which, what they did, and how you checked the
+   result. Keep it short and specific.
 
 ### Style
 
-- Plain, short sentences, the same voice as the existing pages. No marketing language ("ultimate", "immersive
+- Plain, short sentences, the same voice across all your pages. No marketing language ("ultimate", "immersive
   overhaul"), no emoji.
 - Lists for features and options, prose for the intro.
 - Headings with `[h2]`; don't put a heading on the intro.
@@ -93,12 +90,11 @@ after a game update. As of build 26486631 it holds:
 `Models`, `Multiplayer`, `Pop Culture`, `Realistic`, `Silly/Fun`, `Skills`, `Textures`, `Traits`, `Vehicles`, `QoL`,
 `WIP`, `Weapons`.
 
-- Always the build tag (`Build 42`).
+- Always the build tag (e.g. `Build 42`).
 - Then one to three that describe the mod. `QoL` for convenience mods, `Interface` for UI changes, `Multiplayer` only
   if the mod is mainly about multiplayer (e.g. a multiplayer bug fix), `Framework` only if other mods are meant to
   build on it. `Misc` only if nothing else fits.
 - `WIP` while the mod is unfinished or still in testing.
-- Say in the reply which tags were chosen and why, in one line each.
 
 ## Template
 
@@ -141,16 +137,16 @@ description=[*]<issue>
 description=[/list]
 description=
 description=[h2]Source[/h2]
-description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusface/<repo>]GitHub[/url]
-description=License: GPL-3.0-or-later.
+description=Source code, bug reports and details of how it works: [url=https://github.com/<owner>/<repo>]GitHub[/url]
+description=License: <license>.
 description=
 description=[h2]AI disclosure[/h2]
-description=Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software developer, so I understand good coding practices and security considerations. I generally leave the writing tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.
+description=<Which AI tools, what they did, how the result was checked.>
 tags=Build 42;<Tag>;<Tag>
 visibility=public
 ```
 
-Keep `version=1` and `visibility=` as they are in the existing file; ask before changing visibility.
+Keep `version=1` and `visibility=` as they are in the existing file.
 
 ## Maintaining the page
 
@@ -159,14 +155,51 @@ Keep `version=1` and `visibility=` as they are in the existing file; ask before 
 - Keep the page consistent with `README.md` and `TESTING.md`; when they disagree, find out which is right before
   copying either.
 - Check the length after editing: the joined description must stay under ~7800 characters.
-- Uploading is the user's step, from the game's Workshop menu. It publishes the page, so don't trigger it.
 
-## Checklist before handing over
+## Checklist before uploading
 
 - [ ] Every section present (or deliberately dropped, with nothing true to say).
 - [ ] Every claim backed by the code, `README.md` or `TESTING.md`.
-- [ ] Media placed next to the features they show; placeholders listed in the reply.
-- [ ] GitHub link correct (not guessed).
-- [ ] AI disclosure text exact.
+- [ ] Media placed next to the features they show; no placeholders left.
+- [ ] Source link correct (not guessed).
+- [ ] AI disclosure present if AI was used.
 - [ ] Tags from `WorkshopTags.txt`, build tag first.
 - [ ] Under ~7800 characters; title under 128.
+
+## For assistants
+
+When an AI assistant writes or updates the page:
+
+- Ask the author for anything the page needs that isn't in the repo: the source URL if the repo has no remote yet
+  (don't guess it), the hosted URL of each image to embed, facts about untested cases.
+- Leave a placeholder for each missing image URL, and list the placeholders in the reply.
+- Say in the reply which tags were chosen and why, in one line each.
+- Ask before changing `visibility=`.
+- Don't upload. Uploading from the game's Workshop menu publishes the page, so it's the author's step.
+- Apply the house rules below if the author has them.
+
+## House rules (Fungusfriend)
+
+My own mods follow these on top of the guide. If you copy the guide, replace this section with your own rules, or
+delete it.
+
+- Every page has the Source and AI disclosure sections.
+- Source link: `[url=https://github.com/Fungusface/<repo>]GitHub[/url]`.
+- License line: `License: GPL-3.0-or-later.`, plus any file excluded from it, as in `chat-bubble-fix` (not published
+  yet).
+- AI disclosure: exactly this text, unchanged:
+
+  > Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software
+  > developer, so I understand good coding practices and security considerations. I generally leave the writing
+  > tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.
+
+  If the model used for the mod changes, ask me before changing the model name.
+- In the template, that makes the Source and AI disclosure lines:
+
+  ```text
+  description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusface/<repo>]GitHub[/url]
+  description=License: GPL-3.0-or-later.
+  description=
+  description=[h2]AI disclosure[/h2]
+  description=Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software developer, so I understand good coding practices and security considerations. I generally leave the writing tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.
+  ```

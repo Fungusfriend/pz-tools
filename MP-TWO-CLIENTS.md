@@ -6,6 +6,10 @@ Steam allows one game session per account, and a Steam-mode server doesn't accep
 Non-Steam mode reads mods from `<profile>\mods\<ModId>` and ignores `<profile>\Workshop`. That's why it uses its own
 profiles, separate from the Steam dev profiles (`PZ-Dev`, `PZ-Dev-Server`), so no profile holds a mod in both places.
 
+Paths: `C:\Development` stands for the dev root, the folder that holds the dev game and server profiles and the bytecode
+dump (see `PzPaths.ps1`). `<Steam library>` is the Steam library folder the game and the dedicated server are installed
+in, e.g. `C:\Program Files (x86)\Steam`. See `MP-TEST-SETUP.md`.
+
 | Role | Profile (`-cachedir`) | Account |
 |---|---|---|
 | Server | `C:\Development\PZ-Dev-Server-NoSteam` | |
@@ -26,27 +30,29 @@ the same `console.txt`, options and multiplayer cache).
 Desktop → New → Shortcut, then fix **Start in** in the shortcut's Properties.
 
 **Server**
-- Target (254 characters; the limit is 259):
+- Target (fits the shortcut dialog's 259 characters only if your Steam library path and dev root are together at most
+  33 characters long, so not with Steam's default `C:\Program Files (x86)\Steam`; otherwise use a launcher file, see
+  [Long paths](MP-TEST-SETUP.md#long-paths-launcher-file) in `MP-TEST-SETUP.md`):
   ```
-  "C:\Games\Steam\steamapps\common\Project Zomboid Dedicated Server\jre64\bin\java.exe" -Ddebug -Dzomboid.steam=0 -Xmx4g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -cachedir=C:\Development\PZ-Dev-Server-NoSteam
+  "<Steam library>\steamapps\common\Project Zomboid Dedicated Server\jre64\bin\java.exe" -Ddebug -Dzomboid.steam=0 -Xmx4g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -cachedir=C:\Development\PZ-Dev-Server-NoSteam
   ```
-- Start in: `"C:\Games\Steam\steamapps\common\Project Zomboid Dedicated Server"`
+- Start in: `"<Steam library>\steamapps\common\Project Zomboid Dedicated Server"`
 - The same as the Steam-mode server shortcut in `MP-TEST-SETUP.md`, except `-Dzomboid.steam=0` and the profile.
   Steam doesn't need to be running.
 
 **Client A**
 - Target:
   ```
-  "C:\Games\Steam\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -nosteam -debug -cachedir=C:\Development\PZ-Dev-NoSteam-A
+  "<Steam library>\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -nosteam -debug -cachedir=C:\Development\PZ-Dev-NoSteam-A
   ```
-- Start in: `"C:\Games\Steam\steamapps\common\ProjectZomboid"`
+- Start in: `"<Steam library>\steamapps\common\ProjectZomboid"`
 
 **Client B** (no `-debug`)
 - Target:
   ```
-  "C:\Games\Steam\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -nosteam -cachedir=C:\Development\PZ-Dev-NoSteam-B
+  "<Steam library>\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -nosteam -cachedir=C:\Development\PZ-Dev-NoSteam-B
   ```
-- Start in: `"C:\Games\Steam\steamapps\common\ProjectZomboid"`
+- Start in: `"<Steam library>\steamapps\common\ProjectZomboid"`
 - Why no `-debug`: a client started in debug mode may only join if its account's role has the `ConnectWithDebug`
   capability, which by default only moderators and admins have. Otherwise it gets "Debug connection is not allowed for
   non admin." (`ConnectToServerState.TestTCP`, build 42). Without debug mode, B has no Lua console or debug menu: run
@@ -123,9 +129,9 @@ mods below), then delete or rename the folder.
 2. **Shortcut** (no `-debug`, for the same reason as client B):
    - Target:
      ```
-     "C:\Games\Steam\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -nosteam -cachedir=C:\Development\PZ-Dev-NoSteam-C
+     "<Steam library>\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -nosteam -cachedir=C:\Development\PZ-Dev-NoSteam-C
      ```
-   - Start in: `"C:\Games\Steam\steamapps\common\ProjectZomboid"`
+   - Start in: `"<Steam library>\steamapps\common\ProjectZomboid"`
 3. **Account** (only with `Open=false`; `Open=true` creates it on first login). In the server console:
    ```
    adduser "tester3" "<password>"

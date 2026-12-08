@@ -30,11 +30,11 @@
   the dev root (PzPaths.ps1).
 
 .EXAMPLE
-  .\Link-PzWorkshopMods.ps1 2169435993 -DryRun          # show what would happen
-  .\Link-PzWorkshopMods.ps1 2169435993, 2392709985      # link every mod in both items
-  .\Link-PzWorkshopMods.ps1 2169435993 -ModId ModA      # only ModA from that item
-  .\Link-PzWorkshopMods.ps1 2169435993 -Copy            # copy instead of link
-  .\Link-PzWorkshopMods.ps1 2169435993 -Remove          # remove the links or copies of that item
+  .\Link-PzWorkshopMods.ps1 1234567890 -DryRun          # show what would happen
+  .\Link-PzWorkshopMods.ps1 1234567890, 2345678901      # link every mod in both items
+  .\Link-PzWorkshopMods.ps1 1234567890 -ModId ModA      # only ModA from that item
+  .\Link-PzWorkshopMods.ps1 1234567890 -Copy            # copy instead of link
+  .\Link-PzWorkshopMods.ps1 1234567890 -Remove          # remove the links or copies of that item
   .\Link-PzWorkshopMods.ps1 -List                       # what's in each profile's mods folder
 #>
 [CmdletBinding(DefaultParameterSetName = 'Add')]

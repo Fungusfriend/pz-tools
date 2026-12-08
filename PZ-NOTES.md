@@ -1,7 +1,10 @@
 # Project Zomboid modding notes
 
-Shared context for all mod repos under `project-zomboid\`. Loaded via `project-zomboid\CLAUDE.md`.
-Add a note when something about the game, tooling, or workflow is non-obvious and cost time to learn.
+Shared context for all mod repos under `project-zomboid\`. Loaded via `project-zomboid\CLAUDE.md` (setup: see
+`README.md`). Add a note when something about the game, tooling, or workflow is non-obvious and cost time to learn.
+
+`C:\Development` in these notes and the other docs stands for the dev root: the folder where the dev game and server
+profiles and the bytecode dumps are kept. It's the default; see the Layout section to use another folder.
 
 ## Layout
 - Each mod is its own repo next to `pz-tools`, e.g. `project-zomboid\<ModName>\`.
@@ -14,10 +17,11 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
 - License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
   `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
   `SPDX-License-Identifier: GPL-3.0-or-later` header in each `.lua`/`.ps1`, a License section in `README.md` and a
-  `License:` line in `workshop.txt`.
+  `License:` line in `workshop.txt`. Fungusfriend is the author of these mods: if you copy the convention, put your own
+  name or handle in the header.
 - Code ported from the game (decompiled Java or vanilla Lua) is The Indie Stone's and can't be GPL. Keep it in its own
   file, headed as not GPL, with the GPLv3 section 7 permission in that header and in the README (see `chat-bubble-fix`
-  `Text.lua`, `player-target-selection` `Targets.lua`).
+  `Text.lua`, `player-target-selection` `Targets.lua`; neither repo is published yet).
 - Deploy with `pz-tools\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
   dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
@@ -41,7 +45,7 @@ Add a note when something about the game, tooling, or workflow is non-obvious an
   check `_dump-info.txt` for the build id, and re-run after a game update (old builds stay for diffing).
 - Build 42 marks Lua-exposed classes with `@zombie.UsedFromLua`; search the dump for it to see what Lua can reach.
 - The dump is the game's code: never commit it to a mod repo or publish it.
-- No JDK is installed and none is needed: `PzJavap.cs` is compiled by Windows PowerShell 5.1, so edits to it
+- No JDK is needed: `PzJavap.cs` is compiled by Windows PowerShell 5.1, so edits to it
   must stay C# 5 (no `$""`, `?.`, `=>` members, `out var`). Start a new PowerShell process to pick up edits.
 
 ## In-game testing gotchas
