@@ -25,7 +25,7 @@
   .\Sync-PzOptions.ps1 -DryRun          # show what would change
   .\Sync-PzOptions.ps1                  # play profile -> PZ-Dev, PZ-Dev-NoSteam-A, PZ-Dev-NoSteam-B
   .\Sync-PzOptions.ps1 -CacheDir D:\Dev\PZ-Dev -IncludeLayout
-  .\Sync-PzOptions.ps1 -KeepKey fullScreen, borderless, width, height, mpTextColor
+  .\Sync-PzOptions.ps1 -KeepKey fullScreen, borderless, width, height, mpTextColor, fontSize
   .\Sync-PzOptions.ps1 -DevRoot D:\Dev -DryRun
 #>
 [CmdletBinding()]
@@ -42,8 +42,11 @@ param(
     [string]$DevRoot,
 
     # options.ini keys that keep the target's value: display mode and window size by default, so a dev
-    # client can stay windowed while the play profile is full screen.
-    [string[]]$KeepKey = @('fullScreen', 'borderless', 'width', 'height'),
+    # client can stay windowed while the play profile is full screen. Also mpTextColor: the game never reads
+    # it back on load (Core.loadOptions sets only the option, not Core.mpTextColor), so getMpTextColor()
+    # picks a new random colour every run and saveOptions() writes it. Syncing it is noise.
+    # Checked in build 26486631; drop it here if a later build fixes this.
+    [string[]]$KeepKey = @('fullScreen', 'borderless', 'width', 'height', 'mpTextColor'),
 
     [switch]$IncludeLayout,
     [switch]$IncludePresets,
