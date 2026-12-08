@@ -184,7 +184,7 @@ My own mods follow these on top of the guide. If you copy the guide, replace thi
 delete it.
 
 - Every page has the Source and AI disclosure sections.
-- Source link: `[url=https://github.com/Fungusface/<repo>]GitHub[/url]`.
+- Source link: `[url=https://github.com/Fungusfriend/<repo>]GitHub[/url]`.
 - License line: `License: GPL-3.0-or-later.`, plus any file excluded from it, as in `chat-bubble-fix` (not published
   yet).
 - AI disclosure: exactly this text, unchanged:
@@ -197,7 +197,7 @@ delete it.
 - In the template, that makes the Source and AI disclosure lines:
 
   ```text
-  description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusface/<repo>]GitHub[/url]
+  description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusfriend/<repo>]GitHub[/url]
   description=License: GPL-3.0-or-later.
   description=
   description=[h2]AI disclosure[/h2]
