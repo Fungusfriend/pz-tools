@@ -1,6 +1,6 @@
 # pz-tools
 
-Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later).
+Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), documentation of PZ quirks, testing standards and practices, workshop page guidance, licensing practices, and other helpful information for PZ modding. Much of it is written with Claude Code in mind so it has context to write things to my specifications.
 
 | Script | What it does |
 | --- | --- |
@@ -9,6 +9,56 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later).
 | `Link-PzWorkshopMods.ps1` | Makes Steam Workshop mods available to the non-Steam profiles (which can't download them) by directory junction, or by copy with `-Copy`. `-List` and `-Remove` too. See the help at the top of the script. |
 | `Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
 | `PzPaths.ps1` | Shared by the scripts: the dev root (`-DevRoot`, else `$env:PZ_DEV_ROOT`, else `C:\Development`) and the dev folder names under it. |
+
+| Doc | What it covers |
+| --- | --- |
+| `PZ-NOTES.md` | Folder layout, licensing convention, reading the game's Java code, in-game testing gotchas. |
+| `MP-TEST-SETUP.md` | Multiplayer test practice and a dedicated server set up for testing. |
+| `MP-TWO-CLIENTS.md` | Two or three multiplayer clients and a server on one PC, without Steam. |
+| `WORKSHOP-PAGE.md` | How to write and maintain a mod's Steam Workshop page in `workshop.txt`. |
+
+In the docs, `C:\Development` stands for the dev root: the folder where the dev game and server profiles and the
+bytecode dumps are kept. It's the default; set `PZ_DEV_ROOT` to use another folder.
+
+## Setup
+
+The scripts and docs assume this layout. You don't have to use it, but it's what I use, and you're welcome to copy it:
+
+```text
+<repos>\project-zomboid\      e.g. C:\Development\source\repos\project-zomboid
+    CLAUDE.md                 optional, for Claude Code: loads pz-tools\PZ-NOTES.md
+    pz-tools\                 this repo
+    <mod-repo>\               one git repo per mod, laid out like a Workshop item
+C:\Development\               the dev root: dev profiles and bytecode dumps, no repos needed
+    PZ-Dev\                   dev game profile (-cachedir)
+    PZ-Dev-Server\            dev dedicated server profile
+    PZ-Bytecode\              Dump-PzBytecode.ps1 output
+```
+
+1. In the folder where you keep your git repos, create a `project-zomboid` folder and clone `pz-tools` into it. Put
+   each mod's repo next to `pz-tools`: `Deploy-PzMods.ps1 <repo>` looks for mods in the folder above `pz-tools`
+   (`-ReposRoot` to change it). Each mod repo's root matches the Workshop item layout: `Contents\mods\<ModId>\...`,
+   `workshop.txt`, `preview.png`.
+2. Create the dev root, `C:\Development`, or another folder with the user environment variable `PZ_DEV_ROOT` set to
+   it. The scripts stop with an error if it doesn't exist, rather than create empty profiles somewhere unexpected.
+3. Make a shortcut that starts the game with its own dev profile, so testing never touches your normal saves and
+   settings (the play profile, `%USERPROFILE%\Zomboid`):
+   `"<Steam library>\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -debug -cachedir=C:\Development\PZ-Dev`,
+   with **Start in** set to the game folder. `<Steam library>` is the Steam library folder the game is installed in,
+   e.g. `C:\Program Files (x86)\Steam` (Steam → Settings → Storage shows it). Start it once to create the profile, then run `.\Sync-PzOptions.ps1` to
+   copy your options and key bindings into it. For a dedicated server and multiplayer testing, see `MP-TEST-SETUP.md`.
+4. Optional, for [Claude Code](https://claude.com/claude-code): create `project-zomboid\CLAUDE.md` with this content,
+   so every session started in `project-zomboid` or a mod repo under it loads `PZ-NOTES.md`:
+
+   ```markdown
+   # Project Zomboid mod repos
+
+   This folder is not a repo. Each subfolder is its own git repo. Shared notes live in the `pz-tools` repo:
+
+   @pz-tools/PZ-NOTES.md
+   ```
+
+   `PZ-NOTES.md` points Claude to the other docs when it needs them.
 
 ## Dump-PzBytecode.ps1
 

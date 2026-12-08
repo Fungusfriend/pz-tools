@@ -3,6 +3,12 @@
 General setup for testing a mod in multiplayer. Each mod's test cases, sandbox test values and results live in its own
 repo's `TESTING.md`. For two players on one PC, see `MP-TWO-CLIENTS.md`.
 
+Paths in this doc:
+- `C:\Development` stands for the dev root: the folder that holds the dev game and server profiles and the bytecode
+  dump. It's the default; yours may differ (see `PzPaths.ps1`).
+- `<Steam library>` stands for the Steam library folder the game and the dedicated server are installed in, e.g.
+  `C:\Program Files (x86)\Steam` (Steam's default). Steam → Settings → Storage shows your libraries.
+
 ## Standard practice
 
 - **Set sandbox values that differ from the defaults** on the server. Then a value that falls back to the default on the
@@ -30,15 +36,19 @@ The dev server profile is `C:\Development\PZ-Dev-Server`, next to the dev game p
 2. **Shortcut.** Create a shortcut (desktop → New → Shortcut) with:
    - **Target:**
      ```
-     "C:\Games\Steam\steamapps\common\Project Zomboid Dedicated Server\jre64\bin\java.exe" -Ddebug -Dzomboid.steam=1 -Xmx4g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -cachedir=C:\Development\PZ-Dev-Server
+     "<Steam library>\steamapps\common\Project Zomboid Dedicated Server\jre64\bin\java.exe" -Ddebug -Dzomboid.steam=1 -Xmx4g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -cachedir=C:\Development\PZ-Dev-Server
      ```
-   - **Start in:** `"C:\Games\Steam\steamapps\common\Project Zomboid Dedicated Server"`
+   - **Start in:** `"<Steam library>\steamapps\common\Project Zomboid Dedicated Server"`
+
+   The Target must fit in 259 characters, the most the shortcut dialog takes. It fits only if your Steam library path
+   and dev root are together at most 41 characters long (`C:\Games\Steam` and `C:\Development` are 28). With Steam's
+   default `C:\Program Files (x86)\Steam` it's one character over: use a launcher file instead (see
+   [Long paths](#long-paths-launcher-file) below).
 
    Why not `StartServer64.bat`: it forwards only two arguments, can't pass `-Ddebug` (server debug mode is a Java system
    property, read in `GameServer.main`, not a game argument), and reserves 16 GB of RAM (`-Xms16g -Xmx16g`). 4 GB is plenty
-   for one or two players. Steam updates also overwrite the .bat. The Target above is 244 characters; the shortcut dialog
-   allows 259, so it drops two optional flags from the .bat (`-Djava.awt.headless=true`,
-   `-XX:-OmitStackTraceInFastThrow`).
+   for one or two players. Steam updates also overwrite the .bat. To save length, the Target drops two optional flags
+   from the .bat (`-Djava.awt.headless=true`, `-XX:-OmitStackTraceInFastThrow`).
 
    `-Dzomboid.steam=1` needs Steam running. The console window closes when the server stops, including on a crash; read
    `C:\Development\PZ-Dev-Server\server-console.txt` afterwards.
@@ -78,6 +88,25 @@ The dev server profile is `C:\Development\PZ-Dev-Server`, next to the dev game p
 7. **Join.** Start the server. Start the dev client (`-cachedir=C:\Development\PZ-Dev -debug`) → Join → add a server:
    IP `127.0.0.1`, port `16261`, username `admin` and the password from step 4. The admin account has the debugger and
    can spawn items and set stats.
+
+## Long paths: launcher file
+
+When a shortcut's Target would be over 259 characters, put the command in a `.cmd` file instead. A `.cmd` has no
+length limit worth worrying about (about 8000 characters), so it can also keep the two flags the shortcut drops. Save
+it outside any repo, e.g. as `C:\Development\Start-PZ-Dev-Server.cmd`:
+
+```bat
+@echo off
+cd /d "<Steam library>\steamapps\common\Project Zomboid Dedicated Server"
+jre64\bin\java.exe -Ddebug -Dzomboid.steam=1 -Xmx4g -Djava.awt.headless=true -XX:-OmitStackTraceInFastThrow -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -cachedir=C:\Development\PZ-Dev-Server
+pause
+```
+
+- `cd /d` takes the place of the shortcut's **Start in**: the server finds `natives/` and `java/` relative to it.
+- `pause` keeps the window open after the server stops, so a crash's last lines stay readable. Press a key to close it.
+- Start it by double-clicking it, or make a shortcut whose Target is the `.cmd` file.
+- For the non-Steam server in `MP-TWO-CLIENTS.md`, use `-Dzomboid.steam=0` and its `-cachedir`. Client shortcuts are
+  well under the limit.
 
 ## Logs
 
