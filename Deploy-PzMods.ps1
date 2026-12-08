@@ -19,7 +19,8 @@
   -NoSteam is for the game and server started without Steam (-nosteam, -Dzomboid.steam=0), which read
   <CacheDir>\mods\<ModId> and ignore the Workshop folder. Each Contents\mods\<ModId> folder is mirrored to
   <CacheDir>\mods\<ModId>; workshop.txt and preview.png are not copied. The default targets are separate
-  non-Steam profiles (two clients and a server), so a profile never holds the same mod in both places.
+  non-Steam profiles (clients A and B, client C if its folder exists, and a server), so a profile never
+  holds the same mod in both places.
 
   Default profiles are under the dev root (see PzPaths.ps1): -DevRoot, else $env:PZ_DEV_ROOT, else C:\Development.
 
@@ -44,7 +45,8 @@ param(
     [string]$ReposRoot = (Split-Path -Parent $PSScriptRoot),
 
     # Dev profiles, same values as the -cachedir launch option. Avoid spaces.
-    # Default: the game and the dedicated server; with -NoSteam, the non-Steam clients A and B and server.
+    # Default: the game and the dedicated server; with -NoSteam, the non-Steam clients A, B (C if its folder
+    # exists) and server.
     [string[]]$CacheDir,
 
     # Deploy to <CacheDir>\mods\<ModId> for the game and server started without Steam.
@@ -64,8 +66,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $CacheDir) {
     $root = Get-PzDevRoot $DevRoot
     if ($NoSteam) {
-        $CacheDir = @((Get-PzDevPath $root NoSteamA), (Get-PzDevPath $root NoSteamB),
-                      (Get-PzDevPath $root NoSteamServer))
+        $CacheDir = @(Get-PzNoSteamClients $root) + @(Get-PzDevPath $root NoSteamServer)
     }
     else {
         $CacheDir = @((Get-PzDevPath $root Game), (Get-PzDevPath $root Server))

@@ -13,6 +13,7 @@ profiles, separate from the Steam dev profiles (`PZ-Dev`, `PZ-Dev-Server`), so n
 | Client B | `C:\Development\PZ-Dev-NoSteam-B` | `tester2`, ordinary player, no debug mode |
 
 Client B is a non-admin on purpose: it sees the game the way a normal player does (no admin powers, no debug menus).
+For tests that need three players, add the optional client C: see [Third client](#third-client-optional).
 
 Memory: each client takes 3 GB (`-Xmx3072m` from `ProjectZomboid64.json`) and the server 4 GB. Allow about 12 GB free.
 Run the clients windowed at a low resolution, side by side.
@@ -93,6 +94,51 @@ Start the clients from these shortcuts, not from Steam: Steam's Play button star
 
 Logs: `<profile>\console.txt` for each client, `C:\Development\PZ-Dev-Server-NoSteam\server-console.txt` for the server.
 
+## Third client (optional)
+
+For tests that need a viewer plus two other players, such as a crowd of players. Client C is another ordinary player:
+
+| Role | Profile (`-cachedir`) | Account |
+|---|---|---|
+| Client C | `C:\Development\PZ-Dev-NoSteam-C` | `tester3`, ordinary player, no debug mode |
+
+**Cost.** Three clients at 3 GB each plus the 4 GB server need about 13 GB, so allow about 16 GB free. CPU is the
+bigger limit: every client runs the full game and renders its own window, and the server simulates the world too.
+Keep all three windowed at a low resolution with low graphics settings and a frame rate cap, and close other heavy
+apps. If the game stutters, the stutter can hide or fake timing bugs: run client C only for the tests that need it.
+
+**Opt in by creating the profile folder.** `Deploy-PzMods.ps1 -NoSteam`, `Link-PzWorkshopMods.ps1` and
+`Sync-PzOptions.ps1` include client C only when `C:\Development\PZ-Dev-NoSteam-C` exists, so two-client setups are
+unchanged. To stop using C, run `.\Link-PzWorkshopMods.ps1 -List` and `-Remove` any linked items first (see Workshop
+mods below), then delete or rename the folder.
+
+1. **Profile.** Create the folder, then deploy (the deploy lists `PZ-Dev-NoSteam-C` among its targets):
+   ```powershell
+   New-Item -ItemType Directory C:\Development\PZ-Dev-NoSteam-C
+   ```
+   ```powershell
+   .\Deploy-PzMods.ps1 <repo> -NoSteam
+   ```
+   If you use Workshop mods, run `Link-PzWorkshopMods.ps1` again for them too.
+2. **Shortcut** (no `-debug`, for the same reason as client B):
+   - Target:
+     ```
+     "C:\Games\Steam\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -nosteam -cachedir=C:\Development\PZ-Dev-NoSteam-C
+     ```
+   - Start in: `"C:\Games\Steam\steamapps\common\ProjectZomboid"`
+3. **Account** (only with `Open=false`; `Open=true` creates it on first login). In the server console:
+   ```
+   adduser "tester3" "<password>"
+   ```
+4. **Client options.** Start client C once and quit, then run `.\Sync-PzOptions.ps1` and set windowed mode and a small
+   resolution in C, as for A and B.
+
+Each session: start client C after A and B and join `127.0.0.1`, port `16261`, as `tester3`. Its log is
+`C:\Development\PZ-Dev-NoSteam-C\console.txt`.
+
+Which client is the viewer matters: staff clients get every player's updates (see below), so for tests about what an
+ordinary player sees, make B or C the viewer and use the other two as the crowd.
+
 ## Workshop mods (compatibility testing)
 
 The non-Steam game and server can't download Workshop items. Subscribe in Steam and let it download them, then:
@@ -104,11 +150,11 @@ The non-Steam game and server can't download Workshop items. Subscribe in Steam 
 .\Link-PzWorkshopMods.ps1 <item id>, <item id>
 ```
 
-This puts a directory junction to Steam's download at `<profile>\mods\<ModId>` in all three non-Steam profiles: no extra
-disk space, and all three load the same files. Then add the mod ids to `Mods=` (and map folders to `Map=`) in the server's
+This puts a directory junction to Steam's download at `<profile>\mods\<ModId>` in every non-Steam profile (client C's
+too, if it exists): no extra disk space, and all of them load the same files. Then add the mod ids to `Mods=` (and map folders to `Map=`) in the server's
 `servertest.ini`. The item id is the number in the item's Steam URL.
 
-- **Steam updates** reach all three profiles at once, also mid-session. Don't let Steam update mods while testing.
+- **Steam updates** reach every profile at once, also mid-session. Don't let Steam update mods while testing.
 - **Unsubscribing** deletes Steam's files and leaves broken links. `.\Link-PzWorkshopMods.ps1 -List` shows them;
   `-Remove <item id>` takes the links out.
 - **Copies instead:** `-Copy` copies the mods (and later runs re-mirror them). Use it to pin a version, or if a mod
@@ -133,5 +179,5 @@ area and visible to it. So anything that depends on a player going out of range,
 updates) only happens on an ordinary player's client: make client B the viewer for those tests.
 
 To simulate a lag spike on one client, suspend its process: Resource Monitor → CPU → right-click its
-`ProjectZomboid64.exe` → Suspend process, then Resume. Both clients have the same process name: find B's PID in Task
+`ProjectZomboid64.exe` → Suspend process, then Resume. All clients have the same process name: find B's PID in Task
 Manager → Details with the Command line column on (right-click a column header → Select columns); it shows the profile.

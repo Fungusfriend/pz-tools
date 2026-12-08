@@ -26,7 +26,8 @@
   Subscribe to the items in Steam first, and let Steam download them (start the game once in Steam mode if
   needed). Enable the mods on the non-Steam server with Mods= (and Map= for map mods) in servertest.ini.
 
-  Default targets are the non-Steam profiles (client A, client B, server) under the dev root (PzPaths.ps1).
+  Default targets are the non-Steam profiles (client A, client B, client C if its folder exists, server) under
+  the dev root (PzPaths.ps1).
 
 .EXAMPLE
   .\Link-PzWorkshopMods.ps1 2169435993 -DryRun          # show what would happen
@@ -65,7 +66,8 @@ param(
     [Parameter(ParameterSetName = 'Remove')]
     [switch]$Force,
 
-    # Profiles to update. Default: the non-Steam client A, client B and server profiles under the dev root.
+    # Profiles to update. Default: the non-Steam client A, B (C if its folder exists) and server profiles under
+    # the dev root.
     [string[]]$CacheDir,
 
     # Folder holding the default dev profiles. Default: $env:PZ_DEV_ROOT, else C:\Development (PzPaths.ps1).
@@ -81,7 +83,7 @@ $Marker = '.pz-tools-workshop-item'
 
 if (-not $CacheDir) {
     $root = Get-PzDevRoot $DevRoot
-    $CacheDir = @((Get-PzDevPath $root NoSteamA), (Get-PzDevPath $root NoSteamB), (Get-PzDevPath $root NoSteamServer))
+    $CacheDir = @(Get-PzNoSteamClients $root) + @(Get-PzDevPath $root NoSteamServer)
 }
 
 # --- Guard: never touch the play profile ------------------------------------

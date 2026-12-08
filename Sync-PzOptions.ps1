@@ -26,7 +26,7 @@
 
 .EXAMPLE
   .\Sync-PzOptions.ps1 -DryRun          # show what would change
-  .\Sync-PzOptions.ps1                  # play profile -> PZ-Dev, PZ-Dev-NoSteam-A, PZ-Dev-NoSteam-B
+  .\Sync-PzOptions.ps1                  # play profile -> PZ-Dev, PZ-Dev-NoSteam-A, -B (and -C if it exists)
   .\Sync-PzOptions.ps1 -CacheDir D:\Dev\PZ-Dev -IncludeLayout
   .\Sync-PzOptions.ps1 -KeepKey fullScreen, borderless, width, height, mpTextColor, fontSize
   .\Sync-PzOptions.ps1 -DevRoot D:\Dev -DryRun
@@ -37,7 +37,7 @@ param(
     [string]$Source = (Join-Path $env:USERPROFILE 'Zomboid'),
 
     # Dev game profiles to update, same values as the -cachedir launch option.
-    # Default: PZ-Dev, PZ-Dev-NoSteam-A and PZ-Dev-NoSteam-B under the dev root.
+    # Default: PZ-Dev, PZ-Dev-NoSteam-A and PZ-Dev-NoSteam-B (and PZ-Dev-NoSteam-C if it exists) under the dev root.
     [string[]]$CacheDir,
 
     # Folder holding the default dev profiles. Default: $env:PZ_DEV_ROOT, else C:\Development (PzPaths.ps1).
@@ -64,7 +64,7 @@ $ErrorActionPreference = 'Stop'
 
 if (-not $CacheDir) {
     $root = Get-PzDevRoot $DevRoot
-    $CacheDir = @((Get-PzDevPath $root Game), (Get-PzDevPath $root NoSteamA), (Get-PzDevPath $root NoSteamB))
+    $CacheDir = @(Get-PzDevPath $root Game) + @(Get-PzNoSteamClients $root)
 }
 
 function Get-NormalPath([string]$Path) {
