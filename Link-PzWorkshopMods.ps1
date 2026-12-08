@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Fungusfriend
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
   Make Steam Workshop mods available to the non-Steam dev profiles, by directory junction (default) or copy.

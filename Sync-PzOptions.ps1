@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Fungusfriend
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
   Copy game options from the play profile into the dev game profiles. The play profile is only read.

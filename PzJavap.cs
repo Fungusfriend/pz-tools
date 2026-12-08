@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Fungusfriend
+// SPDX-License-Identifier: MIT
+
 // PzJavap.cs - a self-contained Java class file disassembler (javap -c -p style output).
 //
 // Loaded by Dump-PzBytecode.ps1 through Add-Type, so it must stay C# 5 compatible

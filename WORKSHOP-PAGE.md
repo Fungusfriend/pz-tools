@@ -65,7 +65,8 @@ Compatibility, Single player and multiplayer, Known issues, Source and AI disclo
 7. **Known issues and limitations**: real bugs and deliberate limits, from `TESTING.md` and the code. Vanilla bugs
    players may blame on the mod belong here too, marked as vanilla. If none are known, say so.
 8. **Source**: link to the GitHub repo, e.g. `[url=https://github.com/Fungusface/<repo>]GitHub[/url]`, and that bug
-   reports and details of how it works are there.
+   reports and details of how it works are there, then the license line (`License: GPL-3.0-or-later.`, plus any
+   file excluded from it, as in `chat-bubble-fix`).
 9. **AI disclosure**: exactly this text, unchanged:
 
    > Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software
@@ -141,6 +142,7 @@ description=[/list]
 description=
 description=[h2]Source[/h2]
 description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusface/<repo>]GitHub[/url]
+description=License: GPL-3.0-or-later.
 description=
 description=[h2]AI disclosure[/h2]
 description=Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software developer, so I understand good coding practices and security considerations. I generally leave the writing tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.
