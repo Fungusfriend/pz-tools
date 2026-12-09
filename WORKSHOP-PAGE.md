@@ -185,8 +185,8 @@ delete it.
 
 - Every page has the Source and AI disclosure sections.
 - Source link: `[url=https://github.com/Fungusfriend/<repo>]GitHub[/url]`.
-- License line: `License: GPL-3.0-or-later.`, plus any file excluded from it, as in `chat-bubble-fix` (not published
-  yet).
+- License line: `License: GPL-3.0-or-later.`, plus any file excluded from it, as in
+  [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix).
 - AI disclosure: exactly this text, unchanged:
 
   > Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software
