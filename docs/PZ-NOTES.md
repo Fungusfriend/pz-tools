@@ -38,6 +38,9 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   so deploy with `scripts\Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop
   mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
   copy).
+- Multiplayer clients only run the mods in the server's mod list. A player can't add a Workshop mod the server doesn't
+  have, so a mod whose code is all client side still goes in the server's `Mods=` and `WorkshopItems=`. Test it that
+  way, and don't call it a per-player install on its Workshop page.
 
 ## Modding policy
 Mods must follow The Indie Stone's [Modding Policy](https://projectzomboid.com/blog/modding-policy/) (last updated
@@ -159,6 +162,18 @@ delete it.
 - Ported game code: its file's header says it is not GPL and is The Indie Stone's, with the GPLv3 section 7 permission
   in that header and in the README (see [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix)
   `Text.lua`, [`player-target-selection`](https://github.com/Fungusfriend/player-target-selection) `Targets.lua`).
+- Contributions follow pz-tools' `CONTRIBUTING.md`: a DCO sign-off on every commit, and AI-generated parts disclosed
+  in the pull request. A new mod repo gets a short `CONTRIBUTING.md` and a README Contributing section linking to it,
+  like the existing repos.
+- Commit with `git commit -s`, every time, mine and assistants' too. The DCO GitHub app is installed on every repo and
+  fails a pull request with any commit lacking a `Signed-off-by:` line. Fix a missed one with `git commit --amend -s`
+  or `git rebase --signoff main`, then force-push the branch (never `main`).
 - New repos get automatic deletion of merged PR branches. GitHub has no account-wide default, so set it when creating
   the repo (`gh api user/repos -f name=<repo> -F delete_branch_on_merge=true`) or right after (`gh repo edit
   Fungusfriend/<repo> --delete-branch-on-merge`, or Settings, General, Automatically delete head branches).
+- The default branch only changes through pull requests: a ruleset with no bypass, so it applies to admins too,
+  requires a pull request (no approvals, since you can't approve your own), requires the DCO check to pass, and
+  blocks force pushes and deletion. Install the DCO app on a new repo, then add the ruleset once it has a first
+  commit:
+  `gh api -X POST repos/Fungusfriend/<repo>/rulesets --input docs/default-branch-ruleset.json` (run in pz-tools), or
+  import that file in Settings, Rules, Rulesets.

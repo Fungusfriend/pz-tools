@@ -358,3 +358,76 @@ text, so an emoji or added word would break links to the entry.
   game available to play or download, which a ported function kept out of the GPL doesn't do.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### No Workshop upload before in-game testing
+
+- **Date:** 2026-12-09
+- **Decision:** A mod is uploaded to the Workshop only after its `TESTING.md` cases have passed in game. Assistants
+  don't upload or prepare an upload of an untested mod, even when asked; the rule has to change first. Recorded in the
+  house rules of `docs\WORKSHOP-PAGE.md`.
+- **Reason:** The house-rule AI disclosure says the mod was "Validated by thorough in-game testing", which pages for
+  untested mods would contradict.
+- **Rejected:** Allowing a different disclosure for mods still in testing; uploading with the mismatch.
+- **By:** Fungusfriend
+
+### Client-side mods are installed on the server
+
+- **Date:** 2026-12-09
+- **Decision:** Workshop pages and test cases treat a mod whose code is all client side as part of the server's mod
+  list, never a per-player install. The `docs\WORKSHOP-PAGE.md` template line "Client side: each player who wants it
+  needs it" was replaced.
+- **Reason:** Clients can't run Workshop mods the server doesn't have, so the old line was misleading.
+- **Rejected:** The old template wording.
+- **By:** Fungusfriend
+
+### Mild profanity is fine on Workshop pages
+
+- **Date:** 2026-12-09
+- **Decision:** Pages may keep mild profanity, such as `rp-item-manipulation`'s carving example "Bitch Stick".
+- **Reason:** Low risk under the Modding Policy's offensive-content rule: the worst case is a warning, and the
+  description can be changed then.
+- **Rejected:** Replacing the example with a clean one.
+- **By:** Fungusfriend
+
+### Contributions: DCO sign-off, shared CONTRIBUTING.md
+
+- **Date:** 2026-12-09
+- **Decision:** Contributors agree to the repo's license, and for mods to the Steam Workshop upload licences, with a DCO
+  sign-off on every commit (`git commit -s`). The rules live in one `CONTRIBUTING.md` in pz-tools. Each mod repo has a
+  short `CONTRIBUTING.md` and a README Contributing section that link to it.
+- **Reason:** Merging GPL code from others ends sole-copyright relicensing, and uploading grants The Indie Stone a
+  permanent licence, so contributors must agree to both.
+- **Rejected:** GPL only, with no sign-off (leaves the Workshop licence implied); a CLA (more admin, only needed to
+  relicense).
+- **By:** Claude, accepted by Fungusfriend
+
+### AI-generated contributions are allowed, with disclosure
+
+- **Date:** 2026-12-09
+- **Decision:** Contributions generated with AI are accepted. The pull request names the tool and model and which
+  parts it generated. The contributor reviews and tests it, and signs off under the DCO as for their own code.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Default branches change only through pull requests
+
+- **Date:** 2026-12-09
+- **Decision:** Every repo's default branch has a GitHub ruleset ("Protect default branch") that requires a pull
+  request, with no approvals needed, requires the DCO check to pass, and blocks force pushes and deletion. It has no
+  bypass, so it applies to the owner too. The ruleset is kept in `docs\default-branch-ruleset.json` for new repos.
+- **Reason:** No direct pushes to the default branch, and no merge with an unsigned commit. Only accounts with write
+  access can merge, and Fungusfriend is the only one, so a merge already needs Fungusfriend. Claude picked a ruleset
+  over classic branch protection because rulesets can be exported and imported as JSON.
+- **Rejected:** A required approval: GitHub doesn't allow approving your own pull request, so it would block every
+  pull request opened from Fungusfriend's account, Claude's included. Revisit if collaborators get write access.
+- **By:** Fungusfriend (Claude chose the ruleset settings)
+
+### DCO app on every repo; every commit signed off
+
+- **Date:** 2026-12-09
+- **Decision:** The DCO GitHub app is installed on all of Fungusfriend's repos. Every commit uses `git commit -s`,
+  including Fungusfriend's own and Claude's, not only outside contributions.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend

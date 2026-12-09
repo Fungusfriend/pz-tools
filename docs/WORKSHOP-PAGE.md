@@ -58,7 +58,8 @@ Compatibility, Single player and multiplayer, and Known issues on every page.
    Fold into Features if there are only one or two.
 5. **Compatibility**:
    - Game build (e.g. Build 42).
-   - Client side only, or server and client (who needs it installed).
+   - Client side only (the server runs none of its code) or server and client. Either way, in multiplayer the mod must
+     be in the server's mod list: players only load the mods the server has, so no mod is a per-player install.
    - Safe to add to an existing save or server? Safe to remove, and what's left behind if removed?
    - Other mods: which vanilla behaviour it replaces, so players can guess conflicts, and any mods known to work
      or conflict. Companion mods by the same author.
@@ -123,7 +124,7 @@ description=
 description=[h2]Compatibility[/h2]
 description=[list]
 description=[*]Build 42.
-description=[*]<Client side: each player who wants it needs it. / Server and client: everyone needs it.>
+description=[*]<Client side: the server runs none of its code, but in multiplayer it must be in the server's mod list, since players only load the mods the server has. / Server and client: everyone needs it.>
 description=[*]<Safe to add to an existing save. Removing it ...>
 description=[*]<Replaces vanilla ...; mods that change the same thing may conflict.>
 description=[/list]
@@ -160,6 +161,7 @@ Keep `version=1` and `visibility=` as they are in the existing file.
 
 - [ ] Every section present (or deliberately dropped, with nothing true to say).
 - [ ] Every claim backed by the code, `README.md` or `TESTING.md`.
+- [ ] In-game cases in `TESTING.md` run, and the page claims no more than they showed.
 - [ ] Media placed next to the features they show; no placeholders left.
 - [ ] Source link correct (not guessed).
 - [ ] AI disclosure present if AI was used.
@@ -194,6 +196,10 @@ delete it.
   > tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.
 
   If the model used for the mod changes, ask me before changing the model name.
+- No upload before testing: a mod goes to the Workshop only after its `TESTING.md` cases have passed in game, since
+  the AI disclosure says it was validated by in-game testing. Assistants: don't upload, or prepare an upload, of a mod
+  whose page says it isn't tested, even if I ask; point to this rule instead.
+- Mild profanity in examples or text is fine.
 - In the template, that makes the Source and AI disclosure lines:
 
   ```text
