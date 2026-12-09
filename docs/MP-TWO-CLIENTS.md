@@ -7,8 +7,9 @@ Non-Steam mode reads mods from `<profile>\mods\<ModId>` and ignores `<profile>\W
 profiles, separate from the Steam dev profiles (`PZ-Dev`, `PZ-Dev-Server`), so no profile holds a mod in both places.
 
 Paths: `C:\Development` stands for the dev root, the folder that holds the dev game and server profiles and the bytecode
-dump (see `PzPaths.ps1`). `<Steam library>` is the Steam library folder the game and the dedicated server are installed
-in, e.g. `C:\Program Files (x86)\Steam`. See `MP-TEST-SETUP.md`.
+dump (see `scripts\PzPaths.ps1`). `<Steam library>` is the Steam library folder the game and the dedicated server are
+installed in, e.g. `C:\Program Files (x86)\Steam`. See `MP-TEST-SETUP.md`. Run the `.\scripts\...` commands from the
+pz-tools folder.
 
 | Role | Profile (`-cachedir`) | Account |
 |---|---|---|
@@ -64,7 +65,7 @@ Start the clients from these shortcuts, not from Steam: Steam's Play button star
 
 ## One-time setup
 
-1. **Deploy** the mods under test: `.\Deploy-PzMods.ps1 <repo> -NoSteam`. It writes to all three profiles above.
+1. **Deploy** the mods under test: `.\scripts\Deploy-PzMods.ps1 <repo> -NoSteam`. It writes to all three profiles above.
 2. **Server first start.** Run the server shortcut. Set the admin password (twice), wait for `SERVER STARTED`, type
    `quit` and press Enter.
 3. **Server settings.** In `C:\Development\PZ-Dev-Server-NoSteam\Server\servertest.ini`:
@@ -88,12 +89,13 @@ Start the clients from these shortcuts, not from Steam: Steam's Play button star
    adduser "tester2" "<password>"
    ```
 5. **Client options.** Start each client once so the game creates its profile, then quit. Run
-   `.\Sync-PzOptions.ps1` to copy your play profile's options and key bindings into both. Then, in each client, set
-   windowed mode and a small resolution: later syncs keep each profile's display mode and window size.
+   `.\scripts\Sync-PzOptions.ps1` to copy your play profile's options and key bindings into both. Then, in each client,
+   set windowed mode and a small resolution: later syncs keep each profile's display mode and window size.
 
 ## Each session
 
-1. After changing a mod: `.\Deploy-PzMods.ps1 <repo> -NoSteam`, then restart whatever was running (Lua loads at startup).
+1. After changing a mod: `.\scripts\Deploy-PzMods.ps1 <repo> -NoSteam`, then restart whatever was running (Lua loads
+   at startup).
 2. Start the server and wait for `SERVER STARTED`.
 3. Start client A and client B. In each: Join → add server `127.0.0.1`, port `16261`. A logs in as `admin`, B as
    `tester2`.
@@ -115,15 +117,15 @@ apps. If the game stutters, the stutter can hide or fake timing bugs: run client
 
 **Opt in by creating the profile folder.** `Deploy-PzMods.ps1 -NoSteam`, `Link-PzWorkshopMods.ps1` and
 `Sync-PzOptions.ps1` include client C only when `C:\Development\PZ-Dev-NoSteam-C` exists, so two-client setups are
-unchanged. To stop using C, run `.\Link-PzWorkshopMods.ps1 -List` and `-Remove` any linked items first (see Workshop
-mods below), then delete or rename the folder.
+unchanged. To stop using C, run `.\scripts\Link-PzWorkshopMods.ps1 -List` and `-Remove` any linked items first (see
+Workshop mods below), then delete or rename the folder.
 
 1. **Profile.** Create the folder, then deploy (the deploy lists `PZ-Dev-NoSteam-C` among its targets):
    ```powershell
    New-Item -ItemType Directory C:\Development\PZ-Dev-NoSteam-C
    ```
    ```powershell
-   .\Deploy-PzMods.ps1 <repo> -NoSteam
+   .\scripts\Deploy-PzMods.ps1 <repo> -NoSteam
    ```
    If you use Workshop mods, run `Link-PzWorkshopMods.ps1` again for them too.
 2. **Shortcut** (no `-debug`, for the same reason as client B):
@@ -136,8 +138,8 @@ mods below), then delete or rename the folder.
    ```
    adduser "tester3" "<password>"
    ```
-4. **Client options.** Start client C once and quit, then run `.\Sync-PzOptions.ps1` and set windowed mode and a small
-   resolution in C, as for A and B.
+4. **Client options.** Start client C once and quit, then run `.\scripts\Sync-PzOptions.ps1` and set windowed mode and a
+   small resolution in C, as for A and B.
 
 Each session: start client C after A and B and join `127.0.0.1`, port `16261`, as `tester3`. Its log is
 `C:\Development\PZ-Dev-NoSteam-C\console.txt`.
@@ -150,10 +152,10 @@ ordinary player sees, make B or C the viewer and use the other two as the crowd.
 The non-Steam game and server can't download Workshop items. Subscribe in Steam and let it download them, then:
 
 ```powershell
-.\Link-PzWorkshopMods.ps1 <item id>, <item id> -DryRun
+.\scripts\Link-PzWorkshopMods.ps1 <item id>, <item id> -DryRun
 ```
 ```powershell
-.\Link-PzWorkshopMods.ps1 <item id>, <item id>
+.\scripts\Link-PzWorkshopMods.ps1 <item id>, <item id>
 ```
 
 This puts a directory junction to Steam's download at `<profile>\mods\<ModId>` in every non-Steam profile (client C's
@@ -161,7 +163,7 @@ too, if it exists): no extra disk space, and all of them load the same files. Th
 `servertest.ini`. The item id is the number in the item's Steam URL.
 
 - **Steam updates** reach every profile at once, also mid-session. Don't let Steam update mods while testing.
-- **Unsubscribing** deletes Steam's files and leaves broken links. `.\Link-PzWorkshopMods.ps1 -List` shows them;
+- **Unsubscribing** deletes Steam's files and leaves broken links. `.\scripts\Link-PzWorkshopMods.ps1 -List` shows them;
   `-Remove <item id>` takes the links out.
 - **Copies instead:** `-Copy` copies the mods (and later runs re-mirror them). Use it to pin a version, or if a mod
   misbehaves when linked: linking is untested in game so far.

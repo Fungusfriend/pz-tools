@@ -5,9 +5,11 @@ repo's `TESTING.md`. For two players on one PC, see `MP-TWO-CLIENTS.md`.
 
 Paths in this doc:
 - `C:\Development` stands for the dev root: the folder that holds the dev game and server profiles and the bytecode
-  dump. It's the default; yours may differ (see `PzPaths.ps1`).
+  dump. It's the default; yours may differ (see `scripts\PzPaths.ps1`).
 - `<Steam library>` stands for the Steam library folder the game and the dedicated server are installed in, e.g.
   `C:\Program Files (x86)\Steam` (Steam's default). Steam → Settings → Storage shows your libraries.
+
+Run the `.\scripts\...` commands from the pz-tools folder.
 
 ## Standard practice
 
@@ -52,7 +54,7 @@ The dev server profile is `C:\Development\PZ-Dev-Server`, next to the dev game p
 
    `-Dzomboid.steam=1` needs Steam running. The console window closes when the server stops, including on a crash; read
    `C:\Development\PZ-Dev-Server\server-console.txt` afterwards.
-3. **Deploy.** `.\Deploy-PzMods.ps1 <ModName>[, <ModName>...]` deploys to both profiles by default:
+3. **Deploy.** `.\scripts\Deploy-PzMods.ps1 <ModName>[, <ModName>...]` deploys to both profiles by default:
    `<profile>\Workshop\<repo>`. A Steam-mode server loads mods from its profile's `Workshop` folder, the same as the client.
 4. **First start.** Run the shortcut. It creates the profile and asks in the console for an admin password (twice). Allow
    Windows Firewall on private networks only. When it logs `SERVER STARTED`, type `quit` and press Enter to stop it cleanly.

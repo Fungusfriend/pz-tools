@@ -83,7 +83,7 @@ function Get-PzDevPath([string]$Root, [string]$Name) {
 }
 
 # Non-Steam client profiles: A and B always, C only if its folder exists. C is an optional third client
-# (MP-TWO-CLIENTS.md): creating PZ-Dev-NoSteam-C opts in, so two-client setups don't get a third, unused profile.
+# (docs\MP-TWO-CLIENTS.md): creating PZ-Dev-NoSteam-C opts in, so two-client setups don't get a third, unused profile.
 function Get-PzNoSteamClients([string]$Root) {
     $clients = @((Get-PzDevPath $Root NoSteamA), (Get-PzDevPath $Root NoSteamB))
     $c = Get-PzDevPath $Root NoSteamC

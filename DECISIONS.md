@@ -316,3 +316,24 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** A settings-sync app such as Probot Settings to enforce it (a third-party app with write access to every
   repo, too much for seven repos).
 - **By:** Fungusfriend (the setting on every repo); Claude, accepted by Fungusfriend (the rule for new repos)
+
+### Scripts and docs in subfolders
+
+- **Date:** 2026-12-09
+- **Decision:** pz-tools keeps its scripts in `scripts\` (with `PzJavap.cs`) and its docs in `docs\`. `README.md`,
+  `LICENSE` and `DECISIONS.md` stay at the root, where the mod repos link to `DECISIONS.md`. `Deploy-PzMods.ps1` still
+  looks for mod repos in the folder above pz-tools.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (Claude picked the folder names and what stays at the root)
+
+### PZ-NOTES.md for public use
+
+- **Date:** 2026-12-09
+- **Decision:** `PZ-NOTES.md` is written for anyone using pz-tools, following the pattern of `WORKSHOP-PAGE.md`: general
+  notes first, then a For assistants section (how an AI assistant should use the notes) and a House rules
+  (Fungusfriend) section that others replace or delete. The decisions rule, the license convention and the new-repo
+  setting moved to the house rules.
+- **Reason:** pz-tools is public.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend

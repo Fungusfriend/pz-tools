@@ -40,9 +40,9 @@ param(
     # Git ref to deploy. Omit to deploy the working tree (including uncommitted edits).
     [string]$Ref,
 
-    # Folder containing the mod repos. Default: parent of the pz-tools folder this script lives in,
-    # so mod repos sit next to pz-tools (e.g. project-zomboid\MyModA).
-    [string]$ReposRoot = (Split-Path -Parent $PSScriptRoot),
+    # Folder containing the mod repos. Default: parent of the pz-tools folder this script lives in (it's in
+    # pz-tools\scripts), so mod repos sit next to pz-tools (e.g. project-zomboid\MyModA).
+    [string]$ReposRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
 
     # Dev profiles, same values as the -cachedir launch option. Avoid spaces.
     # Default: the game and the dedicated server; with -NoSteam, the non-Steam clients A, B (C if its folder
