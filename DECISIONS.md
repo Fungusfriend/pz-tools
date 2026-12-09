@@ -9,8 +9,16 @@ tool or mod does is in its README.
 One entry per decision. Add new entries at the end. When a decision changes, add a new entry and mark the old one
 superseded rather than editing it.
 
-A superseded entry gets ❌ and a strikethrough on its heading, as in `### ❌ ~~Old decision~~`, and a **Status:** line
-saying what replaced it.
+A superseded entry gets a strikethrough on its heading and, as its first line, a **Status:** line saying when and by
+what it was superseded, with a link. Don't otherwise change the heading: GitHub builds the anchor from the heading
+text, so an emoji or added word would break links to the entry.
+
+```markdown
+### ~~Old decision~~
+
+- **Status:** ❌ Superseded 2026-12-08 by [New decision](#new-decision).
+- **Date:** ...
+```
 
 - **Date:** when the decision was made. Entries up to 2026-12-08 were backfilled from a review of the work sessions;
   where the review gave no date, the range of possible dates is shown.
@@ -38,14 +46,14 @@ saying what replaced it.
 - **Rejected:** The other three layouts Claude offered (option A of four was chosen).
 - **By:** Claude, accepted by Fungusfriend
 
-### ❌ ~~pz-tools for personal use only~~
+### ~~pz-tools for personal use only~~
 
+- **Status:** ❌ Superseded 2026-12-08 by [pz-tools is public](#pz-tools-is-public).
 - **Date:** 2026-12-05
 - **Decision:** pz-tools stays private, and public repos don't mention it.
 - **Reason:** sip-gulp-chug was going to be public, so its README had its pz-tools references removed.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
-- **Status:** Superseded 2026-12-08 by "pz-tools is public".
 
 ### Branch names
 
@@ -285,3 +293,15 @@ saying what replaced it.
 - **Rejected:** A full ADR folder (too much for mods this size). Repeating what README and CLAUDE.md already say (it
   would drift).
 - **By:** Claude, accepted by Fungusfriend
+
+### Superseded entries keep their heading anchor
+
+- **Date:** 2026-12-09
+- **Decision:** A superseded entry's heading gets only a strikethrough, as in `### ~~Old decision~~`. The ❌ moves from
+  the heading to the **Status:** line, which becomes the entry's first line and links to what replaced it.
+- **Reason:** GitHub builds a heading's anchor from its text. A leading ❌ changed the anchor (`#-old-decision`), so
+  links to a superseded entry broke; a strikethrough doesn't change the text. The Status line at the top keeps the
+  entry obvious.
+- **Rejected:** Keeping the ❌ on the heading and pinning the old anchor with an `<a id>` tag (raw HTML, and a mistyped
+  id fails silently). A `[!CAUTION]` alert under the heading (too heavy).
+- **By:** Fungusfriend
