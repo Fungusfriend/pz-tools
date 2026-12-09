@@ -386,6 +386,17 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** Pages may keep mild profanity, such as `rp-item-manipulation`'s carving example "Bitch Stick".
 - **Reason:** Low risk under the Modding Policy's offensive-content rule: the worst case is a warning, and the
   description can be changed then.
+- **Precedent:** A check of Project Zomboid Workshop pages on 2026-12-09 confirmed it is common:
+  - Three of the 30 most-subscribed mods have mild profanity: "that DAMN Library" (about 4.1M subscribers, the
+    library behind every KI5 vehicle mod, mod ID `damnlib`), "Filibuster Rhymes' Used Cars!" ("a hell of a lot
+    easier") and "Better Sorting" ("WTF is "Item"?").
+  - In two random pages of 30 (one of the most-subscribed list, one of the most-recent list), 1 page had any.
+  - Title searches find many small mods named with "damn" ("Get In The Damn Car!", about 33k subscribers) and "hell"
+    ("Hell Yeah Moodle"), and some with stronger words ("Drive 90's - A Shit Car Collection", about 32k subscribers).
+  - Section 2.2.2 of the Modding Policy bans "intentionally offensive, abusive, obscene" content and doesn't mention
+    profanity as such.
+
+  The check didn't search for "bitch" itself, and precedent isn't permission: TIS and Valve can still act on reports.
 - **Rejected:** Replacing the example with a clean one.
 - **By:** Fungusfriend
 
@@ -442,3 +453,30 @@ text, so an emoji or added word would break links to the entry.
   inconvenient time.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### Deploy-PzMods.ps1 -Remove undeploys named mods only
+
+- **Date:** 2026-12-09
+- **Decision:** `Deploy-PzMods.ps1 -Remove` deletes the folders a deploy of the named repos writes (`Workshop\<repo>`,
+  or each `mods\<ModId>` with `-NoSteam`), with the deploy's play-profile, link and Workshop id guards. Every guard is
+  checked before anything is deleted, and links inside a deployed folder are removed without following them.
+- **Reason:** Fungusfriend needed to take chat-bubble-fix out of the non-Steam profiles to reproduce the vanilla bug.
+- **Rejected:** A "remove every mod" mode (Claude): a profile's `mods` and `Workshop` folders also hold the game's
+  own files (`examplemod`, `default.txt`) and Workshop links from `Link-PzWorkshopMods.ps1`, so it would have to guess
+  which folders are deployed ones.
+- **By:** Fungusfriend (Claude proposed the scope)
+
+### Deploy-PzMods.ps1 keeps the dev servers' Mods= line in step
+
+- **Date:** 2026-12-09
+- **Decision:** A deploy adds the mod's ModIds to `Mods=` in `<profile>\Server\servertest.ini` of the dev server
+  profiles it targets (`PZ-Dev-Server`, `PZ-Dev-Server-NoSteam`), and `-Remove` takes them out. New ids go at the
+  end; other entries keep their order and form. The ini is left alone, with a warning, when it doesn't exist yet or
+  that server is running. `-SkipModsLine` opts out; `-ServerName` picks another ini.
+- **Reason:** Fungusfriend asked for it, after undeploying chat-bubble-fix left `Mods=ChatBubbleFix` behind. Skipping a
+  running server (Claude): the server writes its ini from memory on `/changeoption` and world load
+  (`ServerOptions.saveServerTextFile`, checked in build 26486631), which would undo the edit.
+- **Rejected:** Changing the ini of any target that has a `Server\` folder (Claude): a client profile gets one too when
+  it hosts a game. Refusing the whole deploy when the server runs (Claude): deploying to a running server and then
+  restarting it is the usual loop, and its `Mods=` usually needs no change.
+- **By:** Fungusfriend (Claude proposed the details)

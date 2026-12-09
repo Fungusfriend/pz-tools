@@ -80,7 +80,9 @@ Start the clients from these shortcuts, not from Steam: Steam's Play button star
    - `Open=true` lets any username join and creates the account on first login, so there's no second account to set up.
      It's safe only while the server can't be reached from outside your network: `UPnP=false`, no port forwarding,
      and a network you trust. Otherwise use `Open=false` and add the second account (step 4).
-   - Leave `Mods=` empty first to get a baseline of vanilla behavior, then add the mod and restart the server.
+   - `Deploy-PzMods.ps1` keeps `Mods=` in step with what is deployed, but only once this file exists: if you deployed
+     in step 1, deploy again now, or add the ids by hand. For a baseline of vanilla behavior, undeploy with `-Remove`
+     (see [Each session](#each-session)), then deploy and restart the server.
 
    Set sandbox values in `servertest_SandboxVars.lua` the same way as in `MP-TEST-SETUP.md` (test values are in each mod's `TESTING.md`).
 4. **Second account** (only with `Open=false`). Start the server and type (the console doesn't echo; type blind and
@@ -95,7 +97,10 @@ Start the clients from these shortcuts, not from Steam: Steam's Play button star
 ## Each session
 
 1. After changing a mod: `.\scripts\Deploy-PzMods.ps1 <repo> -NoSteam`, then restart whatever was running (Lua loads
-   at startup).
+   at startup). Deploying adds the mod's ids to the server's `Mods=`. To test without it, such as reproducing the
+   vanilla bug a mod fixes, run `.\scripts\Deploy-PzMods.ps1 <repo> -NoSteam -Remove`: it deletes the mod's copies
+   from every non-Steam profile and takes its ids out of `Mods=`. Both change `Mods=` only while the server is
+   stopped (a running server would write its old list back); otherwise they warn and leave it.
 2. Start the server and wait for `SERVER STARTED`.
 3. Start client A and client B. In each: Join → add server `127.0.0.1`, port `16261`. A logs in as `admin`, B as
    `tester2`.

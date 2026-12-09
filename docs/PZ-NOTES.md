@@ -27,6 +27,9 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   which code the mod's license covers.
 - Deploy with `scripts\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and
   the dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
+  `-Remove` undeploys: it deletes only the folders a deploy of that mod writes, e.g. to repro a vanilla bug. Both
+  also add the mod's ids to, or take them out of, `Mods=` in the dev servers' `Server\servertest.ini`, but only
+  while that server is stopped: a running server writes its ini back from memory. `-SkipModsLine` leaves it.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
   folders, then set the user environment variable `PZ_DEV_ROOT` (or change the default in `scripts\PzPaths.ps1`) and
   fix the `-cachedir` paths in the launch shortcuts. Scripts stop with an error if the root doesn't exist. Docs show
