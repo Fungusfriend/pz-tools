@@ -337,3 +337,24 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** pz-tools is public.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### Follow The Indie Stone's Modding Policy
+
+- **Date:** 2026-12-09
+- **Decision:** Every mod in these repos follows The Indie Stone's
+  [Modding Policy](https://projectzomboid.com/blog/modding-policy/) and the PZ Terms and Conditions it sits under. The
+  rules that affect mod work are summarized in `docs\PZ-NOTES.md` (Modding policy).
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Ported game code is allowed under T&C 2.1
+
+- **Date:** 2026-12-09
+- **Decision:** Mods may ship code ported from the game. Section 2.1 of the PZ Terms and Conditions allows changing and
+  distributing the game's files and contents, and the mods stay within its limits. Files with ported code are marked
+  as The Indie Stone's and not covered by the mod's GPL (see the house rules in `docs\PZ-NOTES.md`).
+- **Reason:** Section 2.1 explicitly allows distributing the base files; the "open source" limit is about making the
+  game available to play or download, which a ported function kept out of the GPL doesn't do.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
