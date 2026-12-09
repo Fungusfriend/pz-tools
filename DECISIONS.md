@@ -9,6 +9,9 @@ tool or mod does is in its README.
 One entry per decision. Add new entries at the end. When a decision changes, add a new entry and mark the old one
 superseded rather than editing it.
 
+A superseded entry gets ❌ and a strikethrough on its heading, as in `### ❌ ~~Old decision~~`, and a **Status:** line
+saying what replaced it.
+
 - **Date:** when the decision was made. Entries up to 2026-12-08 were backfilled from a review of the work sessions;
   where the review gave no date, the range of possible dates is shown.
 - **By:** "Fungusfriend" for Fungusfriend's own instructions. "Claude, accepted by Fungusfriend" when Claude Code
@@ -35,7 +38,7 @@ superseded rather than editing it.
 - **Rejected:** The other three layouts Claude offered (option A of four was chosen).
 - **By:** Claude, accepted by Fungusfriend
 
-### pz-tools for personal use only
+### ❌ ~~pz-tools for personal use only~~
 
 - **Date:** 2026-12-05
 - **Decision:** pz-tools stays private, and public repos don't mention it.
