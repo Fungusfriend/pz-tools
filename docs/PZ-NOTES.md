@@ -13,7 +13,7 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   the repo (`gh api user/repos -f name=<repo> -F delete_branch_on_merge=true`) or right after (`gh repo edit
   Fungusfriend/<repo> --delete-branch-on-merge`, or Settings, General, Automatically delete head branches).
 - Each mod's in-game test cases, sandbox test values and results table go in its own `TESTING.md`. General multiplayer
-  setup and test practice stay in `pz-tools\MP-TEST-SETUP.md` (and `MP-TWO-CLIENTS.md`).
+  setup and test practice stay in `pz-tools\docs\MP-TEST-SETUP.md` (and `MP-TWO-CLIENTS.md`).
 - Decisions: each repo's `DECISIONS.md` records why things were chosen, one entry per decision (date, decision,
   reason, rejected options, by whom). Decisions for every repo go in `pz-tools\DECISIONS.md`. When the user makes or
   accepts a decision, add an entry at the end; don't repeat what README or CLAUDE.md already say, and don't invent a
@@ -21,7 +21,7 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   is marked superseded: a strikethrough on its heading (`### ~~Old decision~~`, text otherwise unchanged so its
   anchor holds) and a first line `- **Status:** ❌ Superseded <date> by <link>`.
 - Workshop page: the `description=` lines of the mod's `workshop.txt`, written and maintained per
-  `pz-tools\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
+  `pz-tools\docs\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
   page with `workshop.txt`, so never edit the page on Steam only.
 - License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
   `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
@@ -32,10 +32,10 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   file, headed as not GPL, with the GPLv3 section 7 permission in that header and in the README (see
   [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix) `Text.lua`,
   [`player-target-selection`](https://github.com/Fungusfriend/player-target-selection) `Targets.lua`).
-- Deploy with `pz-tools\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
+- Deploy with `pz-tools\scripts\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
   dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
-  folders, then set the user environment variable `PZ_DEV_ROOT` (or change the default in `pz-tools\PzPaths.ps1`) and
+  folders, then set the user environment variable `PZ_DEV_ROOT` (or change the default in `pz-tools\scripts\PzPaths.ps1`) and
   fix the `-cachedir` paths in the launch shortcuts. Scripts stop with an error if the root doesn't exist. Docs show
   the default paths.
 - Dedicated server: debug mode is the JVM property `-Ddebug`, not a game argument, and `StartServer64.bat` forwards only two
@@ -46,7 +46,7 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   profiles: `Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to copy).
 
 ## Reading the game's Java code
-- Use `pz-tools\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua
+- Use `pz-tools\scripts\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua
   that calls them. Don't guess Java API names from memory: they change between builds.
 - Quick lookup: `.\Dump-PzBytecode.ps1 -Class IsoPlayer -SignaturesOnly` prints one class to the console
   (partial names like `IsoGameCharacter.Location` work). Drop `-SignaturesOnly` to see method bytecode.

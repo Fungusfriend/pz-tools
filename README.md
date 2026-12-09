@@ -4,21 +4,24 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), d
 
 | Script | What it does |
 | --- | --- |
-| `Deploy-PzMods.ps1` | Deploys mod repos into the dev game and dev server profiles (`-cachedir`), never the play profile. `-NoSteam` deploys to the non-Steam profiles used for testing with two clients on one PC (see `MP-TWO-CLIENTS.md`). See the help at the top of the script. |
-| `Sync-PzOptions.ps1` | Copies game options and key bindings from the play profile (read only) into the dev game profiles, keeping each dev profile's display mode and window size. Backs up what it changes. See the help at the top of the script. |
-| `Link-PzWorkshopMods.ps1` | Makes Steam Workshop mods available to the non-Steam profiles (which can't download them) by directory junction, or by copy with `-Copy`. `-List` and `-Remove` too. See the help at the top of the script. |
-| `Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
-| `PzPaths.ps1` | Shared by the scripts: the dev root (`-DevRoot`, else `$env:PZ_DEV_ROOT`, else `C:\Development`) and the dev folder names under it. |
+| `scripts\Deploy-PzMods.ps1` | Deploys mod repos into the dev game and dev server profiles (`-cachedir`), never the play profile. `-NoSteam` deploys to the non-Steam profiles used for testing with two clients on one PC (see `docs\MP-TWO-CLIENTS.md`). See the help at the top of the script. |
+| `scripts\Sync-PzOptions.ps1` | Copies game options and key bindings from the play profile (read only) into the dev game profiles, keeping each dev profile's display mode and window size. Backs up what it changes. See the help at the top of the script. |
+| `scripts\Link-PzWorkshopMods.ps1` | Makes Steam Workshop mods available to the non-Steam profiles (which can't download them) by directory junction, or by copy with `-Copy`. `-List` and `-Remove` too. See the help at the top of the script. |
+| `scripts\Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
+| `scripts\PzPaths.ps1` | Shared by the scripts: the dev root (`-DevRoot`, else `$env:PZ_DEV_ROOT`, else `C:\Development`) and the dev folder names under it. |
 
 | Doc | What it covers |
 | --- | --- |
-| `PZ-NOTES.md` | Folder layout, licensing convention, reading the game's Java code, in-game testing gotchas. |
-| `MP-TEST-SETUP.md` | Multiplayer test practice and a dedicated server set up for testing. |
-| `MP-TWO-CLIENTS.md` | Two or three multiplayer clients and a server on one PC, without Steam. |
-| `WORKSHOP-PAGE.md` | How to write and maintain a mod's Steam Workshop page in `workshop.txt`. |
+| `docs\PZ-NOTES.md` | Folder layout, deploying, reading the game's Java code, in-game testing gotchas. The one to load into an AI assistant. |
+| `docs\MP-TEST-SETUP.md` | Multiplayer test practice and a dedicated server set up for testing. |
+| `docs\MP-TWO-CLIENTS.md` | Two or three multiplayer clients and a server on one PC, without Steam. |
+| `docs\WORKSHOP-PAGE.md` | How to write and maintain a mod's Steam Workshop page in `workshop.txt`. |
 
-In the docs, `C:\Development` stands for the dev root: the folder where the dev game and server profiles and the
-bytecode dumps are kept. It's the default; set `PZ_DEV_ROOT` to use another folder.
+`DECISIONS.md` records why things in pz-tools and my mods are the way they are.
+
+Run the scripts from the pz-tools folder, e.g. `.\scripts\Deploy-PzMods.ps1 <repo>`. In the docs, `C:\Development`
+stands for the dev root: the folder where the dev game and server profiles and the bytecode dumps are kept. It's the
+default; set `PZ_DEV_ROOT` to use another folder.
 
 ## Setup
 
@@ -26,17 +29,17 @@ The scripts and docs assume this layout. You don't have to use it, but it's what
 
 ```text
 <repos>\project-zomboid\      e.g. C:\Development\source\repos\project-zomboid
-    CLAUDE.md                 optional, for Claude Code: loads pz-tools\PZ-NOTES.md
-    pz-tools\                 this repo
+    CLAUDE.md                 optional, for Claude Code: loads pz-tools\docs\PZ-NOTES.md
+    pz-tools\                 this repo: scripts\ and docs\
     <mod-repo>\               one git repo per mod, laid out like a Workshop item
 C:\Development\               the dev root: dev profiles and bytecode dumps, no repos needed
     PZ-Dev\                   dev game profile (-cachedir)
     PZ-Dev-Server\            dev dedicated server profile
-    PZ-Bytecode\              Dump-PzBytecode.ps1 output
+    PZ-Bytecode\              scripts\Dump-PzBytecode.ps1 output
 ```
 
 1. In the folder where you keep your git repos, create a `project-zomboid` folder and clone `pz-tools` into it. Put
-   each mod's repo next to `pz-tools`: `Deploy-PzMods.ps1 <repo>` looks for mods in the folder above `pz-tools`
+   each mod's repo next to `pz-tools`: `scripts\Deploy-PzMods.ps1 <repo>` looks for mods in the folder above `pz-tools`
    (`-ReposRoot` to change it). Each mod repo's root matches the Workshop item layout: `Contents\mods\<ModId>\...`,
    `workshop.txt`, `preview.png`.
 2. Create the dev root, `C:\Development`, or another folder with the user environment variable `PZ_DEV_ROOT` set to
@@ -45,34 +48,35 @@ C:\Development\               the dev root: dev profiles and bytecode dumps, no 
    settings (the play profile, `%USERPROFILE%\Zomboid`):
    `"<Steam library>\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -debug -cachedir=C:\Development\PZ-Dev`,
    with **Start in** set to the game folder. `<Steam library>` is the Steam library folder the game is installed in,
-   e.g. `C:\Program Files (x86)\Steam` (Steam → Settings → Storage shows it). Start it once to create the profile, then run `.\Sync-PzOptions.ps1` to
-   copy your options and key bindings into it. For a dedicated server and multiplayer testing, see `MP-TEST-SETUP.md`.
+   e.g. `C:\Program Files (x86)\Steam` (Steam → Settings → Storage shows it). Start it once to create the profile, then run `.\scripts\Sync-PzOptions.ps1` to
+   copy your options and key bindings into it. For a dedicated server and multiplayer testing, see `docs\MP-TEST-SETUP.md`.
 4. Optional, for [Claude Code](https://claude.com/claude-code): create `project-zomboid\CLAUDE.md` with this content,
-   so every session started in `project-zomboid` or a mod repo under it loads `PZ-NOTES.md`:
+   so every session started in `project-zomboid` or a mod repo under it loads `docs\PZ-NOTES.md`:
 
    ```markdown
    # Project Zomboid mod repos
 
    This folder is not a repo. Each subfolder is its own git repo. Shared notes live in the `pz-tools` repo:
 
-   @pz-tools/PZ-NOTES.md
+   @pz-tools/docs/PZ-NOTES.md
    ```
 
-   `PZ-NOTES.md` points Claude to the other docs when it needs them.
+   `PZ-NOTES.md` points Claude to the other docs when it needs them. Its For assistants section says how Claude should
+   use them; its House rules section holds my own rules, so replace that section with yours or delete it.
 
-## Dump-PzBytecode.ps1
+## scripts\Dump-PzBytecode.ps1
 
 Reads the game's classes (`projectzomboid.jar` in Build 42, loose `.class` files in Build 41) and writes one
 `.txt` per class, in the style of `javap -c -p`. It needs no JDK: the disassembler is `PzJavap.cs`, which
-PowerShell compiles when the script runs.
+PowerShell compiles when the script runs. It sits next to the script in `scripts\`.
 
 ```powershell
-.\Dump-PzBytecode.ps1                              # all zombie.* classes -> C:\Development\PZ-Bytecode\build-<id>
-.\Dump-PzBytecode.ps1 -Class IsoPlayer             # one class to the console
-.\Dump-PzBytecode.ps1 -Class IsoGameCharacter.Location -SignaturesOnly
-.\Dump-PzBytecode.ps1 -Include 'zombie/characters/*', 'zombie/inventory/*'
-.\Dump-PzBytecode.ps1 -Include * -SignaturesOnly   # every class in the jar, libraries too
-.\Dump-PzBytecode.ps1 -Path X:\path\to\Some.jar -OutDir X:\Dumps\Some
+.\scripts\Dump-PzBytecode.ps1                              # all zombie.* classes -> C:\Development\PZ-Bytecode\build-<id>
+.\scripts\Dump-PzBytecode.ps1 -Class IsoPlayer             # one class to the console
+.\scripts\Dump-PzBytecode.ps1 -Class IsoGameCharacter.Location -SignaturesOnly
+.\scripts\Dump-PzBytecode.ps1 -Include 'zombie/characters/*', 'zombie/inventory/*'
+.\scripts\Dump-PzBytecode.ps1 -Include * -SignaturesOnly   # every class in the jar, libraries too
+.\scripts\Dump-PzBytecode.ps1 -Path X:\path\to\Some.jar -OutDir X:\Dumps\Some
 ```
 
 The game is found through Steam. Pass `-GameDir` if that fails.
@@ -106,7 +110,7 @@ that contains its own `_dump-info.txt`.
 ### Notes
 
 - The dump is the game's code. Keep it for your own reference: do not commit or publish it.
-- After editing `PzJavap.cs`, start a new PowerShell window. A session compiles the type only once.
+- After editing `scripts\PzJavap.cs`, start a new PowerShell window. A session compiles the type only once.
 
 ## License
 
