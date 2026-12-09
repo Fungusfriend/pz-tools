@@ -9,6 +9,9 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
 ## Layout
 - Each mod is its own repo next to `pz-tools`, e.g. `project-zomboid\<ModName>\`.
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
+- New repos get automatic deletion of merged PR branches. GitHub has no account-wide default, so set it when creating
+  the repo (`gh api user/repos -f name=<repo> -F delete_branch_on_merge=true`) or right after (`gh repo edit
+  Fungusfriend/<repo> --delete-branch-on-merge`, or Settings, General, Automatically delete head branches).
 - Each mod's in-game test cases, sandbox test values and results table go in its own `TESTING.md`. General multiplayer
   setup and test practice stay in `pz-tools\MP-TEST-SETUP.md` (and `MP-TWO-CLIENTS.md`).
 - Decisions: each repo's `DECISIONS.md` records why things were chosen, one entry per decision (date, decision,
