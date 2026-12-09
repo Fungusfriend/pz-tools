@@ -39,6 +39,46 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
   copy).
 
+## Modding policy
+Mods must follow The Indie Stone's [Modding Policy](https://projectzomboid.com/blog/modding-policy/) (last updated
+04/10/2022) and the PZ [Terms and Conditions](https://projectzomboid.com/blog/support/terms-conditions/) (last updated
+6 October 2022) it sits under, and for Workshop items Valve's Mod Content Usage Policy and Steam Subscriber Agreement.
+The Indie Stone (TIS) can change them without notice, so re-check before a release. This is a summary of the rules that
+come up when making mods, not legal advice; where it differs from the pages, the pages win.
+- **Never:** harm users' devices, remove or bypass the login system, or let anyone play PZ (or unreleased content)
+  without buying it. No cheats, exploits or griefing tools. No offensive, harassing, discriminatory, sexual or
+  privacy-invading content. No overt political messaging (TIS may remove it).
+- **Not "Official":** never call a mod official or make it look like TIS made it: not in its name, Workshop page,
+  preview image or in-game text.
+- **No paywalls:** donations are fine, but no donor-only mods or donor-only content or bonuses in a mod. Mods and mod
+  content can't be sold. Commissioned mods are fine if the result isn't sold. Servers may charge for access, but not for
+  items, mods or gameplay made only for that server.
+- **Third-party material:** anything you didn't make (code, art, sounds, models, from another mod or anywhere else)
+  needs its author's permission first, and credit in the `workshop.txt` description. A free download isn't free to
+  reuse. Changing other people's Workshop mods is fine for personal use; uploading the result needs the owner's
+  permission. Leaving out credit, even with the author's OK, can get the mod delisted if they later complain.
+- **No hidden content:** an update that adds content or messages that aren't obvious in the mod must say so on the
+  Workshop page, or show visible attribution of where it came from and who made it.
+- **Licence to TIS:** uploading grants TIS a permanent, irrevocable, sub-licensable, royalty-free licence to use and
+  change the mod with PZ, and states that you have the rights to everything in it. So code or assets from contributors
+  need their agreement to that licence too, not only to your mod's license.
+- **Code ported from the game:** the T&C let you change and distribute the game's files and contents in any way, as
+  long as that doesn't make PZ available to play or download ("this includes making it available open source") and
+  isn't for cheating, exploits, griefing or malice. So a mod can ship a port of game code. But your licence is personal
+  and non-transferable and TIS keeps every other right, so you can't license their code to anyone: keep it out of your
+  mod's license (see Layout), port only what the mod needs, and never publish whole classes or the bytecode dump. The
+  "open source" limit is about making the game itself available: a ported function in a file kept out of the mod's
+  open-source license doesn't do that.
+- **Game assets outside mods:** using PZ art, music or other assets in other creative works must be non-commercial,
+  promote PZ or TIS, and carry the attribution wording given in the T&C (section 2.2). Mods themselves come under the
+  Modding Policy instead.
+- **Modpacks:** a public or unlisted pack needs explicit permission from every included mod's author (no answer means
+  no) and a full list in its description; a Workshop Collection avoids this. Private packs must never be downloadable.
+- **Abandoned mods:** before reuploading or continuing someone else's abandoned or broken mod: tell the PZ Steam
+  moderators (or info@theindiestone.com), try every way to reach the author, respect any instructions they left
+  against reuploads, and give them full credit.
+- **Be lovely:** stay respectful to players and other modders on Workshop pages and in comments.
+
 ## Reading the game's Java code
 - Use `scripts\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua that calls
   them. Don't guess Java API names from memory: they change between builds.
@@ -93,6 +133,8 @@ When an AI assistant works on a mod with these notes:
   for real: they write into the game's profile folders. Use `-DryRun`, or throwaway folders, to test them.
 - In-game checks are the author's to run. Write them as cases in the mod's `TESTING.md`; don't report a case as passed
   unless the author ran it.
+- Flag anything that would break the [Modding policy](#modding-policy) before writing it, such as material from
+  another mod without its author's permission, donor-only features, or porting more game code than the mod needs.
 - The gotchas above are vanilla behaviour: don't try to fix them in a mod, and don't blame a mod for them.
 - When something cost time to learn, propose a note for this file.
 - Apply the house rules below if the author has them.
