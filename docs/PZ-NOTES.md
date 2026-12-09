@@ -1,62 +1,57 @@
 # Project Zomboid modding notes
 
-Shared context for all mod repos under `project-zomboid\`. Loaded via `project-zomboid\CLAUDE.md` (setup: see
-`README.md`). Add a note when something about the game, tooling, or workflow is non-obvious and cost time to learn.
+Notes for developing Project Zomboid mods with the pz-tools scripts: how the repos and dev profiles are laid out, how to
+read the game's Java code, and in-game quirks that cost time to learn. Add a note when something about the game,
+tooling, or workflow is non-obvious and cost time to learn.
+
+They work whether you read them yourself or load them into an AI assistant: [For assistants](#for-assistants) says how
+an assistant should use them. My own rules for my mods are in [House rules](#house-rules-fungusfriend) at the end; if
+you copy these notes, replace that section with your own or delete it.
 
 `C:\Development` in these notes and the other docs stands for the dev root: the folder where the dev game and server
-profiles and the bytecode dumps are kept. It's the default; see the Layout section to use another folder.
+profiles and the bytecode dumps are kept. It's the default; see the Layout section to use another folder. Paths like
+`scripts\...` and `docs\...` are inside pz-tools.
 
 ## Layout
-- Each mod is its own repo next to `pz-tools`, e.g. `project-zomboid\<ModName>\`.
-- Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
-- New repos get automatic deletion of merged PR branches. GitHub has no account-wide default, so set it when creating
-  the repo (`gh api user/repos -f name=<repo> -F delete_branch_on_merge=true`) or right after (`gh repo edit
-  Fungusfriend/<repo> --delete-branch-on-merge`, or Settings, General, Automatically delete head branches).
+- Each mod is its own repo next to `pz-tools`, e.g. `project-zomboid\<ModName>\`. `scripts\Deploy-PzMods.ps1` looks for
+  mods in the folder above pz-tools (`-ReposRoot` to change it). The README's Setup section shows the whole layout.
+- Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`. Only
+  `Contents\` ships to players.
 - Each mod's in-game test cases, sandbox test values and results table go in its own `TESTING.md`. General multiplayer
-  setup and test practice stay in `pz-tools\docs\MP-TEST-SETUP.md` (and `MP-TWO-CLIENTS.md`).
-- Decisions: each repo's `DECISIONS.md` records why things were chosen, one entry per decision (date, decision,
-  reason, rejected options, by whom). Decisions for every repo go in `pz-tools\DECISIONS.md`. When the user makes or
-  accepts a decision, add an entry at the end; don't repeat what README or CLAUDE.md already say, and don't invent a
-  reason or rejected option that wasn't stated ("Not recorded"). A changed decision gets a new entry, and the old one
-  is marked superseded: a strikethrough on its heading (`### ~~Old decision~~`, text otherwise unchanged so its
-  anchor holds) and a first line `- **Status:** ❌ Superseded <date> by <link>`.
+  setup and test practice stay in `docs\MP-TEST-SETUP.md` (and `docs\MP-TWO-CLIENTS.md`).
 - Workshop page: the `description=` lines of the mod's `workshop.txt`, written and maintained per
-  `pz-tools\docs\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
+  `docs\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
   page with `workshop.txt`, so never edit the page on Steam only.
-- License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
-  `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
-  `SPDX-License-Identifier: GPL-3.0-or-later` header in each `.lua`/`.ps1`, a License section in `README.md` and a
-  `License:` line in `workshop.txt`. Fungusfriend is the author of these mods: if you copy the convention, put your own
-  name or handle in the header.
-- Code ported from the game (decompiled Java or vanilla Lua) is The Indie Stone's and can't be GPL. Keep it in its own
-  file, headed as not GPL, with the GPLv3 section 7 permission in that header and in the README (see
-  [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix) `Text.lua`,
-  [`player-target-selection`](https://github.com/Fungusfriend/player-target-selection) `Targets.lua`).
-- Deploy with `pz-tools\scripts\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
-  dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
+- Code ported from the game (decompiled Java or vanilla Lua) is The Indie Stone's, so it isn't yours to license,
+  whatever license the rest of the mod has. Keep it in its own file, headed as The Indie Stone's code, so it's clear
+  which code the mod's license covers.
+- Deploy with `scripts\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and
+  the dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
-  folders, then set the user environment variable `PZ_DEV_ROOT` (or change the default in `pz-tools\scripts\PzPaths.ps1`) and
+  folders, then set the user environment variable `PZ_DEV_ROOT` (or change the default in `scripts\PzPaths.ps1`) and
   fix the `-cachedir` paths in the launch shortcuts. Scripts stop with an error if the root doesn't exist. Docs show
   the default paths.
-- Dedicated server: debug mode is the JVM property `-Ddebug`, not a game argument, and `StartServer64.bat` forwards only two
-  arguments, so launch `java.exe` directly. See `MP-TEST-SETUP.md` for the shortcut.
+- Dedicated server: debug mode is the JVM property `-Ddebug`, not a game argument, and `StartServer64.bat` forwards only
+  two arguments, so launch `java.exe` directly. See `docs\MP-TEST-SETUP.md` for the shortcut.
 - Two players on one PC: run the server and both clients without Steam (`-Dzomboid.steam=0` / `-nosteam`). See
-  `MP-TWO-CLIENTS.md`. Non-Steam mode loads mods only from `<profile>\mods\<ModId>`, never `<profile>\Workshop`, so deploy
-  with `Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop mods for those
-  profiles: `Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to copy).
+  `docs\MP-TWO-CLIENTS.md`. Non-Steam mode loads mods only from `<profile>\mods\<ModId>`, never `<profile>\Workshop`,
+  so deploy with `scripts\Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop
+  mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
+  copy).
 
 ## Reading the game's Java code
-- Use `pz-tools\scripts\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua
-  that calls them. Don't guess Java API names from memory: they change between builds.
-- Quick lookup: `.\Dump-PzBytecode.ps1 -Class IsoPlayer -SignaturesOnly` prints one class to the console
+- Use `scripts\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua that calls
+  them. Don't guess Java API names from memory: they change between builds.
+- Quick lookup: `.\scripts\Dump-PzBytecode.ps1 -Class IsoPlayer -SignaturesOnly` prints one class to the console
   (partial names like `IsoGameCharacter.Location` work). Drop `-SignaturesOnly` to see method bytecode.
-- Full dump: `.\Dump-PzBytecode.ps1` writes every `zombie.*` class to `C:\Development\PZ-Bytecode\build-<Steam build id>\`,
-  one `.txt` per class plus `_index.txt` (one declaration per line). Search that folder instead of re-dumping;
-  check `_dump-info.txt` for the build id, and re-run after a game update (old builds stay for diffing).
+- Full dump: `.\scripts\Dump-PzBytecode.ps1` writes every `zombie.*` class to
+  `C:\Development\PZ-Bytecode\build-<Steam build id>\`, one `.txt` per class plus `_index.txt` (one declaration per
+  line). Search that folder instead of re-dumping; check `_dump-info.txt` for the build id, and re-run after a game
+  update (old builds stay for diffing).
 - Build 42 marks Lua-exposed classes with `@zombie.UsedFromLua`; search the dump for it to see what Lua can reach.
 - The dump is the game's code: never commit it to a mod repo or publish it.
-- No JDK is needed: `PzJavap.cs` is compiled by Windows PowerShell 5.1, so edits to it
-  must stay C# 5 (no `$""`, `?.`, `=>` members, `out var`). Start a new PowerShell process to pick up edits.
+- No JDK is needed: `scripts\PzJavap.cs` is compiled by Windows PowerShell 5.1, so edits to it must stay C# 5 (no
+  `$""`, `?.`, `=>` members, `out var`). Start a new PowerShell process to pick up edits.
 
 ## In-game testing gotchas
 - **Sandbox options: "Apply Changes" in the debug menu is unreliable.** Changed values may not take effect
@@ -70,7 +65,8 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   `Core.loadOptions` reads the value into the option but never sets `Core.mpTextColor`, so the first
   `getMpTextColor()` call picks a random colour and overwrites the loaded one. The options screen calls it, so this
   happens even in single player. The game then saves the new value. The personal text colour you pick doesn't survive
-  a restart, and `options.ini` diffs always show it. `Sync-PzOptions.ps1` leaves it alone by default (`-KeepKey`).
+  a restart, and `options.ini` diffs always show it. `scripts\Sync-PzOptions.ps1` leaves it alone by default
+  (`-KeepKey`).
 - **Walking doesn't cancel eating or drinking.** You can walk while doing either. Press Esc to cancel the action.
 - **Vanilla sound bugs when eating.** Not mod bugs; don't chase them:
   - Opening canned food while depressed (Unhappy moodle) takes longer, but the opening sound stays the normal length, so
@@ -80,5 +76,47 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   not allowed for non admin." unless the account's role has the `ConnectWithDebug` capability (moderator and up by
   default). Start non-admin test clients without `-debug`.
 - **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
-  hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it
-  (e.g. Gorge), or test that case in single player, where the control works. Reading the value is fine.
+  hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it, or
+  test that case in single player, where the control works. Reading the value is fine.
+
+## For assistants
+
+When an AI assistant works on a mod with these notes:
+
+- Load these notes in every session, and read the other docs when the task needs them: `MP-TEST-SETUP.md` and
+  `MP-TWO-CLIENTS.md` for multiplayer tests, `WORKSHOP-PAGE.md` before writing a Workshop page. With Claude Code, a
+  `CLAUDE.md` in the folder that holds the repos loads them (see the README's Setup section).
+- Check Java class, method and field names in the bytecode dump before writing Lua that uses them, and say which build
+  they were checked against. If there is no dump, ask the author to run `scripts\Dump-PzBytecode.ps1` rather than
+  guessing.
+- Ask before running `scripts\Deploy-PzMods.ps1`, `scripts\Link-PzWorkshopMods.ps1` or `scripts\Sync-PzOptions.ps1`
+  for real: they write into the game's profile folders. Use `-DryRun`, or throwaway folders, to test them.
+- In-game checks are the author's to run. Write them as cases in the mod's `TESTING.md`; don't report a case as passed
+  unless the author ran it.
+- The gotchas above are vanilla behaviour: don't try to fix them in a mod, and don't blame a mod for them.
+- When something cost time to learn, propose a note for this file.
+- Apply the house rules below if the author has them.
+
+## House rules (Fungusfriend)
+
+My own mods follow these on top of the notes. If you copy the notes, replace this section with your own rules, or
+delete it.
+
+- Decisions: each repo's `DECISIONS.md` records why things were chosen, one entry per decision (date, decision,
+  reason, rejected options, by whom). Decisions for every repo go in pz-tools' `DECISIONS.md`. When the user makes or
+  accepts a decision, add an entry at the end; don't repeat what README or CLAUDE.md already say, and don't invent a
+  reason or rejected option that wasn't stated ("Not recorded"). A changed decision gets a new entry, and the old one
+  is marked superseded: a strikethrough on its heading (`### ~~Old decision~~`, text otherwise unchanged so its
+  anchor holds) and a first line `- **Status:** ❌ Superseded <date> by <link>`.
+- Workshop pages follow the house rules in `docs\WORKSHOP-PAGE.md` too.
+- License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
+  `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
+  `SPDX-License-Identifier: GPL-3.0-or-later` header in each `.lua`/`.ps1`, a License section in `README.md` and a
+  `License:` line in `workshop.txt`. Fungusfriend is the author of these mods: if you copy the convention, put your own
+  name or handle in the header.
+- Ported game code: its file's header says it is not GPL and is The Indie Stone's, with the GPLv3 section 7 permission
+  in that header and in the README (see [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix)
+  `Text.lua`, [`player-target-selection`](https://github.com/Fungusfriend/player-target-selection) `Targets.lua`).
+- New repos get automatic deletion of merged PR branches. GitHub has no account-wide default, so set it when creating
+  the repo (`gh api user/repos -f name=<repo> -F delete_branch_on_merge=true`) or right after (`gh repo edit
+  Fungusfriend/<repo> --delete-branch-on-merge`, or Settings, General, Automatically delete head branches).

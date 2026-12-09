@@ -326,3 +326,14 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (Claude picked the folder names and what stays at the root)
+
+### PZ-NOTES.md for public use
+
+- **Date:** 2026-12-09
+- **Decision:** `PZ-NOTES.md` is written for anyone using pz-tools, following the pattern of `WORKSHOP-PAGE.md`: general
+  notes first, then a For assistants section (how an AI assistant should use the notes) and a House rules
+  (Fungusfriend) section that others replace or delete. The decisions rule, the license convention and the new-repo
+  setting moved to the house rules.
+- **Reason:** pz-tools is public.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
