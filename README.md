@@ -112,6 +112,11 @@ that contains its own `_dump-info.txt`.
 - The dump is the game's code. Keep it for your own reference: do not commit or publish it.
 - After editing `scripts\PzJavap.cs`, start a new PowerShell window. A session compiles the type only once.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). It covers pz-tools and the mods: DCO sign-off on every commit, AI disclosure,
+and the licences that come with a Workshop upload.
+
 ## License
 
 MIT: see [LICENSE](LICENSE). The mods themselves are GPL-3.0-or-later, each in its own repo.
