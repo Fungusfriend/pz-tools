@@ -172,7 +172,8 @@ delete it.
   the repo (`gh api user/repos -f name=<repo> -F delete_branch_on_merge=true`) or right after (`gh repo edit
   Fungusfriend/<repo> --delete-branch-on-merge`, or Settings, General, Automatically delete head branches).
 - The default branch only changes through pull requests: a ruleset with no bypass, so it applies to admins too,
-  requires a pull request (no approvals, since you can't approve your own) and blocks force pushes and deletion. Add
-  it to a new repo once it has a first commit:
+  requires a pull request (no approvals, since you can't approve your own), requires the DCO check to pass, and
+  blocks force pushes and deletion. Install the DCO app on a new repo, then add the ruleset once it has a first
+  commit:
   `gh api -X POST repos/Fungusfriend/<repo>/rulesets --input docs/default-branch-ruleset.json` (run in pz-tools), or
   import that file in Settings, Rules, Rulesets.

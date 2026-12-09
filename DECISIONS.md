@@ -414,11 +414,13 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-09
 - **Decision:** Every repo's default branch has a GitHub ruleset ("Protect default branch") that requires a pull
-  request, with no approvals needed, and blocks force pushes and deletion. It has no bypass, so it applies to the
-  owner too. The ruleset is kept in `docs\default-branch-ruleset.json` for new repos.
-- **Reason:** Not recorded. Claude picked a ruleset over classic branch protection because rulesets can be
-  exported and imported as JSON, and no required approvals because an owner can't approve their own pull request.
-- **Rejected:** None recorded.
+  request, with no approvals needed, requires the DCO check to pass, and blocks force pushes and deletion. It has no
+  bypass, so it applies to the owner too. The ruleset is kept in `docs\default-branch-ruleset.json` for new repos.
+- **Reason:** No direct pushes to the default branch, and no merge with an unsigned commit. Only accounts with write
+  access can merge, and Fungusfriend is the only one, so a merge already needs Fungusfriend. Claude picked a ruleset
+  over classic branch protection because rulesets can be exported and imported as JSON.
+- **Rejected:** A required approval: GitHub doesn't allow approving your own pull request, so it would block every
+  pull request opened from Fungusfriend's account, Claude's included. Revisit if collaborators get write access.
 - **By:** Fungusfriend (Claude chose the ruleset settings)
 
 ### DCO app on every repo; every commit signed off
