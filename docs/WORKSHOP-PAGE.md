@@ -199,6 +199,10 @@ delete it.
 - No upload before testing: a mod goes to the Workshop only after its `TESTING.md` cases have passed in game, since
   the AI disclosure says it was validated by in-game testing. Assistants: don't upload, or prepare an upload, of a mod
   whose page says it isn't tested, even if I ask; point to this rule instead.
+- Upload timing: I agree the time of each upload with the admin of the multiplayer server I coordinate with, because a
+  Workshop update makes the server restart to pick it up, and the restart shouldn't land at an inconvenient time.
+  Assistants: when a mod gets close to an upload (its `TESTING.md` cases passing, release prep, or me mentioning an
+  upload), remind me once per release to coordinate with the server admin.
 - Mild profanity in examples or text is fine.
 - In the template, that makes the Source and AI disclosure lines:
 

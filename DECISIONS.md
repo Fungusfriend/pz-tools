@@ -431,3 +431,14 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### Workshop uploads are timed with the multiplayer server admin
+
+- **Date:** 2026-12-09
+- **Decision:** The time of each Workshop upload is agreed with the admin of the multiplayer server Fungusfriend
+  coordinates with. Assistants remind Fungusfriend to coordinate once per release, when a mod gets close to an upload.
+  Recorded in the house rules of `docs\WORKSHOP-PAGE.md`.
+- **Reason:** A Workshop update makes the server restart to pick it up, and the restart shouldn't land at an
+  inconvenient time.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
