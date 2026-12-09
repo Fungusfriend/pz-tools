@@ -304,4 +304,4 @@ text, so an emoji or added word would break links to the entry.
   entry obvious.
 - **Rejected:** Keeping the ❌ on the heading and pinning the old anchor with an `<a id>` tag (raw HTML, and a mistyped
   id fails silently). A `[!CAUTION]` alert under the heading (too heavy).
-- **By:** Claude, accepted by Fungusfriend
+- **By:** Fungusfriend
