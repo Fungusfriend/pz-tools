@@ -4,7 +4,7 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), d
 
 | Script | What it does |
 | --- | --- |
-| `scripts\Deploy-PzMods.ps1` | Deploys mod repos into the dev game and dev server profiles (`-cachedir`), never the play profile. `-NoSteam` deploys to the non-Steam profiles used for testing with two clients on one PC (see `docs\MP-TWO-CLIENTS.md`). See the help at the top of the script. |
+| `scripts\Deploy-PzMods.ps1` | Deploys mod repos into the dev game and dev server profiles (`-cachedir`), never the play profile. `-NoSteam` deploys to the non-Steam profiles used for testing with two clients on one PC (see `docs\MP-TWO-CLIENTS.md`). `-Remove` undeploys. Both keep the dev servers' `Mods=` line in step. See the help at the top of the script. |
 | `scripts\Sync-PzOptions.ps1` | Copies game options and key bindings from the play profile (read only) into the dev game profiles, keeping each dev profile's display mode and window size. Backs up what it changes. See the help at the top of the script. |
 | `scripts\Link-PzWorkshopMods.ps1` | Makes Steam Workshop mods available to the non-Steam profiles (which can't download them) by directory junction, or by copy with `-Copy`. `-List` and `-Remove` too. See the help at the top of the script. |
 | `scripts\Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |

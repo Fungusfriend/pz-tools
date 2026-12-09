@@ -71,6 +71,9 @@ The dev server profile is `C:\Development\PZ-Dev-Server`, next to the dev game p
    ```
    - `Mods=` takes mod IDs (from each mod's `mod.info`), not repo names. The server strips `\` from `Mods=` and splits on
      `;`, so the Build 42 `\ModA;\ModB` form works too.
+   - `Deploy-PzMods.ps1` adds a deployed mod's IDs to `Mods=` (and `-Remove` takes them out) while the server is
+     stopped and this file exists. Mods deployed before this first start need a second deploy, or the IDs by hand.
+     Other mods, such as Workshop mods, still go in by hand.
    - Leave `WorkshopItems=` empty: the mods come from the local Workshop folder, not Steam downloads.
    - `UPnP=false`: by default the server asks the router to forward its ports, which exposes it to the internet on any
      router with UPnP enabled.
