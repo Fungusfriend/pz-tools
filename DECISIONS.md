@@ -1,0 +1,284 @@
+# Decisions
+
+Why things in these repos are the way they are: decisions that apply to every Fungusfriend Project Zomboid mod, and
+decisions about pz-tools itself. Each mod's own decisions are in that mod's `DECISIONS.md`.
+
+This file records what the README and CLAUDE.md files don't: the reason, what was rejected, and who decided. What a
+tool or mod does is in its README.
+
+One entry per decision. Add new entries at the end. When a decision changes, add a new entry and mark the old one
+superseded rather than editing it.
+
+- **Date:** when the decision was made. Entries up to 2026-12-08 were backfilled from a review of the work sessions;
+  where the review gave no date, the range of possible dates is shown.
+- **By:** "Fungusfriend" for Fungusfriend's own instructions. "Claude, accepted by Fungusfriend" when Claude Code
+  proposed it and Fungusfriend agreed or picked it. "Claude, not explicitly approved" when Claude decided and
+  Fungusfriend hasn't confirmed.
+
+---
+
+### One repo per mod, laid out like a Workshop item
+
+- **Date:** 2026-12-05
+- **Decision:** Each mod is its own GitHub repo. The repo root matches the Workshop item layout:
+  `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Shared notes in pz-tools
+
+- **Date:** 2026-12-05
+- **Decision:** Shared modding notes live in `pz-tools/PZ-NOTES.md`, loaded by a one-line `CLAUDE.md` in the folder
+  that holds all the repos.
+- **Reason:** Not recorded.
+- **Rejected:** The other three layouts Claude offered (option A of four was chosen).
+- **By:** Claude, accepted by Fungusfriend
+
+### pz-tools for personal use only
+
+- **Date:** 2026-12-05
+- **Decision:** pz-tools stays private, and public repos don't mention it.
+- **Reason:** sip-gulp-chug was going to be public, so its README had its pz-tools references removed.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+- **Status:** Superseded 2026-12-08 by "pz-tools is public".
+
+### Branch names
+
+- **Date:** 2026-12-05
+- **Decision:** Branches get a category prefix (`feature/`, `fix/`, `docs/`), never `claude/`.
+- **Reason:** Not recorded.
+- **Rejected:** The `claude/` prefix.
+- **By:** Fungusfriend
+
+### Pull requests and commits
+
+- **Date:** Not recorded (standing rule, by 2026-12-05)
+- **Decision:** PR descriptions stay under 4,000 characters. Fungusfriend merges PRs. Claude commits and pushes only
+  when asked.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Dev profiles separate from the play profile
+
+- **Date:** 2026-12-05
+- **Decision:** Dev game and server profiles live on C: under `C:\Development`. The play profile is never written to.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### "Health from food timer"
+
+- **Date:** 2026-12-05
+- **Decision:** Docs and code call it the "health from food timer".
+- **Reason:** It's the game's own name for it.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Bytecode dumper without a JDK
+
+- **Date:** 2026-12-05
+- **Decision:** `Dump-PzBytecode.ps1` uses its own C# javap (`PzJavap.cs`), compiled by Windows PowerShell. Output goes
+  per game build to `PZ-Bytecode\build-<id>`.
+- **Reason:** Not recorded.
+- **Rejected:** Switching to a JDK's javap ("Not now").
+- **By:** Fungusfriend
+
+### American spelling
+
+- **Date:** 2026-12-06
+- **Decision:** American spelling everywhere, e.g. "savoring".
+- **Reason:** The game is set in the US.
+- **Rejected:** British spelling ("savouring").
+- **By:** Fungusfriend
+
+### Deploy script
+
+- **Date:** 2026-12-06
+- **Decision:** `Deploy-PzMods.ps1` deploys to both the dev game profile and the dev server profile. `-NoSteam` targets
+  the non-Steam profiles. It refuses the play profile, and refuses to write through junctions.
+- **Reason:** The play profile is never written to (2026-12-05).
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Every real deploy needs confirmation
+
+- **Date:** 2026-12-07
+- **Decision:** Every real deploy, including a test run of the deploy script, needs Fungusfriend's confirmation. Tests
+  use `-DryRun` or throwaway folders.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Dev root setting
+
+- **Date:** 2026-12-07
+- **Decision:** A dev root path (`PZ_DEV_ROOT` or the default in `PzPaths.ps1`), defaulting to `C:\Development`.
+- **Reason:** So the profiles can move later, for example when large Workshop mods need the space.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Per-mod TESTING.md
+
+- **Date:** 2026-12-07
+- **Decision:** Each mod's test cases and results go in its own `TESTING.md`. General multiplayer setup stays in
+  pz-tools (`MP-TEST-SETUP.md`, `MP-TWO-CLIENTS.md`).
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Workshop pages
+
+- **Date:** 2026-12-07
+- **Decision:** Workshop pages follow `WORKSHOP-PAGE.md`. A page covers main and bonus features, compatibility,
+  multiplayer vs single-player differences, known bugs, the GitHub link and the AI disclosure, with only a short note
+  on how the mod works. Fungusfriend provides the media. `workshop.txt` is the source of the page; the page is never
+  edited on Steam only.
+- **Reason:** Uploading from the game overwrites the Steam page with `workshop.txt`.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### AI disclosure
+
+- **Date:** 2026-12-07
+- **Decision:** Every Workshop page carries the AI disclosure, worded exactly as in `WORKSHOP-PAGE.md`.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### The bytecode dump is never committed or published
+
+- **Date:** 2026-12-07
+- **Decision:** The bytecode dump stays outside every repo and is never published.
+- **Reason:** It is the game's code.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Two-client testing without Steam
+
+- **Date:** 2026-12-07
+- **Decision:** Multiplayer tests on one PC run the server and clients without Steam. Client B (`tester2`) is an
+  ordinary player started without `-debug`. A third client, C, was added later for crowd tests.
+- **Reason:** Two players on one PC need non-Steam mode. A client started with `-debug` can't join as an ordinary
+  player.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Test server settings
+
+- **Date:** 2026-12-07
+- **Decision:** The dedicated server is launched through `java.exe` directly, with `-Ddebug`. LAN servers use
+  `Open=true` with no port forwarding. The Steam test server uses `UPnP=false` and `Open=false`. `Mods=` starts empty;
+  the template says "Leave `Mods=` empty to get a baseline for vanilla behavior first".
+- **Reason:** Debug mode is a JVM property and `StartServer64.bat` forwards only two arguments. An empty `Mods=` gives
+  a vanilla baseline before testing a mod.
+- **Rejected:** Launching through `StartServer64.bat`.
+- **By:** Fungusfriend
+
+### Options sync
+
+- **Date:** 2026-12-07
+- **Decision:** `Sync-PzOptions.ps1` copies keys, volume, presets, FPS and similar options from the play profile to the
+  dev profiles. The play profile is the source and is only ever read. When in doubt, its options win.
+- **Reason:** The play profile is never written to.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Workshop mods in the non-Steam profiles
+
+- **Date:** 2026-12-07
+- **Decision:** `Link-PzWorkshopMods.ps1` junctions Workshop mods from Steam's download into the non-Steam profiles, or
+  copies them with `-Copy`.
+- **Reason:** Non-Steam mode loads mods only from `<profile>\mods`, never from `Workshop`.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Options sync keeps `mpTextColor`
+
+- **Date:** 2026-12-08
+- **Decision:** `Sync-PzOptions.ps1` leaves `mpTextColor` alone by default (`-KeepKey`).
+- **Reason:** A vanilla bug gives it a new random value every run.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Licenses
+
+- **Date:** 2026-12-08
+- **Decision:** Mods are GPL-3.0-or-later. pz-tools is MIT. The copyright holder is "Fungusfriend".
+- **Reason:** Not recorded.
+- **Rejected:** GPL-3.0-only for the mods.
+- **By:** Fungusfriend
+
+### What each mod contains for its license
+
+- **Date:** 2026-12-08
+- **Decision:** A `LICENSE` at the root and a second copy in `Contents\mods\<ModId>\LICENSE`. A copyright line and
+  `SPDX-License-Identifier` header in each `.lua` and `.ps1`. A License section in the README and a `License:` line in
+  `workshop.txt`.
+- **Reason:** Only `Contents\` ships, and the GPL (section 4) needs the license to go with the code.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Ported game code is not GPL
+
+- **Date:** 2026-12-08
+- **Decision:** Code ported from the game (decompiled Java or vanilla Lua) goes in its own file, never in a GPL file.
+  The file's header says it is not GPL and is (C) The Indie Stone, and carries a GPLv3 section 7 additional permission,
+  repeated in the README. The README License section and the `workshop.txt` License line name the file.
+- **Reason:** The code is The Indie Stone's, so it can't be released under the GPL.
+- **Rejected:** Keeping ported code inside GPL files.
+- **By:** Fungusfriend (flagged `chat-bubble-fix` `Text.lua`; Claude found the other files and Fungusfriend chose the
+  same treatment for each)
+
+### Measured game behaviour is not ported code
+
+- **Date:** 2026-12-08
+- **Decision:** Numbers and rules measured from the game and re-implemented in the mod's own code stay GPL. So do
+  vanilla default values (e.g. `chat-bubble-fix` `Bubbles.FORMATS`).
+- **Reason:** These are facts about the game, not its code.
+- **Rejected:** None recorded.
+- **By:** Claude, not explicitly approved (Fungusfriend didn't object)
+
+### GitHub account renamed
+
+- **Date:** 2026-12-08
+- **Decision:** The GitHub account is "Fungusfriend", renamed from "Fungusface", matching the git author name.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### pz-tools is public
+
+- **Date:** 2026-12-08
+- **Decision:** pz-tools is public at `github.com/Fungusfriend/pz-tools`, and the mods may link to it. Before
+  publishing, the Steam library path became a placeholder, each doc says what `C:\Development` stands for, the README
+  got a Setup section, and `WORKSHOP-PAGE.md` was generalized with the house rules kept separate. The history was
+  rewritten to a noreply email and pushed as a new repo; the private original is archived as `pz-tools-private`.
+- **Reason:** Every mod's `TESTING.md`, and some READMEs and CLAUDE.md files, refer to pz-tools. Public, those
+  references point to something readers can open.
+- **Rejected:** Keeping pz-tools private and removing every reference to it from the public repos.
+- **By:** Fungusfriend
+- **Supersedes:** "pz-tools for personal use only" (2026-12-05).
+
+### Mod repos are public
+
+- **Date:** 2026-12-08
+- **Decision:** sip-gulp-chug and snack-dine-gorge are public, each a new repo with rewritten history; the private
+  originals are archived as `<repo>-private`. chat-bubble-fix, fungal-rp-chat, player-target-selection and
+  rp-item-manipulation are new public repos (they had no history).
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Record decisions in DECISIONS.md
+
+- **Date:** 2026-12-08
+- **Decision:** Each repo keeps a `DECISIONS.md`: one entry per decision with the date, decision, reason, rejected
+  options and who decided. Decisions for every repo go here in pz-tools.
+- **Reason:** README and CLAUDE.md say what things do, not why, what was rejected or who decided. A record of the
+  decisions Fungusfriend made is also evidence of human authorship of AI-assisted code.
+- **Rejected:** A full ADR folder (too much for mods this size). Repeating what README and CLAUDE.md already say (it
+  would drift).
+- **By:** Claude, accepted by Fungusfriend

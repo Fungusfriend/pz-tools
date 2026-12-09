@@ -11,6 +11,11 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
 - Each mod's in-game test cases, sandbox test values and results table go in its own `TESTING.md`. General multiplayer
   setup and test practice stay in `pz-tools\MP-TEST-SETUP.md` (and `MP-TWO-CLIENTS.md`).
+- Decisions: each repo's `DECISIONS.md` records why things were chosen, one entry per decision (date, decision,
+  reason, rejected options, by whom). Decisions for every repo go in `pz-tools\DECISIONS.md`. When the user makes or
+  accepts a decision, add an entry at the end; don't repeat what README or CLAUDE.md already say, and don't invent a
+  reason or rejected option that wasn't stated ("Not recorded"). A changed decision gets a new entry, and the old one
+  is marked superseded.
 - Workshop page: the `description=` lines of the mod's `workshop.txt`, written and maintained per
   `pz-tools\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
   page with `workshop.txt`, so never edit the page on Steam only.
