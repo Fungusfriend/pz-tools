@@ -305,3 +305,14 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Keeping the ❌ on the heading and pinning the old anchor with an `<a id>` tag (raw HTML, and a mistyped
   id fails silently). A `[!CAUTION]` alert under the heading (too heavy).
 - **By:** Fungusfriend
+
+### Merged PR branches are deleted automatically
+
+- **Date:** 2026-12-09
+- **Decision:** Every repo has "Automatically delete head branches" on, so GitHub deletes a PR's branch when it
+  merges. New repos get it when they're created; `PZ-NOTES.md` says how.
+- **Reason:** After the superseded-marker PRs merged, their branches had to be deleted by hand. GitHub has no
+  account-wide default for the setting.
+- **Rejected:** A settings-sync app such as Probot Settings to enforce it (a third-party app with write access to every
+  repo, too much for seven repos).
+- **By:** Fungusfriend (the setting on every repo); Claude, accepted by Fungusfriend (the rule for new repos)
