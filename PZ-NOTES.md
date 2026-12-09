@@ -16,7 +16,7 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   accepts a decision, add an entry at the end; don't repeat what README or CLAUDE.md already say, and don't invent a
   reason or rejected option that wasn't stated ("Not recorded"). A changed decision gets a new entry, and the old one
   is marked superseded: a strikethrough on its heading (`### ~~Old decision~~`, text otherwise unchanged so its
-  anchor holds) and a `> [!CAUTION]` alert under the heading saying when and by what, with a link.
+  anchor holds) and a first line `- **Status:** ❌ Superseded <date> by <link>`.
 - Workshop page: the `description=` lines of the mod's `workshop.txt`, written and maintained per
   `pz-tools\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
   page with `workshop.txt`, so never edit the page on Steam only.
