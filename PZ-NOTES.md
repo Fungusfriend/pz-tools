@@ -20,8 +20,9 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   `License:` line in `workshop.txt`. Fungusfriend is the author of these mods: if you copy the convention, put your own
   name or handle in the header.
 - Code ported from the game (decompiled Java or vanilla Lua) is The Indie Stone's and can't be GPL. Keep it in its own
-  file, headed as not GPL, with the GPLv3 section 7 permission in that header and in the README (see `chat-bubble-fix`
-  `Text.lua`, `player-target-selection` `Targets.lua`; neither repo is published yet).
+  file, headed as not GPL, with the GPLv3 section 7 permission in that header and in the README (see
+  [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix) `Text.lua`,
+  [`player-target-selection`](https://github.com/Fungusfriend/player-target-selection) `Targets.lua`).
 - Deploy with `pz-tools\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and the
   dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
