@@ -124,6 +124,9 @@ come up when making mods, not legal advice; where it differs from the pages, the
 - **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
   hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it, or
   test that case in single player, where the control works. Reading the value is fine.
+- **Multiplayer: a simulated lag spike has a narrow window.** Other clients drop a remote player after 5 s without an
+  update; the server drops a silent connection after about 10 s. Freeze a client for 6–9 s, timed by
+  `scripts\Suspend-PzClient.ps1`: by hand it's easy to land outside the window either way. See `docs\MP-TWO-CLIENTS.md`.
 
 ## For assistants
 
