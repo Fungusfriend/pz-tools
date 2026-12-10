@@ -23,8 +23,9 @@ Bug reports, fixes and translations are welcome.
 - **Licenses:** the mods are GPL-3.0-or-later, pz-tools is MIT. A contribution is under the license of the repo it goes
   into.
 - **Steam Workshop:** the mods are uploaded to the Steam Workshop. That upload grants:
-  - The Indie Stone a permanent, irrevocable, sub-licensable, royalty-free licence to use and change the mod with
-    Project Zomboid ([Modding Policy](https://projectzomboid.com/blog/modding-policy/)),
+  - The Indie Stone a permanent, irrevocable, sub-licensable, royalty-free licence to use, change, copy and
+    distribute the mod, and build on it, in connection with Project Zomboid
+    ([Modding Policy](https://projectzomboid.com/blog/modding-policy/)),
   - Valve a licence under the Steam Subscriber Agreement.
 
   By contributing to a mod, you agree that your contribution is uploaded with it on those terms.
