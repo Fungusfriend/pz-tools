@@ -191,6 +191,15 @@ movement updates every 2 s from anywhere on the map. An ordinary player only get
 area and visible to it. So anything that depends on a player going out of range, invisible or timing out (5 s without
 updates) only happens on an ordinary player's client: make client B the viewer for those tests.
 
-To simulate a lag spike on one client, suspend its process: Resource Monitor → CPU → right-click its
-`ProjectZomboid64.exe` → Suspend process, then Resume. All clients have the same process name: find B's PID in Task
-Manager → Details with the Command line column on (right-click a column header → Select columns); it shows the profile.
+To simulate a lag spike, freeze the **viewer**, the client that should lose sight of the others:
+`.\scripts\Suspend-PzClient.ps1 B` freezes client B for 7 s (`-Seconds` to change it), then resumes it, also on Ctrl+C.
+- **Freezing the other player doesn't work.** Once a player has sent nothing for 2 s, the server sends their last
+  state to everyone near them every second (`sendSilentPlayersLimiter` in `GameServer.main`, build 42), so nobody times
+  them out, however long they stay frozen.
+- **A frozen viewer** hears nothing. When it resumes, it drops every remote player it hasn't heard from for over 5 s,
+  and builds a new object for each from their next update. On screen, the players flicker.
+- **The window is narrow**, so time it with the script rather than by hand: under about 6 s nothing times out, and over
+  about 10 s the server drops the frozen client's connection (RakNet's timeout, in native code; inferred from logs).
+
+By hand: Resource Monitor → CPU → right-click its `ProjectZomboid64.exe` → Suspend process, then Resume. All clients have the same process name: find the PID in Task Manager → Details with the
+Command line column on (right-click a column header → Select columns); it shows the profile.
