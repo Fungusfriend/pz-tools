@@ -40,9 +40,10 @@ text, so an emoji or added word would break links to the entry.
 ### Shared notes in pz-tools
 
 - **Date:** 2026-12-05
-- **Decision:** Shared modding notes live in `pz-tools/PZ-NOTES.md`, loaded by a one-line `CLAUDE.md` in the folder
-  that holds all the repos.
-- **Reason:** Reduces duplicate documentation. Makes it easier to find information relevant to all mods. New Claude sessions automatically have all the relevant context.
+- **Decision:** Shared modding notes live in `pz-tools/docs/PZ-NOTES.md`, loaded by a one-line `CLAUDE.md` in the
+  folder that holds all the repos.
+- **Reason:** Reduces duplicate documentation. Makes it easier to find information relevant to all mods. New Claude
+  sessions automatically have all the relevant context.
 - **Rejected:** The other three layouts Claude offered (option A of four was chosen).
 - **By:** Claude, accepted by Fungusfriend
 
@@ -68,7 +69,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** Not recorded (standing rule, by 2026-12-05)
 - **Decision:** PR descriptions stay under 4,000 characters. Fungusfriend merges PRs. Claude commits and pushes only
   when asked.
-- **Reason:** Arbirary limit, but it keeps PRs from growing so large they become difficult to comprehend. PRs outline 
+- **Reason:** Arbitrary limit, but it keeps PRs from growing so large they become difficult to comprehend. PRs outline
   each change, so it's a good place to do a complete review before merging.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
@@ -446,7 +447,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-09
 - **Decision:** The DCO GitHub app is installed on all of Fungusfriend's repos. Every commit uses `git commit -s`,
   including Fungusfriend's own and Claude's, not only outside contributions.
-- **Reason:** Necessary for DCO enforcement, puts the contributor's name on each commit for transparency and 
+- **Reason:** Necessary for DCO enforcement, puts the contributor's name on each commit for transparency and
   responsibility, and it's easy to comply.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
