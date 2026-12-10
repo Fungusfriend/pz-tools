@@ -65,9 +65,14 @@ come up when making mods, not legal advice; where it differs from the pages, the
   permission. Leaving out credit, even with the author's OK, can get the mod delisted if they later complain.
 - **No hidden content:** an update that adds content or messages that aren't obvious in the mod must say so on the
   Workshop page, or show visible attribution of where it came from and who made it.
-- **Licence to TIS:** uploading grants TIS a permanent, irrevocable, sub-licensable, royalty-free licence to use and
-  change the mod with PZ, and states that you have the rights to everything in it. So code or assets from contributors
-  need their agreement to that licence too, not only to your mod's license.
+- **Licence to TIS:** you keep ownership of the mod. Uploading grants TIS a non-exclusive, permanent, irrevocable,
+  sub-licensable, royalty-free licence to use, change, copy and distribute the mod, and build on it, in connection
+  with PZ, and states that you have the rights to everything in it. That licence is separate from the mod's own
+  license (dual licensing): TIS doesn't need the GPL to put the mod's code in the game, and the GPL release stays
+  valid for everyone else. You can only grant it for what you own, so code or assets from contributors need their
+  agreement to that licence too, not only to your mod's license, and code taken from other GPL projects needs its
+  author's OK. TIS says, as policy, that it adds a mod's code to the game only after a signed agreement with the
+  author.
 - **Code ported from the game:** the T&C let you change and distribute the game's files and contents in any way, as
   long as that doesn't make PZ available to play or download ("this includes making it available open source") and
   isn't for cheating, exploits, griefing or malice. So a mod can ship a port of game code. But your licence is personal
