@@ -33,7 +33,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-05
 - **Decision:** Each mod is its own GitHub repo. The repo root matches the Workshop item layout:
   `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`.
-- **Reason:** Not recorded.
+- **Reason:** Keeps mods standalone and easy to deploy.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -42,7 +42,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-05
 - **Decision:** Shared modding notes live in `pz-tools/PZ-NOTES.md`, loaded by a one-line `CLAUDE.md` in the folder
   that holds all the repos.
-- **Reason:** Not recorded.
+- **Reason:** Reduces duplicate documentation. Makes it easier to find information relevant to all mods. New Claude sessions automatically have all the relevant context.
 - **Rejected:** The other three layouts Claude offered (option A of four was chosen).
 - **By:** Claude, accepted by Fungusfriend
 
@@ -59,7 +59,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-05
 - **Decision:** Branches get a category prefix (`feature/`, `fix/`, `docs/`), never `claude/`.
-- **Reason:** Not recorded.
+- **Reason:** This makes it easier to understand the scope of a branch at a glance.
 - **Rejected:** The `claude/` prefix.
 - **By:** Fungusfriend
 
@@ -68,7 +68,8 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** Not recorded (standing rule, by 2026-12-05)
 - **Decision:** PR descriptions stay under 4,000 characters. Fungusfriend merges PRs. Claude commits and pushes only
   when asked.
-- **Reason:** Not recorded.
+- **Reason:** Arbirary limit, but it keeps PRs from growing so large they become difficult to comprehend. PRs outline 
+  each change, so it's a good place to do a complete review before merging.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -76,7 +77,8 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-05
 - **Decision:** Dev game and server profiles live on C: under `C:\Development`. The play profile is never written to.
-- **Reason:** Not recorded.
+- **Reason:** I play about as often as I develop, and I don't want them to clash with each other. This way, I can play
+  or do dev at any time, or even both at the same time.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -93,7 +95,8 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-05
 - **Decision:** `Dump-PzBytecode.ps1` uses its own C# javap (`PzJavap.cs`), compiled by Windows PowerShell. Output goes
   per game build to `PZ-Bytecode\build-<id>`.
-- **Reason:** Not recorded.
+- **Reason:** Claude was building a bytecode dumper each time it needed to check PZ code, so I had it make something
+  persistent.
 - **Rejected:** Switching to a JDK's javap ("Not now").
 - **By:** Fungusfriend
 
@@ -119,7 +122,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-07
 - **Decision:** Every real deploy, including a test run of the deploy script, needs Fungusfriend's confirmation. Tests
   use `-DryRun` or throwaway folders.
-- **Reason:** Not recorded.
+- **Reason:** Full control is necessary to confirm good tests.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -136,7 +139,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-07
 - **Decision:** Each mod's test cases and results go in its own `TESTING.md`. General multiplayer setup stays in
   pz-tools (`MP-TEST-SETUP.md`, `MP-TWO-CLIENTS.md`).
-- **Reason:** Not recorded.
+- **Reason:** Consistency helps understanding. The test setup is useful across all multiplayer mods.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -155,7 +158,8 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-07
 - **Decision:** Every Workshop page carries the AI disclosure, worded exactly as in `WORKSHOP-PAGE.md`.
-- **Reason:** Not recorded.
+- **Reason:** Most workshop pages disclose any AI usage with context about the author's own knowledge and experience.
+  Potential users will want to know what they're getting into when installing one of my mods or asking for support.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -218,7 +222,8 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-08
 - **Decision:** Mods are GPL-3.0-or-later. pz-tools is MIT. The copyright holder is "Fungusfriend".
-- **Reason:** Not recorded.
+- **Reason:** Most mods on the Workshop use a similar license. My mods will be free, so the code should be open for
+  anyone. pz-tools isn't a mod, so I treat it differently.
 - **Rejected:** GPL-3.0-only for the mods.
 - **By:** Fungusfriend
 
@@ -256,7 +261,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-08
 - **Decision:** The GitHub account is "Fungusfriend", renamed from "Fungusface", matching the git author name.
-- **Reason:** Not recorded.
+- **Reason:** Fungusfriend is the handle I've been using everywhere for a long time. Fungusface is my old one.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -279,7 +284,8 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** sip-gulp-chug and snack-dine-gorge are public, each a new repo with rewritten history; the private
   originals are archived as `<repo>-private`. chat-bubble-fix, fungal-rp-chat, player-target-selection and
   rp-item-manipulation are new public repos (they had no history).
-- **Reason:** Not recorded.
+- **Reason:** Making them public was always the plan, because these will be free public mods. I re-created repos
+  with rewritten history to remove my personal email from it.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -323,7 +329,7 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** pz-tools keeps its scripts in `scripts\` (with `PzJavap.cs`) and its docs in `docs\`. `README.md`,
   `LICENSE` and `DECISIONS.md` stay at the root, where the mod repos link to `DECISIONS.md`. `Deploy-PzMods.ps1` still
   looks for mod repos in the folder above pz-tools.
-- **Reason:** Not recorded.
+- **Reason:** Better organization. Keeps the file listing small when all you want to see are the scripts or the docs.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (Claude picked the folder names and what stays at the root)
 
@@ -344,7 +350,7 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** Every mod in these repos follows The Indie Stone's
   [Modding Policy](https://projectzomboid.com/blog/modding-policy/) and the PZ Terms and Conditions it sits under. The
   rules that affect mod work are summarized in `docs\PZ-NOTES.md` (Modding policy).
-- **Reason:** Not recorded.
+- **Reason:** The policy is required anyway. I put it in the repo mostly so Claude would follow it.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -417,7 +423,8 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-09
 - **Decision:** Contributions generated with AI are accepted. The pull request names the tool and model and which
   parts it generated. The contributor reviews and tests it, and signs off under the DCO as for their own code.
-- **Reason:** Not recorded.
+- **Reason:** I expect almost any contributions will be AI-generated. Plus, I've confirmed through experience that
+  AI-generated code is generally of good quality. Naturally, human verification is expected.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -439,7 +446,8 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-09
 - **Decision:** The DCO GitHub app is installed on all of Fungusfriend's repos. Every commit uses `git commit -s`,
   including Fungusfriend's own and Claude's, not only outside contributions.
-- **Reason:** Not recorded.
+- **Reason:** Necessary for DCO enforcement, puts the contributor's name on each commit for transparency and 
+  responsibility, and it's easy to comply.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
