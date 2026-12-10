@@ -506,3 +506,15 @@ text, so an emoji or added word would break links to the entry.
   the server sends a silent player's last state to nearby players every second, so nobody times them out; a 7 s
   freeze of A didn't reproduce the bug.
 - **By:** Fungusfriend (Claude proposed the approach)
+
+### mod.info has author, poster, icon and url
+
+- **Date:** 2026-12-10
+- **Decision:** Every mod's `mod.info` has, besides `name`, `id`, `description` and `versionMin`: `author=Fungusfriend`,
+  a `poster=` and an `icon=` whose files exist, and `url=https://github.com/Fungusfriend/<repo>`. Recorded as a house
+  rule in `docs\WORKSHOP-PAGE.md`.
+- **Reason:** The PZwiki and API docs recommend these fields, and all seven mods had only the required ones, so the
+  in-game mod list showed no author, image or link. The `author` and `url` values (Claude) match the license headers
+  and the Workshop page's Source link.
+- **Rejected:** Not recorded.
+- **By:** Claude, accepted by Fungusfriend
