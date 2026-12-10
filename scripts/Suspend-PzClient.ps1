@@ -10,16 +10,19 @@
   then resumes it. The resume runs even when the script fails or is stopped with Ctrl+C. It uses the same
   Windows calls as Resource Monitor's Suspend process (NtSuspendProcess / NtResumeProcess in ntdll).
 
-  The useful window is narrow: other clients drop a remote player after 5 s without an update
-  (GameClient.timeoutRemotePlayers, build 42), and the server drops a connection that stays silent much
-  longer (RakNet's timeout, set in native code; about 10 s in tests). The default, 7 s, sits in between.
+  Freeze the client that should notice the lag (the viewer), not the player it should lose: while a player
+  is silent, the server keeps sending their last state to everyone near them, once a second, so nobody times
+  them out. A frozen viewer hears nothing, and when it resumes it drops every remote player it hasn't heard
+  from for over 5 s (GameClient.timeoutRemotePlayers, build 42). Freeze it for longer than that but shorter
+  than the server's timeout for a silent connection (RakNet's, set in native code; about 10 s in tests).
+  The default, 7 s, sits in between.
 
   Profiles: A, B, C are the non-Steam clients (see docs\MP-TWO-CLIENTS.md), Game the Steam dev game, all
   under the dev root (see PzPaths.ps1). -CacheDir takes any profile path instead.
 
 .EXAMPLE
-  .\Suspend-PzClient.ps1 A                  # freeze client A for 7 s
-  .\Suspend-PzClient.ps1 A -Seconds 6       # shorter, if 7 s gets A disconnected
+  .\Suspend-PzClient.ps1 B                  # freeze client B for 7 s: B times out the other players
+  .\Suspend-PzClient.ps1 B -Seconds 6       # shorter, if 7 s gets B disconnected
   .\Suspend-PzClient.ps1 -CacheDir D:\Dev\PZ-Dev-NoSteam-A -Seconds 8
   .\Suspend-PzClient.ps1 B -DryRun          # show which process would be frozen
 #>

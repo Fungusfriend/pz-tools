@@ -486,10 +486,14 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-09
 - **Decision:** `scripts\Suspend-PzClient.ps1` freezes one dev client (found by its `-cachedir` on the command line)
   for an exact number of seconds, default 7, with `NtSuspendProcess`/`NtResumeProcess`, and resumes it in a `finally`
-  block so Ctrl+C or a failure never leaves the game frozen.
-- **Reason:** Fungusfriend could not hit the lag window by hand in Resource Monitor: other clients time a player out
-  after 5 s without an update, and the server drops the connection at about 10 s. Two attempts that lost the
-  connection were 16 s or longer, from the logs. 7 s sits between the two limits.
+  block so Ctrl+C or a failure never leaves the game frozen. The client frozen is the viewer, the one that should
+  lose sight of the others.
+- **Reason:** Fungusfriend could not hit the lag window by hand in Resource Monitor: a frozen viewer drops remote
+  players not heard from for over 5 s, and the server drops a silent connection at about 10 s. Two attempts that lost
+  the connection were 16 s or longer, from the logs. 7 s sits between the two limits; freezing viewer B for 7 s
+  reproduced chat-bubble-fix's bug.
 - **Rejected:** Sysinternals PsSuspend (Claude): a separate download, and it still needs a timed wrapper. A stopwatch
-  and Resource Monitor: the clicks alone add a second or two each way.
+  and Resource Monitor: the clicks alone add a second or two each way. Freezing the player to be lost (the speaker):
+  the server sends a silent player's last state to nearby players every second, so nobody times them out; a 7 s
+  freeze of A didn't reproduce the bug.
 - **By:** Fungusfriend (Claude proposed the approach)
