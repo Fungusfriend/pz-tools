@@ -1,7 +1,8 @@
 # Workshop page guide
 
-A standard for writing and maintaining a Project Zomboid mod's Steam Workshop page. Use it when writing the page for a
-new mod, and when a mod changes so that its page no longer matches what it does.
+A standard for writing and maintaining a Project Zomboid mod's Steam Workshop page, and the `mod.info` entry players
+see in the game's mod list. Use it when writing the page for a new mod, and when a mod changes so that its page no
+longer matches what it does.
 
 It works whether you write the page yourself or have an AI assistant write it: [For assistants](#for-assistants) says
 what an assistant should ask for and report. My own rules for my mods are in [House rules](#house-rules-fungusfriend)
@@ -149,10 +150,89 @@ visibility=public
 
 Keep `version=1` and `visibility=` as they are in the existing file.
 
+## mod.info
+
+`mod.info` is the mod's entry in the game's mod list (Mods menu, and the server's mod settings): its name, poster,
+description, and how it relates to other mods. Players see it every time they pick mods, so it should say the same as
+the Workshop page, in short. Recommendations are from the [PZwiki mod.info page](https://pzwiki.net/wiki/Mod.info);
+the full parameter list is in the
+[PZ API docs](https://pz-wiki-modding.github.io/PZ-API-Docs/scripts/root_files/root_modinfo.html). Parser behaviour
+below was checked in the game's code (`ChooseGameInfo.readModInfoAux`, build 26486631); re-check it after a game
+update.
+
+### The file
+
+- One per mod, in the version folder: `Contents\mods\<ModId>\42\mod.info`. The game reads `common\mod.info` only if
+  the version folder has none. Keep it in the version folder, as the wiki recommends, so a later version folder (e.g.
+  `42.13\`) can carry its own requirements.
+- Name it `mod.info` in lowercase (Linux and macOS are case-sensitive), and check it hasn't got a hidden `.txt`
+  extension.
+- One `key=value` per line. Keys are case-sensitive. There's no comment syntax; lines without a known key are ignored.
+- The parser matches a line by the first key it *contains*, not the one it starts with (only `id=`, `versionMin=` and
+  `versionMax=` must start the line), and checks `name=` first, then `poster=`, then `description=`. So a description
+  line containing `name=` becomes the mod's name. Keep `<key>=` text out of values.
+
+### Fields every mod has
+
+- `name`: shown in the mod list. Same as the Workshop `title=`. Translatable (see `description`).
+- `id`: the mod id that servers' `Mods=` lines, saves and other mods' `require=` refer to. Not the Workshop ID. Use
+  the mod folder name (`Contents\mods\<ModId>`). It must be unique across all mods: two mods with the same id
+  overwrite each other. Never change it after release; that drops the mod from every server and save that uses it.
+- `description`: one or two sentences: the Workshop page's intro, plus whether the server needs the mod. The mod list
+  shows it as rich text (`ISRichTextPanel` tags such as ` <LINE> ` work). Several `description=` lines are joined
+  with nothing between them, so keep it on one line, or end each line with a space. `name` and `description` can be
+  translated in a `Mod.json` translation file (keys `name` and `description`); see the API docs.
+- `versionMin`: the oldest game version the mod works on, as `<build>.<major>`, e.g. `42.0`. A third part
+  (`42.0.0`) is accepted but ignored when comparing. A bare `42` is rejected, with `invalid versionMin` in
+  `console.txt`.
+
+### Recommended
+
+- `author`: who made it. No convention for several authors; commas are common.
+- `poster`: image shown with the mod in the list. Repeat the line for more images: the first is the main poster, the
+  rest form a clickable showcase. Paths are relative to the version folder; if the file isn't there, the game looks in
+  `common\`, so one copy in `common\` serves every version folder. The Workshop `preview.png` sits outside `Contents\`
+  and doesn't ship, so the poster needs its own copy.
+- `icon`: small image next to the mod's name in the list. Same lookup as `poster`; the poster image works too.
+- `url`: shown as a "Homepage" link in the mod list. Point it at the source repo or the Workshop page.
+
+### When needed
+
+- `require`: mod ids that must be enabled with this one, comma-separated: `require=\ModA,\ModB`. Build 42 mods
+  usually write `\ModId`; the game strips backslashes, so `ModA` works too. Don't put spaces after commas: entries
+  aren't trimmed. Only the last `require=` line counts. The same format and rules apply to the next three.
+- `incompatible`: mod ids that can't be enabled with this one. While either is enabled, the other can't be selected.
+- `loadModAfter`, `loadModBefore`: load this mod after or before the listed mods, when load order matters (e.g. both
+  replace the same vanilla function).
+- `versionMax`: the newest game version the mod works on, same format as `versionMin`. Set it only when a later version
+  is known to break the mod.
+- `modversion`: the mod's own version, free text. If you set it, update it every release, or it misleads.
+- `category`: a filter in the mod list. Only `map`, `vehicle`, `features` and `modpack` do anything.
+- `pack`: a texture or tile pack file the game must load. See the API docs.
+- `tiledef`: `tiledef=<name> <number>`, for mods that add tiles. The number must be unique: check and add it to the
+  wiki's list of tiledef numbers used by mods.
+
+### Template
+
+```text
+name=<Mod Title>
+id=<ModId>
+author=<author>
+description=<Intro from the Workshop page.> <Client side, but in multiplayer the server must have it too. / Server and client.>
+poster=poster.png
+icon=icon.png
+url=https://github.com/<owner>/<repo>
+versionMin=42.0
+require=\<OtherModId>
+```
+
+Drop `require=` if the mod needs no other mod.
+
 ## Maintaining the page
 
 - When a change alters what players see (new feature, changed default, new option, fixed or new known issue,
-  compatibility change), update `workshop.txt` in the same change, and mention it in the PR.
+  compatibility change), update `workshop.txt` in the same change, and mention it in the PR. If the title or intro
+  changes, update `name=` and `description=` in `mod.info` too.
 - Keep the page consistent with `README.md` and `TESTING.md`; when they disagree, find out which is right before
   copying either.
 - Check the length after editing: the joined description must stay under ~7800 characters.
@@ -167,6 +247,8 @@ Keep `version=1` and `visibility=` as they are in the existing file.
 - [ ] AI disclosure present if AI was used.
 - [ ] Tags from `WorkshopTags.txt`, build tag first.
 - [ ] Under ~7800 characters; title under 128.
+- [ ] `mod.info`: `name` and `description` match the title and intro, `versionMin` is `<build>.<major>`, every
+  `poster` and `icon` file exists, `require` lists every mod the code needs.
 
 ## For assistants
 
@@ -176,7 +258,7 @@ When an AI assistant writes or updates the page:
   (don't guess it), the hosted URL of each image to embed, facts about untested cases.
 - Leave a placeholder for each missing image URL, and list the placeholders in the reply.
 - Say in the reply which tags were chosen and why, in one line each.
-- Ask before changing `visibility=`.
+- Ask before changing `visibility=`, or the `id=` in `mod.info` of a mod that has been uploaded.
 - Don't upload. Uploading from the game's Workshop menu publishes the page, so it's the author's step.
 - Apply the house rules below if the author has them.
 
@@ -203,6 +285,8 @@ delete it.
   Workshop update makes the server restart to pick it up, and the restart shouldn't land at an inconvenient time.
   Assistants: when a mod gets close to an upload (its `TESTING.md` cases passing, release prep, or me mentioning an
   upload), remind me once per release to coordinate with the server admin.
+- `mod.info` has the recommended fields as well as the required ones: `author=Fungusfriend`, a `poster=` and an
+  `icon=` whose files exist, and `url=https://github.com/Fungusfriend/<repo>`.
 - Mild profanity in examples or text is fine.
 - In the template, that makes the Source and AI disclosure lines:
 
