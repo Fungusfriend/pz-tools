@@ -19,6 +19,10 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   `Contents\` ships to players.
 - Each mod's in-game test cases, sandbox test values and results table go in its own `TESTING.md`. General multiplayer
   setup and test practice stay in `docs\MP-TEST-SETUP.md` (and `docs\MP-TWO-CLIENTS.md`).
+- Offline tests go in the mod's `tests\` folder, run by `tests\run-tests.ps1` (LuaJIT, every `test_*.lua`). Any check
+  that can run outside the game and could catch a bug belongs there, also for code that calls the game: stub the game
+  API. Don't leave such checks in scratch files. Stubs only show what the mod does with what the game returns, not
+  that the game returns it, so the in-game cases in `TESTING.md` are still needed.
 - Workshop page: the `description=` lines of the mod's `workshop.txt`, written and maintained per
   `docs\WORKSHOP-PAGE.md`. Read it before writing or updating a page. Uploading from the game overwrites the Steam
   page with `workshop.txt`, so never edit the page on Steam only.
@@ -166,6 +170,8 @@ When an AI assistant works on a mod with these notes:
   guessing.
 - Ask before running `scripts\Deploy-PzMods.ps1`, `scripts\Link-PzWorkshopMods.ps1` or `scripts\Sync-PzOptions.ps1`
   for real: they write into the game's profile folders. Use `-DryRun`, or throwaway folders, to test them.
+- Add offline tests for logic you add or change, and run them. A check you write to verify a change goes in the mod's
+  `tests\` folder, not a scratch file, even when the code it tests calls the game.
 - In-game checks are the author's to run. Write them as cases in the mod's `TESTING.md`; don't report a case as passed
   unless the author ran it.
 - Flag anything that would break the [Modding policy](#modding-policy) before writing it, such as material from
