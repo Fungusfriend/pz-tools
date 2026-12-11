@@ -563,3 +563,16 @@ text, so an emoji or added word would break links to the entry.
   app passed them because it only checks that the sign-off matches the commit's author.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend
+
+### Offline tests belong in the repo
+
+- **Date:** 2026-12-11
+- **Decision:** Any offline test that could catch a bug goes in the mod's `tests` folder, also for code that calls the
+  game (with the game API stubbed). Checks written to verify a change are kept there, not in scratch files.
+  `PZ-NOTES.md` says so under Layout and For assistants.
+- **Reason:** Offline unit tests that could catch potential issues belong in the repo, and should be encouraged.
+  Came up when Claude kept its checks of fungal-rp-chat's `ChatHooks.lua` in a scratch file, reading that repo's
+  "no game calls, so the offline tests cover them" (a rule for `Text.lua` and `Rules.lua`) as a limit on what the
+  tests may cover.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend
