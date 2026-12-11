@@ -178,9 +178,16 @@ delete it.
 - Contributions follow pz-tools' `CONTRIBUTING.md`: a DCO sign-off on every commit, and AI-generated parts disclosed
   in the pull request. A new mod repo gets a short `CONTRIBUTING.md` and a README Contributing section linking to it,
   like the existing repos.
-- Commit with `git commit -s`, every time, mine and assistants' too. The DCO GitHub app is installed on every repo and
-  fails a pull request with any commit lacking a `Signed-off-by:` line. Fix a missed one with `git commit --amend -s`
-  or `git rebase --signoff main`, then force-push the branch (never `main`).
+- Commit with `git commit -s` as long as the session is running as a human. Otherwise, require a sign-off. A session
+  runs as a human when git's `user.name` and `user.email` are a person's, as in local sessions on my PC. Cloud
+  sessions commit as `Claude <noreply@anthropic.com>`, and a sign-off from Claude certifies nothing, so they commit
+  without `-s` and I add the sign-off before the pull request merges.
+- The DCO GitHub app is installed on every repo and fails a pull request with any commit lacking a `Signed-off-by:`
+  line, or signed off by someone other than its author. So signing off a Claude-authored commit also makes me its
+  author: `git commit --amend --reset-author -s` for the last commit, or
+  `git rebase --exec "git commit --amend --no-edit --reset-author -s" main` for a branch. Keep the
+  `Co-Authored-By: Claude` line, and delete any `Signed-off-by:` line from Claude. A missed sign-off on my own commits:
+  `git commit --amend -s` or `git rebase --signoff main`. Then force-push the branch (never `main`).
 - New repos get automatic deletion of merged PR branches. GitHub has no account-wide default, so set it when creating
   the repo (`gh api user/repos -f name=<repo> -F delete_branch_on_merge=true`) or right after (`gh repo edit
   Fungusfriend/<repo> --delete-branch-on-merge`, or Settings, General, Automatically delete head branches).

@@ -529,3 +529,18 @@ text, so an emoji or added word would break links to the entry.
   describes an untested mod.
 - **Rejected:** The same warning in `workshop.txt` (Claude), for the reason above.
 - **By:** Fungusfriend
+
+### Sign-offs come from a human, never from Claude
+
+- **Date:** 2026-12-11
+- **Decision:** Commit with `git commit -s` as long as the session is running as a human (git's `user.name` and
+  `user.email` are a person's). Otherwise, require a sign-off: a session running as Claude, such as a cloud session,
+  commits without `-s`, and Fungusfriend re-authors and signs off its commits before the pull request merges. This
+  replaces the "and Claude's" part of
+  [DCO app on every repo; every commit signed off](#dco-app-on-every-repo-every-commit-signed-off); the rest of that
+  entry stands.
+- **Reason:** Sign-offs must be done by a human. Cloud sessions had signed off commits as
+  `Claude <noreply@anthropic.com>` (chat-bubble-fix `ce7c8cf` and `01bec46`, fungal-rp-chat `68e49db`), and the DCO
+  app passed them because it only checks that the sign-off matches the commit's author.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend
