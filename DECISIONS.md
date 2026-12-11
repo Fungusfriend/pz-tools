@@ -518,3 +518,14 @@ text, so an emoji or added word would break links to the entry.
   and the Workshop page's Source link.
 - **Rejected:** Not recorded.
 - **By:** Claude, accepted by Fungusfriend
+
+### Work-in-progress caution in mod READMEs
+
+- **Date:** 2026-12-11
+- **Decision:** Each mod's `README.md` has a GitHub `[!CAUTION]` block right under its title saying the mod is a work
+  in progress and has not been fully tested yet. `workshop.txt` gets no such warning.
+- **Reason:** Not recorded for the README block. No Workshop warning: a mod isn't uploaded before it's fully tested
+  ([No Workshop upload before in-game testing](#no-workshop-upload-before-in-game-testing)), so a Workshop page never
+  describes an untested mod.
+- **Rejected:** The same warning in `workshop.txt` (Claude), for the reason above.
+- **By:** Fungusfriend
