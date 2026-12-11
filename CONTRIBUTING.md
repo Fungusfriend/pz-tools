@@ -3,8 +3,8 @@
 This guide covers pz-tools and Fungusfriend's Project Zomboid mods, each in its own repo:
 [chat-bubble-fix](https://github.com/Fungusfriend/chat-bubble-fix),
 [fungal-rp-chat](https://github.com/Fungusfriend/fungal-rp-chat),
+[item-personalization](https://github.com/Fungusfriend/item-personalization),
 [player-target-selection](https://github.com/Fungusfriend/player-target-selection),
-[rp-item-manipulation](https://github.com/Fungusfriend/rp-item-manipulation),
 [sip-gulp-chug](https://github.com/Fungusfriend/sip-gulp-chug) and
 [snack-dine-gorge](https://github.com/Fungusfriend/snack-dine-gorge). Each repo's README and `CONTRIBUTING.md` link
 here.
