@@ -518,3 +518,22 @@ text, so an emoji or added word would break links to the entry.
   and the Workshop page's Source link.
 - **Rejected:** Not recorded.
 - **By:** Claude, accepted by Fungusfriend
+
+### Cloud sessions import PZ-NOTES.md through the setup script
+
+- **Date:** 2026-12-11
+- **Decision:** The Claude Code cloud environment's setup script writes `~/.claude/CLAUDE.md` with an `@` import of
+  `/home/user/pz-tools/docs/PZ-NOTES.md`, plus a line pointing to the notes on GitHub for sessions without
+  `pz-tools`. Cloud sessions select every PZ repo, `pz-tools` included. The script and its limits are in
+  `docs\PZ-NOTES.md`, For assistants.
+- **Reason:** Cloud sessions clone only the selected repos, so `project-zomboid\CLAUDE.md` never reaches them, and
+  Fungusfriend had to tell each mobile session to use the notes. The docs say the setup script runs before Claude Code
+  starts. Two probe sessions showed the same clone path, and a test session answered from the notes without reading
+  any file. Importing from the clone (Claude) picks up changes to the notes as soon as the clone has them; whether
+  sessions update the clones from the environment snapshot isn't checked yet.
+- **Rejected:** A `SessionStart` hook in each mod repo (Claude): sessions with several repos don't run repo hooks, hook
+  output over 10,000 characters is cut, and the notes are about 17 KB. Copying the notes into `~/.claude/CLAUDE.md` in
+  the script (Claude): the copy lives in the snapshot, which is rebuilt only every two days or so. An `@` import in
+  each repo's `CLAUDE.md`, or a copy or submodule of the notes in each repo (Claude): a repo's `CLAUDE.md` loads only
+  once Claude works in that repo, every new repo needs it, and copies drift.
+- **By:** Fungusfriend (Claude proposed the approach)

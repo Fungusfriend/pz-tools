@@ -142,6 +142,25 @@ When an AI assistant works on a mod with these notes:
 - Load these notes in every session, and read the other docs when the task needs them: `MP-TEST-SETUP.md` and
   `MP-TWO-CLIENTS.md` for multiplayer tests, `WORKSHOP-PAGE.md` before writing a Workshop page. With Claude Code, a
   `CLAUDE.md` in the folder that holds the repos loads them (see the README's Setup section).
+- Claude Code cloud sessions (web and mobile) clone only the selected repos, so that `CLAUDE.md` isn't there. Select
+  every PZ repo, `pz-tools` included: they're cloned to `/home/user/<repo>` and the session starts in `/home/user`
+  (seen 2026-12-11; not documented). Then put this in the cloud environment's setup script, which runs before Claude
+  Code starts, so the user `CLAUDE.md` imports the notes from the `pz-tools` clone:
+
+  ```bash
+  mkdir -p ~/.claude
+  cat > ~/.claude/CLAUDE.md <<'EOF'
+  @/home/user/pz-tools/docs/PZ-NOTES.md
+
+  If the PZ-NOTES.md import above didn't load (pz-tools not selected), read
+  https://raw.githubusercontent.com/Fungusfriend/pz-tools/main/docs/PZ-NOTES.md before working on a mod.
+  EOF
+  ```
+
+  To check it, ask a new session something only the notes answer, without reading files. The script runs only when
+  the environment's snapshot is built (first session, script change, or after about two days); whether sessions
+  update the clones from the snapshot isn't checked yet. Sessions with several repos don't run hooks from any repo's
+  `.claude/settings.json`, and a repo's `CLAUDE.md` loads only once Claude works in that repo.
 - Check Java class, method and field names in the bytecode dump before writing Lua that uses them, and say which build
   they were checked against. If there is no dump, ask the author to run `scripts\Dump-PzBytecode.ps1` rather than
   guessing.
