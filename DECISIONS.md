@@ -537,3 +537,29 @@ text, so an emoji or added word would break links to the entry.
   each repo's `CLAUDE.md`, or a copy or submodule of the notes in each repo (Claude): a repo's `CLAUDE.md` loads only
   once Claude works in that repo, every new repo needs it, and copies drift.
 - **By:** Fungusfriend (Claude proposed the approach)
+
+### Work-in-progress caution in mod READMEs
+
+- **Date:** 2026-12-11
+- **Decision:** Each mod's `README.md` has a GitHub `[!CAUTION]` block right under its title saying the mod is a work
+  in progress and has not been fully tested yet. `workshop.txt` gets no such warning.
+- **Reason:** Not recorded for the README block. No Workshop warning: a mod isn't uploaded before it's fully tested
+  ([No Workshop upload before in-game testing](#no-workshop-upload-before-in-game-testing)), so a Workshop page never
+  describes an untested mod.
+- **Rejected:** The same warning in `workshop.txt` (Claude), for the reason above.
+- **By:** Fungusfriend
+
+### Sign-offs come from a human, never from Claude
+
+- **Date:** 2026-12-11
+- **Decision:** Commit with `git commit -s` as long as the session is running as a human (git's `user.name` and
+  `user.email` are a person's). Otherwise, require a sign-off: a session running as Claude, such as a cloud session,
+  commits without `-s`, and Fungusfriend re-authors and signs off its commits before the pull request merges. This
+  replaces the "and Claude's" part of
+  [DCO app on every repo; every commit signed off](#dco-app-on-every-repo-every-commit-signed-off); the rest of that
+  entry stands.
+- **Reason:** Sign-offs must be done by a human. Cloud sessions had signed off commits as
+  `Claude <noreply@anthropic.com>` (chat-bubble-fix `ce7c8cf` and `01bec46`, fungal-rp-chat `68e49db`), and the DCO
+  app passed them because it only checks that the sign-off matches the commit's author.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend
