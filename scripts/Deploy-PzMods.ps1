@@ -53,6 +53,8 @@ param(
     [string[]]$Mod,
 
     # Git ref to deploy. Omit to deploy the working tree (including uncommitted edits).
+    # With -Ref every file is copied again, also unchanged ones: git archive gives each file the commit time, so
+    # robocopy can't tell files apart by size and time.
     [string]$Ref,
 
     # Folder containing the mod repos. Default: parent of the pz-tools folder this script lives in (it's in
@@ -238,6 +240,10 @@ foreach ($m in $Mod) {
 
         $rcArgs = @('/MIR', '/XD', '.git', '.vscode', '.idea', '/XF', 'Thumbs.db', 'desktop.ini',
                     '/NJH', '/NP', '/NDL')
+        # git archive stamps every file with the commit time, so two commits made in the same second can hold a
+        # same-size file with the same time, which /MIR alone skips. -Ref copies even files that look the same:
+        # /IS same, /IT same but other attributes, /IM same but another change time (robocopy calls it Modified).
+        if ($Ref) { $rcArgs += '/IS', '/IT', '/IM' }
         if ($DryRun) { $rcArgs += '/L' }
 
         $modIds = @(Get-ChildItem -LiteralPath (Join-Path $from 'Contents\mods') -Directory |
