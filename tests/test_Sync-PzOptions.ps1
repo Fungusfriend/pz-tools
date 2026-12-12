@@ -84,14 +84,17 @@ Test 'backs up what it changes; a second run is up to date' {
 Test 'the source profile is only read' {
     $play = New-PlayProfile $SourceLines
     Set-TestFile "$play\Lua\keysB42.ini" 'keys'
-    $before = @(Get-ChildItem -LiteralPath $play -Recurse -Force | ForEach-Object {
-        "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
+    # Files by name and time, folders by name only: a folder's time, as its parent's listing gives it, can lag a
+    # write to a file in it, so it may change later even though the sync wrote nothing.
+    $snapshot = {
+        @(Get-ChildItem -LiteralPath $play -Recurse -Force | ForEach-Object {
+            if ($_.PSIsContainer) { $_.FullName } else { "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" } })
+    }
+    $before = & $snapshot
     $dev = New-TestDir "$env:PZ_DEV_ROOT\PZ-Dev"
     Set-TestFile "$dev\options.ini" 'volume=7'
     Assert-Ok (Invoke-Sync @{ CacheDir = $dev })
-    $after = @(Get-ChildItem -LiteralPath $play -Recurse -Force | ForEach-Object {
-        "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
-    Assert-Equal $before $after
+    Assert-Equal $before (& $snapshot)
 }
 
 Test 'other files: the default set, and the -Include switches' {
