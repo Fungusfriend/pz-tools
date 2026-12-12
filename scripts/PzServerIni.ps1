@@ -20,6 +20,53 @@ function Get-PzServerTargets([string[]]$Targets, [string]$DevRoot, [string]$Serv
     @($Targets | Where-Object { $serverPaths -contains $_ })   # -contains ignores case
 }
 
+# The id a mod folder has in its mod.info, which is what Mods= takes: the game maps each Mods= entry to a folder by
+# that id, so a folder name that differs from it doesn't load (ZomboidFileSystem.searchForModInfo,
+# ChooseGameInfo.readModInfoAux, build 26486631). The game reads mod.info from the newest version folder (42, 42.13)
+# not newer than itself, else from common\. This reads the newest version folder's, since it can't know the game
+# version, else common\'s, else the top-level one (Build 41 layout, which Build 42 ignores). Ids in these normally
+# match. Like the game, a line starting with 'id=' sets the id, trimmed, and a later one wins. $null when there is
+# no mod.info or no id in it, or $ModDir is a link whose target is gone.
+function Get-PzModInfoId([string]$ModDir) {
+    if (-not (Test-Path -LiteralPath $ModDir -PathType Container)) { return $null }
+    # Test-Path says $true for a link whose target is gone; listing it fails.
+    try { $subdirs = @(Get-ChildItem -LiteralPath $ModDir -Directory -Force -ErrorAction Stop) }
+    catch { return $null }
+    $best = $null
+    $bestVersion = -1
+    foreach ($d in $subdirs) {
+        if ($d.Name -notmatch '^(\d+)(?:\.(\d+))?$') { continue }
+        $minor = 0
+        if ($Matches[2]) { $minor = [Math]::Min([int]$Matches[2], 999) }
+        $version = [int]$Matches[1] * 1000 + $minor   # as ZomboidFileSystem.getGameVersionIntFromName
+        if ($version -gt $bestVersion) { $best = $d.FullName; $bestVersion = $version }
+    }
+    $candidates = @()
+    if ($best) { $candidates += Join-Path $best 'mod.info' }
+    $candidates += (Join-Path $ModDir 'common\mod.info'), (Join-Path $ModDir 'mod.info')
+    foreach ($f in $candidates) {
+        if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { continue }
+        $id = $null
+        foreach ($line in [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)) {
+            if ($line.StartsWith('id=')) {
+                $v = $line.Substring(3).Trim()
+                if ($v) { $id = $v }
+            }
+        }
+        return $id
+    }
+    $null
+}
+
+# The id to put in Mods= for a mod folder: its mod.info id, else (with a warning) the folder name.
+function Resolve-PzModId([string]$ModDir, [string]$Tag) {
+    $id = Get-PzModInfoId $ModDir
+    if ($id) { return $id }
+    $name = Split-Path -Leaf $ModDir
+    Write-Warning "$Tag No id in a mod.info in $ModDir. The game won't load it; using the folder name '$name' for Mods=."
+    $name
+}
+
 # A server started with -cachedir=<profile>: its command line names the profile.
 function Test-PzServerRunning([string]$ProfileDir) {
     $pattern = '(?i)zombie\.network\.GameServer\b.*-cachedir="?' + [regex]::Escape($ProfileDir) + '\\?"?(\s|$)'

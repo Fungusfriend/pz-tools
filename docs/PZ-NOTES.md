@@ -42,8 +42,8 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
 - Dedicated server: debug mode is the JVM property `-Ddebug`, not a game argument, and `StartServer64.bat` forwards only
   two arguments, so launch `java.exe` directly. See `docs\MP-TEST-SETUP.md` for the shortcut.
 - Two players on one PC: run the server and both clients without Steam (`-Dzomboid.steam=0` / `-nosteam`). See
-  `docs\MP-TWO-CLIENTS.md`. Non-Steam mode loads mods only from `<profile>\mods\<ModId>`, never `<profile>\Workshop`,
-  so deploy with `scripts\Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop
+  `docs\MP-TWO-CLIENTS.md`. Non-Steam mode loads mods only from the folders in `<profile>\mods\`, never
+  `<profile>\Workshop`, so deploy with `scripts\Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop
   mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
   copy). Like a deploy, it adds the mods' ids to the non-Steam server's `Mods=` (`-Remove` takes them out) while that
   server is stopped.
@@ -120,6 +120,13 @@ the build it was checked against: re-check it after a game update.
   ignoring case. So when two mods wrap the same vanilla function, the one later in `Mods=` wraps the other's version.
   `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1` add new ids at the end of `Mods=`: set the order by hand when it
   matters (`-SkipModsLine`).
+- **`Mods=` takes the `mod.info` id, not the folder name** (`ZomboidFileSystem.searchForModInfo`,
+  `ChooseGameInfo.readModInfoAux`, `ZomboidFileSystem.getModVersionDirName`, build 26486631). The game reads each mod
+  folder's `mod.info` and maps its `id=` to the folder, and looks up each `Mods=` entry by that id. A mod's folder
+  name can differ: Total Immersive Chat System's is `TotalImmersiveChatSystem`, its id `TICS`. A `Mods=` entry with
+  the folder name doesn't load the mod. The game reads `mod.info` from the newest version folder (`42`, `42.13`, ...)
+  not newer than itself, else from `common\`; Build 42 ignores a top-level `mod.info`. The `id=` line must start the
+  line; it's trimmed, and a later one wins. `Link-PzWorkshopMods.ps1` and `Deploy-PzMods.ps1` put the id in `Mods=`.
 - **Walking doesn't cancel eating or drinking.** You can walk while doing either. Esc cancels the action.
 - **Multiplayer: remote players time out after 5 s** (`GameClient.timeoutRemotePlayers`,
   `GameServer.sendSilentPlayersLimiter`, build 26486631). A client drops a remote player it hasn't had an update for in

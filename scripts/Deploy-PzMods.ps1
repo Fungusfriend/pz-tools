@@ -17,8 +17,8 @@
   dev dedicated server profile. The client and a Steam-mode server both load mods from there.
 
   -NoSteam is for the game and server started without Steam (-nosteam, -Dzomboid.steam=0), which read
-  <CacheDir>\mods\<ModId> and ignore the Workshop folder. Each Contents\mods\<ModId> folder is mirrored to
-  <CacheDir>\mods\<ModId>; workshop.txt and preview.png are not copied. The default targets are separate
+  the mod folders in <CacheDir>\mods\ and ignore the Workshop folder. Each Contents\mods\<ModId> folder is
+  mirrored to <CacheDir>\mods\<ModId>; workshop.txt and preview.png are not copied. The default targets are separate
   non-Steam profiles (clients A and B, client C if its folder exists, and a server), so a profile never
   holds the same mod in both places.
 
@@ -29,10 +29,12 @@
   It refuses to remove a deployed copy whose workshop.txt has a Workshop id the repo's workshop.txt lacks.
 
   For each target that is a dev server profile (PZ-Dev-Server or PZ-Dev-Server-NoSteam under the dev root),
-  the mod's ModIds are also added to (or with -Remove, taken out of) the Mods= line of
-  <CacheDir>\Server\<ServerName>.ini. New ModIds go at the end; other entries and their order stay. Skipped,
-  with a warning, when the ini doesn't exist yet (start the server once) or that server is running: a running
-  server writes its ini from memory and would undo the change. -SkipModsLine leaves Mods= alone.
+  the mods' ids are also added to (or with -Remove, taken out of) the Mods= line of
+  <CacheDir>\Server\<ServerName>.ini. An id is the id= in the mod's mod.info (the newest version folder's,
+  else common\'s, else the top-level one), which the game goes by, not the folder name. New ids go at the end;
+  other entries and their order stay. Skipped, with a warning, when the ini doesn't exist yet (start the server
+  once) or that server is running: a running server writes its ini from memory and would undo the change.
+  -SkipModsLine leaves Mods= alone.
 
   Default profiles are under the dev root (see PzPaths.ps1): -DevRoot, else $env:PZ_DEV_ROOT, else C:\Development.
 
@@ -172,7 +174,9 @@ if ($Remove) {
         $modIds = @(Get-ChildItem -LiteralPath (Join-Path $src 'Contents\mods') -Directory |
                     Select-Object -ExpandProperty Name)
         if ($modIds.Count -eq 0) { throw "[$m] Contents\mods has no mod folders." }
-        $undeployed += @{ Name = $m; Ids = $modIds }
+        # Mods= takes the ids in their mod.info, which can differ from the folder names.
+        $infoIds = @(foreach ($id in $modIds) { Resolve-PzModId (Join-Path $src "Contents\mods\$id") "[$m]" })
+        $undeployed += @{ Name = $m; Ids = $infoIds }
 
         foreach ($target in $targets) {
             if ($NoSteam) {
@@ -239,6 +243,8 @@ foreach ($m in $Mod) {
         $modIds = @(Get-ChildItem -LiteralPath (Join-Path $from 'Contents\mods') -Directory |
                     Select-Object -ExpandProperty Name)
         if ($modIds.Count -eq 0) { throw "[$m] Contents\mods has no mod folders." }
+        # Mods= takes the ids in their mod.info, which can differ from the folder names.
+        $infoIds = @(foreach ($id in $modIds) { Resolve-PzModId (Join-Path $from "Contents\mods\$id") "[$m]" })
 
         foreach ($target in $targets) {
             if ($NoSteam) {
@@ -291,7 +297,7 @@ foreach ($m in $Mod) {
         }
 
         # --- Server mod list ---------------------------------------------------
-        foreach ($s in $serverTargets) { Update-PzModsLine $s $ServerName $modIds $true "[$m]" $DryRun }
+        foreach ($s in $serverTargets) { Update-PzModsLine $s $ServerName $infoIds $true "[$m]" $DryRun }
     }
     finally {
         if ($tmp -and (Test-Path -LiteralPath $tmp)) { Remove-Item -LiteralPath $tmp -Recurse -Force }

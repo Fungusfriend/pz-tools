@@ -10,7 +10,7 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), d
 | `scripts\Suspend-PzClient.ps1` | Freezes one dev client's game process for an exact number of seconds (default 7), to simulate a lag spike in multiplayer tests (see `docs\MP-TWO-CLIENTS.md`). Always resumes it, also on Ctrl+C. |
 | `scripts\Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
 | `scripts\PzPaths.ps1` | Shared by the scripts: the dev root (`-DevRoot`, else `$env:PZ_DEV_ROOT`, else `C:\Development`) and the dev folder names under it. |
-| `scripts\PzServerIni.ps1` | Shared by `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1`: updates the `Mods=` line in the dev servers' ini. |
+| `scripts\PzServerIni.ps1` | Shared by `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1`: updates the `Mods=` line in the dev servers' ini, with the ids read from each mod's `mod.info`. |
 
 | Doc | What it covers |
 | --- | --- |

@@ -3,8 +3,9 @@
 For testing anything that needs two players without a second person. Both clients and the server run **without Steam**:
 Steam allows one game session per account, and a Steam-mode server doesn't accept non-Steam clients.
 
-Non-Steam mode reads mods from `<profile>\mods\<ModId>` and ignores `<profile>\Workshop`. That's why it uses its own
-profiles, separate from the Steam dev profiles (`PZ-Dev`, `PZ-Dev-Server`), so no profile holds a mod in both places.
+Non-Steam mode reads mods from the folders in `<profile>\mods\` and ignores `<profile>\Workshop`. That's why it uses its
+own profiles, separate from the Steam dev profiles (`PZ-Dev`, `PZ-Dev-Server`), so no profile holds a mod in both
+places.
 
 Paths: `C:\Development` stands for the dev root, the folder that holds the dev game and server profiles and the bytecode
 dump (see `scripts\PzPaths.ps1`). `<Steam library>` is the Steam library folder the game and the dedicated server are
@@ -163,12 +164,14 @@ The non-Steam game and server can't download Workshop items. Subscribe in Steam 
 .\scripts\Link-PzWorkshopMods.ps1 <item id>, <item id>
 ```
 
-This puts a directory junction to Steam's download at `<profile>\mods\<ModId>` in every non-Steam profile (client C's
-too, if it exists): no extra disk space, and all of them load the same files. It also adds the mod ids to `Mods=` in
-the server's `servertest.ini`, and `-Remove` takes them out, the same way `Deploy-PzMods.ps1` does: only while the
-server is stopped and the file exists (`-SkipModsLine` leaves it alone). A mod id whose folder in the server profile
-holds something else, such as your dev copy, keeps its entry. Map mods still need their map folders in `Map=` by hand.
-The item id is the number in the item's Steam URL.
+This puts a directory junction to Steam's download at `<profile>\mods\<folder>` in every non-Steam profile (client
+C's too, if it exists), under the folder name the item uses: no extra disk space, and all of them load the same files.
+It also adds the mod ids to `Mods=` in the server's `servertest.ini`, and `-Remove` takes them out, the same way
+`Deploy-PzMods.ps1` does: only while the server is stopped and the file exists (`-SkipModsLine` leaves it alone). The
+ids come from each mod's `mod.info`, not the folder name: Total Immersive Chat System's folder is
+`TotalImmersiveChatSystem` but its id is `TICS`. `-List` shows the id next to a folder when they differ, and `-ModId`
+takes either. A mod id that a folder still in the server profile has, such as your dev copy, keeps its entry. Map mods
+still need their map folders in `Map=` by hand. The item id is the number in the item's Steam URL.
 
 - **Steam updates** reach every profile at once, also mid-session. Don't let Steam update mods while testing.
 - **Unsubscribing** deletes Steam's files and leaves broken links. `.\scripts\Link-PzWorkshopMods.ps1 -List` shows them;
