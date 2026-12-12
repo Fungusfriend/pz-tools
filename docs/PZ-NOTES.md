@@ -153,26 +153,14 @@ When an AI assistant works on a mod with these notes:
 - Load these notes in every session, and read the other docs when the task needs them: `MP-TEST-SETUP.md` and
   `MP-TWO-CLIENTS.md` for multiplayer tests, `WORKSHOP-PAGE.md` before writing a Workshop page. With Claude Code, a
   `CLAUDE.md` in the folder that holds the repos loads them (see the README's Setup section).
-- Claude Code cloud sessions (web and mobile) clone only the selected repos, so that `CLAUDE.md` isn't there. Select
-  every PZ repo, `pz-tools` included: they're cloned to `/home/user/<repo>` and the session starts in `/home/user`
-  (seen 2026-12-11; not documented). Then put this in the cloud environment's setup script, which runs before Claude
-  Code starts, so the user `CLAUDE.md` imports the notes from the `pz-tools` clone:
-
-  ```bash
-  mkdir -p ~/.claude
-  cat > ~/.claude/CLAUDE.md <<'EOF'
-  @/home/user/pz-tools/docs/PZ-NOTES.md
-
-  If the PZ-NOTES.md import above didn't load (pz-tools not selected), read
-  https://raw.githubusercontent.com/Fungusfriend/pz-tools/main/docs/PZ-NOTES.md before working on a mod.
-  EOF
-  ```
-
-  To check it, ask a new session something only the notes answer, without reading files. The script runs only when
-  the environment's snapshot is built (first session, script change, or after about two days), but each session
-  updates the clones when it starts, so it loads the notes from `main` as it is then (checked 2026-12-11: a new
-  session had a `pz-tools` merge made after the snapshot). Sessions with several repos don't run hooks from any repo's
-  `.claude/settings.json`, and a repo's `CLAUDE.md` loads only once Claude works in that repo.
+- Claude Code cloud sessions (web and mobile) clone only the selected repos, so that `CLAUDE.md` isn't there: the
+  cloud environment's setup script imports these notes from the `pz-tools` clone instead (see the README's Setup
+  section). The repos are cloned to `/home/user/<repo>` and the session starts in `/home/user` (seen 2026-12-11; not
+  documented). Each session updates the clones when it starts, so it loads the notes from `main` as it is then.
+  Sessions with several repos don't run hooks from any repo's `.claude/settings.json`, and a repo's `CLAUDE.md` loads
+  only once Claude works in that repo.
+- In a cloud session, rename the session's `claude/...` branch to a `feature/`, `fix/`, or `docs/` branch before the
+  first push (`git branch -m <new name>`), and don't push a branch that has no commits.
 - Check Java class, method and field names in the bytecode dump before writing Lua that uses them, and say which build
   they were checked against. If there is no dump, ask the author to run `scripts\Dump-PzBytecode.ps1` rather than
   guessing.
@@ -212,10 +200,11 @@ delete it.
 - Contributions follow pz-tools' `CONTRIBUTING.md`: a DCO sign-off on every commit, and AI-generated parts disclosed
   in the pull request. A new mod repo gets a short `CONTRIBUTING.md` and a README Contributing section linking to it,
   like the existing repos.
-- Commit with `git commit -s` as long as the session is running as a human. Otherwise, require a sign-off. A session
-  runs as a human when git's `user.name` and `user.email` are a person's, as in local sessions on my PC. Cloud
-  sessions commit as `Claude <noreply@anthropic.com>`, and a sign-off from Claude certifies nothing, so they commit
-  without `-s` and I add the sign-off before the pull request merges.
+- Commit with `git commit -s` only when git's `user.name` and `user.email` are a person's, as in local sessions on my
+  PC. A cloud session commits as usual, with Claude (`Claude <noreply@anthropic.com>`) as the author and no
+  sign-off: I don't see its changes before they're committed and pushed, and I can't sign off on changes I haven't
+  seen. Before a pull request is opened, I make myself the author of those commits and sign them off (next rule), so
+  a cloud session pushes its branch and leaves opening the pull request to me.
 - The DCO GitHub app is installed on every repo and fails a pull request with any commit lacking a `Signed-off-by:`
   line, or signed off by someone other than its author. So signing off a Claude-authored commit also makes me its
   author: `git commit --amend --reset-author -s` for the last commit, or

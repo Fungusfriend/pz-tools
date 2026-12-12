@@ -65,6 +65,23 @@ C:\Development\               the dev root: dev profiles and bytecode dumps, no 
 
    `PZ-NOTES.md` points Claude to the other docs when it needs them. Its For assistants section says how Claude should
    use them; its House rules section holds my own rules, so replace that section with yours or delete it.
+5. Optional, for Claude Code cloud sessions (web and mobile): they clone only the selected repos, so the `CLAUDE.md`
+   from step 4 isn't there. Select every PZ repo, `pz-tools` included, and put this in the cloud environment's setup
+   script, which runs before Claude Code starts, so the user `CLAUDE.md` imports the notes from the `pz-tools` clone:
+
+   ```bash
+   mkdir -p ~/.claude
+   cat > ~/.claude/CLAUDE.md <<'EOF'
+   @/home/user/pz-tools/docs/PZ-NOTES.md
+
+   If the PZ-NOTES.md import above didn't load (pz-tools not selected), read
+   https://raw.githubusercontent.com/Fungusfriend/pz-tools/main/docs/PZ-NOTES.md before working on a mod.
+   EOF
+   ```
+
+   To check it, ask a new session something only the notes answer, without reading files. The script runs only when
+   the environment's snapshot is built (first session, script change, or after about two days), but each session
+   updates the clones when it starts, so it loads the notes from `main` as it is then.
 
 ## scripts\Dump-PzBytecode.ps1
 

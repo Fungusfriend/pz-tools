@@ -551,8 +551,10 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** The same warning in `workshop.txt` (Claude), for the reason above.
 - **By:** Fungusfriend
 
-### Sign-offs come from a human, never from Claude
+### ~~Sign-offs come from a human, never from Claude~~
 
+- **Status:** ❌ Superseded 2026-12-11 by
+  [Cloud sessions commit as Claude; Fungusfriend signs off before the pull request](#cloud-sessions-commit-as-claude-fungusfriend-signs-off-before-the-pull-request).
 - **Date:** 2026-12-11
 - **Decision:** Commit with `git commit -s` as long as the session is running as a human (git's `user.name` and
   `user.email` are a person's). Otherwise, require a sign-off: a session running as Claude, such as a cloud session,
@@ -592,3 +594,39 @@ text, so an emoji or added word would break links to the entry.
   would load, so a skipped or kept folder that isn't the Workshop item's doesn't change `Mods=`.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend (Claude proposed the details)
+
+### Cloud sessions commit as Claude; Fungusfriend signs off before the pull request
+
+- **Date:** 2026-12-11
+- **Decision:** Commit with `git commit -s` only when git's `user.name` and `user.email` are a person's, as in local
+  sessions. A cloud session commits as usual, with Claude as the author and no sign-off. Before a pull request is
+  opened, Fungusfriend re-authors and signs off those commits, so a cloud session pushes its branch and leaves opening
+  the pull request to Fungusfriend. Supersedes
+  [Sign-offs come from a human, never from Claude](#sign-offs-come-from-a-human-never-from-claude), which had the
+  sign-off added before the pull request merges.
+- **Reason:** Fungusfriend can't see a cloud session's changes before they're committed and pushed, and can't sign
+  off on changes not yet seen.
+- **Rejected:** Cloud sessions committing with Fungusfriend's name and email, set by `GIT_AUTHOR_*` and
+  `GIT_COMMITTER_*` variables on the cloud environment (Claude), for the same reason.
+- **By:** Fungusfriend
+
+### Cloud sessions rename their branch before the first push
+
+- **Date:** 2026-12-11
+- **Decision:** A cloud session renames its `claude/...` branch to a `feature/`, `fix/`, or `docs/` branch before the
+  first push, and doesn't push a branch that has no commits. `PZ-NOTES.md` says so under For assistants.
+- **Reason:** Cloud sessions start on a `claude/...` branch, which [Branch names](#branch-names) rules out. Not
+  recorded for not pushing empty branches.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend
+
+### PZ-NOTES.md For assistants keeps only what sessions need every time
+
+- **Date:** 2026-12-11
+- **Decision:** The cloud-session bullet under For assistants in `PZ-NOTES.md` keeps only what a session needs to know
+  while it works. The one-time setup (the setup script, how to check it, and when it runs) moved to step 5 of the
+  README's Setup section.
+- **Reason:** The setup script is already in place, so assistants don't need to put it there, and they probably
+  couldn't. Moving it to the README rather than deleting it (Claude): people copying the setup still need it.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend (Claude moved the setup to the README, not explicitly approved)
