@@ -691,3 +691,15 @@ text, so an emoji or added word would break links to the entry.
   or gets worse). Leaving the tests to the fix's pull request (nothing records the bug if the fix doesn't happen).
   Tests that fail until the bug is fixed (a red suite hides new failures).
 - **By:** Claude, accepted by Fungusfriend
+
+### Mods keep an empty common folder with a .gitkeep
+
+- **Date:** 2026-12-12
+- **Decision:** Each mod keeps its `Contents\mods\<ModId>\common\` folder even when nothing else is in it, with an
+  empty `.gitkeep` so Git tracks the folder. The `.gitkeep` files came with each repo's first commit; this entry
+  records keeping them.
+- **Reason:** `common\` is part of the Build 42 mod layout, and it isn't known for sure that the game works without
+  it. The mod list, mod setup and Workshop upload code read in build 26486631 didn't need the folder, but that wasn't
+  tested in game, and other builds may differ.
+- **Rejected:** Removing the `.gitkeep` files and leaving out empty `common\` folders.
+- **By:** Claude, accepted by Fungusfriend
