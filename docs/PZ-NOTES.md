@@ -167,8 +167,9 @@ When an AI assistant works on a mod with these notes:
   ```
 
   To check it, ask a new session something only the notes answer, without reading files. The script runs only when
-  the environment's snapshot is built (first session, script change, or after about two days); whether sessions
-  update the clones from the snapshot isn't checked yet. Sessions with several repos don't run hooks from any repo's
+  the environment's snapshot is built (first session, script change, or after about two days), but each session
+  updates the clones when it starts, so it loads the notes from `main` as it is then (checked 2026-12-11: a new
+  session had a `pz-tools` merge made after the snapshot). Sessions with several repos don't run hooks from any repo's
   `.claude/settings.json`, and a repo's `CLAUDE.md` loads only once Claude works in that repo.
 - Check Java class, method and field names in the bytecode dump before writing Lua that uses them, and say which build
   they were checked against. If there is no dump, ask the author to run `scripts\Dump-PzBytecode.ps1` rather than

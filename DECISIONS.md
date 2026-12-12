@@ -529,8 +529,10 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Cloud sessions clone only the selected repos, so `project-zomboid\CLAUDE.md` never reaches them, and
   Fungusfriend had to tell each mobile session to use the notes. The docs say the setup script runs before Claude Code
   starts. Two probe sessions showed the same clone path, and a test session answered from the notes without reading
-  any file. Importing from the clone (Claude) picks up changes to the notes as soon as the clone has them; whether
-  sessions update the clones from the environment snapshot isn't checked yet.
+  any file. Importing from the clone (Claude) picks up changes to the notes as soon as the clone has them. Checked
+  2026-12-11: each session updates the clones from the environment snapshot when it starts. A session started after
+  pz-tools#21 was merged, about 18 hours after the snapshot was made, had that merge and quoted the notes' new cloud
+  section without reading any file.
 - **Rejected:** A `SessionStart` hook in each mod repo (Claude): sessions with several repos don't run repo hooks, hook
   output over 10,000 characters is cut, and the notes are about 17 KB. Copying the notes into `~/.claude/CLAUDE.md` in
   the script (Claude): the copy lives in the snapshot, which is rebuilt only every two days or so. An `@` import in
