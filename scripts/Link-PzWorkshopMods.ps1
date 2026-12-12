@@ -6,10 +6,14 @@
   Make Steam Workshop mods available to the non-Steam dev profiles, by directory junction (default) or copy.
 
 .DESCRIPTION
-  A game or server started without Steam can't download Workshop items and loads mods only from
-  <profile>\mods\<ModId>. This puts each mod of the given Workshop items there:
+  A game or server started without Steam can't download Workshop items and loads mods only from folders in
+  <profile>\mods\. This puts each mod folder of the given Workshop items there, under the same folder name:
 
-    <Steam library>\steamapps\workshop\content\108600\<ItemId>\mods\<ModId>  ->  <profile>\mods\<ModId>
+    <Steam library>\steamapps\workshop\content\108600\<ItemId>\mods\<Folder>  ->  <profile>\mods\<Folder>
+
+  A mod's folder name and its id (the id= line in its mod.info, which Mods= takes) can differ, e.g. folder
+  TotalImmersiveChatSystem holds id TICS. The id comes from the mod.info the game reads: the newest version
+  folder's (42, 42.13, ...), else common\'s, else the top-level one. -ModId matches either; -List shows both.
 
   Link (default): a directory junction. Takes no space, every profile loads the same files, and Steam updates
   reach all profiles at once (also in the middle of a test session, so don't let Steam update while testing).
@@ -20,19 +24,21 @@
   a version. Copies carry a marker file (.pz-tools-workshop-item) holding the item id.
 
   The script only replaces or removes what it made: a junction into that Workshop item's folder, or a copy with
-  its marker. Anything else at <profile>\mods\<ModId> (such as a dev mod from Deploy-PzMods.ps1) is left alone
+  its marker. Anything else at <profile>\mods\<Folder> (such as a dev mod from Deploy-PzMods.ps1) is left alone
   unless -Force is given; then a real folder is moved to <profile>\mods-backup-<date-time>\ first, never deleted.
 
   Subscribe to the items in Steam first, and let Steam download them (start the game once in Steam mode if
   needed).
 
   For each target that is a dev server profile (PZ-Dev-Server or PZ-Dev-Server-NoSteam under the dev root), the
-  ModIds put in place there are also added to the Mods= line of <CacheDir>\Server\<ServerName>.ini, as
-  Deploy-PzMods.ps1 does: new ones at the end, other entries and their order kept. -Remove takes out the ModIds
-  whose link or copy it removes, and those of the item that have no folder there at all; a ModId whose folder holds
-  something else (such as a dev mod from Deploy-PzMods.ps1) stays. Skipped, with a warning, when the ini doesn't
-  exist yet (start the server once) or that server is running: a running server writes its ini from memory and
-  would undo the change. -SkipModsLine leaves Mods= alone. Map mods still need their map folders in Map= by hand.
+  ids of the mods put in place there are also added to the Mods= line of <CacheDir>\Server\<ServerName>.ini, as
+  Deploy-PzMods.ps1 does: new ones at the end, other entries and their order kept. -Remove takes out the ids of
+  the links and copies it removes, and those of the item's mods that have no folder there at all; an id that a
+  folder still there has (such as a dev mod from Deploy-PzMods.ps1) stays. A broken link's mod.info is gone, so
+  for it -Remove takes out the folder name unless Steam's download still has that folder; if the item isn't
+  downloaded any more, add its ids with -ModId. Skipped, with a warning, when the ini doesn't exist yet (start the
+  server once) or that server is running: a running server writes its ini from memory and would undo the change.
+  -SkipModsLine leaves Mods= alone. Map mods still need their map folders in Map= by hand.
 
   Default targets are the non-Steam profiles (client A, client B, client C if its folder exists, server) under
   the dev root (PzPaths.ps1).
@@ -40,11 +46,11 @@
 .EXAMPLE
   .\Link-PzWorkshopMods.ps1 1234567890 -DryRun          # show what would happen
   .\Link-PzWorkshopMods.ps1 1234567890, 2345678901      # link every mod in both items
-  .\Link-PzWorkshopMods.ps1 1234567890 -ModId ModA      # only ModA from that item
+  .\Link-PzWorkshopMods.ps1 1234567890 -ModId ModA      # only ModA (folder name or mod.info id) from that item
   .\Link-PzWorkshopMods.ps1 1234567890 -Copy            # copy instead of link
   .\Link-PzWorkshopMods.ps1 1234567890 -Remove          # remove the links or copies of that item
   .\Link-PzWorkshopMods.ps1 1234567890 -SkipModsLine    # link, but leave the server's Mods= alone
-  .\Link-PzWorkshopMods.ps1 -List                       # what's in each profile's mods folder
+  .\Link-PzWorkshopMods.ps1 -List                       # what's in each profile's mods folder, with ids
 #>
 [CmdletBinding(DefaultParameterSetName = 'Add')]
 param(
@@ -53,7 +59,7 @@ param(
     [Parameter(Mandatory, Position = 0, ParameterSetName = 'Remove')]
     [string[]]$ItemId,
 
-    # Only these mod ids from the items. Default: every mod in them.
+    # Only these mods from the items, by folder name or mod.info id. Default: every mod in them.
     [Parameter(ParameterSetName = 'Add')]
     [Parameter(ParameterSetName = 'Remove')]
     [string[]]$ModId,
@@ -66,7 +72,8 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Remove')]
     [switch]$Remove,
 
-    # Show each profile's mods folder: links (and where they point), Workshop copies, other folders.
+    # Show each profile's mods folder: each entry's folder name and mod.info id, and what it is: a link (and where
+    # it points), a Workshop copy, another folder, or "not a mod" (such as a file).
     [Parameter(Mandatory, ParameterSetName = 'List')]
     [switch]$List,
 
@@ -166,45 +173,62 @@ if ($List) {
         $mods = Join-Path $t 'mods'
         Write-Host "== $mods"
         if (-not (Test-Path -LiteralPath $mods)) { Write-Host '   (no mods folder)'; continue }
-        foreach ($d in Get-ChildItem -LiteralPath $mods -Force | Sort-Object Name) {
+        # Each entry's folder name and mod.info id (the one Mods= needs; '-' when there's none to read).
+        $rows = @(foreach ($d in Get-ChildItem -LiteralPath $mods -Force | Sort-Object Name) {
+            $mid = Get-PzModInfoId $d.FullName
+            if (-not $mid) { $mid = '-' }
             if (Test-PzReparsePoint $d.FullName) {
                 $target = Get-PzLinkTarget $d.FullName
                 $state = 'link'
                 # Test-Path says $true for a link whose target is gone, so check the target itself.
                 if (-not $target -or -not (Test-Path -LiteralPath $target)) { $state = 'BROKEN link' }
-                Write-Host ("   {0,-32} {1} -> {2}" -f $d.Name, $state, $target)
+                $what = "$state -> $target"
             }
-            elseif ($item = Get-MarkerItem $d.FullName) {
-                Write-Host ("   {0,-32} copy of Workshop item {1}" -f $d.Name, $item)
-            }
-            else {
-                Write-Host ("   {0,-32} folder" -f $d.Name)
-            }
-        }
+            elseif ($item = Get-MarkerItem $d.FullName) { $what = "copy of Workshop item $item" }
+            elseif ($d.PSIsContainer) { $what = 'folder' }
+            else { $what = 'not a mod' }   # a file, such as the game's default.txt
+            @{ Folder = $d.Name; Id = $mid; What = $what }
+        })
+        if ($rows.Count -eq 0) { Write-Host '   (empty)'; continue }
+        $fw = [Math]::Max(6, ($rows | ForEach-Object { $_.Folder.Length } | Measure-Object -Maximum).Maximum)
+        $iw = [Math]::Max(5, ($rows | ForEach-Object { $_.Id.Length } | Measure-Object -Maximum).Maximum)
+        $fmt = "   {0,-$fw}  {1,-$iw}  {2}"
+        Write-Host ($fmt -f 'Target', 'ModId', 'What')
+        foreach ($r in $rows) { Write-Host ($fmt -f $r.Folder, $r.Id, $r.What) }
     }
     exit 0
 }
 
 # --- Resolve the items' mod folders -----------------------------------------------
-$sources = @()   # @{ Item; ModId; Path; ItemDir }
+# Folder: the mod's folder name, used on disk (<profile>\mods\<Folder>). Id: its mod.info id, used in Mods=.
+# -ModId matches either.
+function Test-ModIdFilter([string]$Folder, [string]$Id) {
+    (-not $ModId) -or ($ModId -contains $Folder) -or ($Id -and ($ModId -contains $Id))
+}
+
+$sources = @()   # @{ Item; Folder; Id; Path; ItemDir }
 foreach ($id in $ItemId) {
     if ($id -notmatch '^\d+$') { throw "'$id' isn't a Workshop item id (digits only)." }
     $itemDir = Get-PzWorkshopItemDir $id
     if (-not $itemDir) {
-        if ($Remove) { $sources += @{ Item = $id; ModId = $null; Path = $null; ItemDir = $null }; continue }
+        if ($Remove) {
+            $sources += @{ Item = $id; Folder = $null; Id = $null; Path = $null; ItemDir = $null }
+            continue
+        }
         throw "Workshop item $id isn't downloaded. Subscribe to it in Steam and let it download first."
     }
     $modsDir = Join-Path $itemDir 'mods'
-    $found = @()
+    $count = 0
     if (Test-Path -LiteralPath $modsDir) {
-        $found = @(Get-ChildItem -LiteralPath $modsDir -Directory | Select-Object -ExpandProperty Name)
+        foreach ($d in Get-ChildItem -LiteralPath $modsDir -Directory) {
+            if (-not (Test-ModIdFilter $d.Name (Get-PzModInfoId $d.FullName))) { continue }
+            $mid = Resolve-PzModId $d.FullName "[item $id]"
+            $sources += @{ Item = $id; Folder = $d.Name; Id = $mid; Path = $d.FullName; ItemDir = $itemDir }
+            $count++
+        }
     }
-    if ($ModId) { $found = @($found | Where-Object { $ModId -contains $_ }) }
-    if ($found.Count -eq 0 -and -not $Remove) {
+    if ($count -eq 0 -and -not $Remove) {
         throw "Workshop item $id has no mods$(if ($ModId) { ' matching -ModId' }) under '$modsDir'."
-    }
-    foreach ($m in $found) {
-        $sources += @{ Item = $id; ModId = $m; Path = (Join-Path $modsDir $m); ItemDir = $itemDir }
     }
 }
 
@@ -216,43 +240,59 @@ foreach ($t in $targets) {
     }
     $mods = Join-Path $t 'mods'
     $isServer = $serverTargets -contains $t
-    $modsLineIds = @()   # ModIds to add to, or take out of, Mods=
+    $modsLineIds = @()   # mod.info ids to add to, or take out of, Mods=
 
     # --- Remove ---------------------------------------------------------------------
     if ($Remove) {
-        foreach ($id in $ItemId) {
-            # The item's ModIds, from Steam's download, else from -ModId when it isn't downloaded any more.
-            $itemIds = @($sources | Where-Object { $_.Item -eq $id -and $_.ModId } | ForEach-Object { $_.ModId })
-            if (-not ($sources | Where-Object { $_.Item -eq $id -and $_.ItemDir }) -and $ModId) { $itemIds = $ModId }
-            # This item's entries: links into its folder, or copies marked with its id.
-            $entries = @()
-            if (Test-Path -LiteralPath $mods) {
-                foreach ($d in Get-ChildItem -LiteralPath $mods -Force) {
-                    if ($ModId -and -not ($ModId -contains $d.Name)) { continue }
-                    if (Test-PzReparsePoint $d.FullName) {
-                        $target = Get-PzLinkTarget $d.FullName
-                        if ($target -match "\\steamapps\\workshop\\content\\108600\\$id\\") { $entries += $d.FullName }
-                    }
-                    elseif ((Get-MarkerItem $d.FullName) -eq $id) { $entries += $d.FullName }
-                }
-            }
-            # -Force with -ModId: also take out whatever else holds those names.
-            if ($Force -and $ModId) {
-                foreach ($m in $ModId) {
-                    $p = Join-Path $mods $m
-                    if ((Test-PzPathEntry $p) -and -not ($entries -contains $p)) { $entries += $p }
-                }
-            }
-            foreach ($e in $entries) { Clear-Destination $e $t $tag }
-            if ($entries.Count -eq 0) { Write-Host "$tag nothing from item $id" }
-
-            # Out of Mods=: what was removed, and the item's ModIds with no folder here (a stale entry). A ModId
-            # whose folder holds something else keeps its entry: that folder is what the server loads.
-            $modsLineIds += @($entries | ForEach-Object { Split-Path -Leaf $_ })
-            $modsLineIds += @($itemIds | Where-Object {
-                $modsLineIds -notcontains $_ -and -not (Test-PzPathEntry (Join-Path $mods $_))
+        # Each folder here, with its mod.info id ($null for a broken link: its mod.info is gone with it).
+        $here = @()
+        if (Test-Path -LiteralPath $mods) {
+            $here = @(Get-ChildItem -LiteralPath $mods -Force | ForEach-Object {
+                @{ Dir = $_; Id = (Get-PzModInfoId $_.FullName) }
             })
         }
+        $removed = @()   # paths taken out (or, with -DryRun, that would be)
+        $candidates = @()   # ids that may come out of Mods=
+        foreach ($id in $ItemId) {
+            # The item's ids, from Steam's download, else from -ModId when it isn't downloaded any more.
+            $itemIds = @($sources | Where-Object { $_.Item -eq $id -and $_.Id } | ForEach-Object { $_.Id })
+            if (-not ($sources | Where-Object { $_.Item -eq $id -and $_.ItemDir }) -and $ModId) { $itemIds = $ModId }
+            # This item's entries: links into its folder, or copies marked with its id. -Force with -ModId: also
+            # whatever else holds those folder names or ids.
+            $entries = @()
+            foreach ($h in $here) {
+                $d = $h.Dir
+                if (-not (Test-ModIdFilter $d.Name $h.Id)) { continue }
+                $ours = $false
+                if (Test-PzReparsePoint $d.FullName) {
+                    $ours = (Get-PzLinkTarget $d.FullName) -match "\\steamapps\\workshop\\content\\108600\\$id\\"
+                }
+                elseif ((Get-MarkerItem $d.FullName) -eq $id) { $ours = $true }
+                if (($ours -or ($Force -and $ModId)) -and $removed -notcontains $d.FullName) { $entries += $h }
+            }
+            foreach ($e in $entries) {
+                Clear-Destination $e.Dir.FullName $t $tag
+                $removed += $e.Dir.FullName
+                # A broken link has no mod.info left: use the download's id for that folder, else the folder name.
+                $eid = $e.Id
+                if (-not $eid) {
+                    $eid = @($sources | Where-Object { $_.Item -eq $id -and $_.Folder -eq $e.Dir.Name } |
+                             ForEach-Object { $_.Id }) | Select-Object -First 1
+                }
+                if (-not $eid) { $eid = $e.Dir.Name }
+                $candidates += $eid
+            }
+            if ($entries.Count -eq 0) { Write-Host "$tag nothing from item $id" }
+            $candidates += $itemIds
+        }
+
+        # Out of Mods=: the ids of what was removed, and the items' ids (a stale entry when they have no folder
+        # here). An id that a folder still here has keeps its entry: that folder is what the server loads. A folder
+        # with no readable mod.info keeps the entry named like it.
+        $kept = @($here | Where-Object { $removed -notcontains $_.Dir.FullName } | ForEach-Object {
+            if ($_.Id) { $_.Id } else { $_.Dir.Name }
+        })
+        $modsLineIds = @($candidates | Where-Object { $kept -notcontains $_ } | Select-Object -Unique)
         if ($isServer -and $modsLineIds.Count -gt 0) {
             Update-PzModsLine $t $ServerName $modsLineIds $false $tag $DryRun
         }
@@ -261,8 +301,9 @@ foreach ($t in $targets) {
 
     # --- Add ------------------------------------------------------------------------
     foreach ($s in $sources) {
-        $dst = Join-Path $mods $s.ModId
-        $what = "$($s.ModId) (item $($s.Item))"
+        $dst = Join-Path $mods $s.Folder
+        $what = "$($s.Folder) (item $($s.Item))"
+        if ($s.Id -cne $s.Folder) { $what = "$($s.Folder) (id $($s.Id), item $($s.Item))" }
 
         if (Test-PzPathEntry $dst) {
             $isLink = Test-PzReparsePoint $dst
@@ -272,7 +313,7 @@ foreach ($t in $targets) {
 
             if (-not $Copy -and $isLink -and (Test-SamePath $linkTarget $s.Path)) {
                 Write-Host "$tag ${what}: linked, up to date"
-                $modsLineIds += $s.ModId
+                $modsLineIds += $s.Id
                 continue
             }
             if (-not $ours -and -not $Force) {
@@ -304,7 +345,7 @@ foreach ($t in $targets) {
                 New-Item -ItemType Junction -Path $dst -Target $s.Path | Out-Null
             }
         }
-        $modsLineIds += $s.ModId
+        $modsLineIds += $s.Id
     }
 
     # --- Server mod list: the ModIds now in place (not those skipped above) ----------------
