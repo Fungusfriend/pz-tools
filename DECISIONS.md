@@ -469,7 +469,7 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** `Deploy-PzMods.ps1 -Remove` deletes the folders a deploy of the named repos writes (`Workshop\<repo>`,
   or each `mods\<ModId>` with `-NoSteam`), with the deploy's play-profile, link and Workshop id guards. Every guard is
   checked before anything is deleted, and links inside a deployed folder are removed without following them.
-- **Reason:** Fungusfriend needed to take chat-bubble-fix out of the non-Steam profiles to reproduce the vanilla bug.
+- **Reason:** Useful for setting up the environment precisely for test setups.
 - **Rejected:** A "remove every mod" mode (Claude): a profile's `mods` and `Workshop` folders also hold the game's
   own files (`examplemod`, `default.txt`) and Workshop links from `Link-PzWorkshopMods.ps1`, so it would have to guess
   which folders are deployed ones.
@@ -482,7 +482,7 @@ text, so an emoji or added word would break links to the entry.
   profiles it targets (`PZ-Dev-Server`, `PZ-Dev-Server-NoSteam`), and `-Remove` takes them out. New ids go at the
   end; other entries keep their order and form. The ini is left alone, with a warning, when it doesn't exist yet or
   that server is running. `-SkipModsLine` opts out; `-ServerName` picks another ini.
-- **Reason:** Fungusfriend asked for it, after undeploying chat-bubble-fix left `Mods=ChatBubbleFix` behind. Skipping a
+- **Reason:** Makes deployment easier. Undeploying chat-bubble-fix left `Mods=ChatBubbleFix` behind. Skipping a
   running server (Claude): the server writes its ini from memory on `/changeoption` and world load
   (`ServerOptions.saveServerTextFile`, checked in build 26486631), which would undo the edit.
 - **Rejected:** Changing the ini of any target that has a `Server\` folder (Claude): a client profile gets one too when
@@ -545,14 +545,17 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-11
 - **Decision:** Each mod's `README.md` has a GitHub `[!CAUTION]` block right under its title saying the mod is a work
   in progress and has not been fully tested yet. `workshop.txt` gets no such warning.
-- **Reason:** Not recorded for the README block. No Workshop warning: a mod isn't uploaded before it's fully tested
+- **Reason:** The README block makes it obvious the mod is a WIP as soon as someone lands on the page. No Workshop
+  warning: a mod isn't uploaded before it's fully tested
   ([No Workshop upload before in-game testing](#no-workshop-upload-before-in-game-testing)), so a Workshop page never
   describes an untested mod.
 - **Rejected:** The same warning in `workshop.txt` (Claude), for the reason above.
 - **By:** Fungusfriend
 
-### Sign-offs come from a human, never from Claude
+### ~~Sign-offs come from a human, never from Claude~~
 
+- **Status:** ❌ Superseded 2026-12-11 by
+  [Cloud sessions commit as Claude; Fungusfriend signs off before the pull request](#cloud-sessions-commit-as-claude-fungusfriend-signs-off-before-the-pull-request).
 - **Date:** 2026-12-11
 - **Decision:** Commit with `git commit -s` as long as the session is running as a human (git's `user.name` and
   `user.email` are a person's). Otherwise, require a sign-off: a session running as Claude, such as a cloud session,
@@ -588,7 +591,43 @@ text, so an emoji or added word would break links to the entry.
   its name. `-Remove` takes out the ModIds whose link or copy it removed, and those of the item with no folder in that
   profile; a ModId whose folder holds something else, such as a dev copy from `Deploy-PzMods.ps1`, keeps its entry.
   `Map=` stays manual. The `Mods=` code moved from `Deploy-PzMods.ps1` to `scripts\PzServerIni.ps1`, shared by both.
-- **Reason:** Not recorded. Which ModIds are added or taken out (Claude): an entry follows the folder the server
-  would load, so a skipped or kept folder that isn't the Workshop item's doesn't change `Mods=`.
+- **Reason:** Makes deployment and dev setup easier. Which ModIds are added or taken out (Claude): an entry follows the
+  folder the server would load, so a skipped or kept folder that isn't the Workshop item's doesn't change `Mods=`.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend (Claude proposed the details)
+
+### Cloud sessions commit as Claude; Fungusfriend signs off before the pull request
+
+- **Date:** 2026-12-11
+- **Decision:** Commit with `git commit -s` only when git's `user.name` and `user.email` are a person's, as in local
+  sessions. A cloud session commits as usual, with Claude as the author and no sign-off. Before a pull request is
+  opened, Fungusfriend re-authors and signs off those commits, so a cloud session pushes its branch and leaves opening
+  the pull request to Fungusfriend. Supersedes
+  [Sign-offs come from a human, never from Claude](#sign-offs-come-from-a-human-never-from-claude), which had the
+  sign-off added before the pull request merges.
+- **Reason:** Fungusfriend can't see a cloud session's changes before they're committed and pushed, and can't sign
+  off on changes not yet seen.
+- **Rejected:** Cloud sessions committing with Fungusfriend's name and email, set by `GIT_AUTHOR_*` and
+  `GIT_COMMITTER_*` variables on the cloud environment (Claude), for the same reason.
+- **By:** Fungusfriend
+
+### Cloud sessions rename their branch before the first push
+
+- **Date:** 2026-12-11
+- **Decision:** A cloud session renames its `claude/...` branch to a `feature/`, `fix/`, or `docs/` branch before the
+  first push, and doesn't push a branch that has no commits. `PZ-NOTES.md` says so under For assistants.
+- **Reason:** Cloud sessions start on a `claude/...` branch, which [Branch names](#branch-names) rules out. Empty
+  branches would be messy, and excluding them avoids possible problems.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend
+
+### PZ-NOTES.md For assistants keeps only what sessions need every time
+
+- **Date:** 2026-12-11
+- **Decision:** The cloud-session bullet under For assistants in `PZ-NOTES.md` keeps only what a session needs to know
+  while it works. The one-time setup (the setup script, how to check it, and when it runs) moved to step 5 of the
+  README's Setup section.
+- **Reason:** The setup script is already in place, so assistants don't need to put it there, and they probably
+  couldn't. Moving it to the README rather than deleting it (Claude): people copying the setup still need it.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend (Claude moved the setup to the README, not explicitly approved)
