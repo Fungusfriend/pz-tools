@@ -703,3 +703,13 @@ text, so an emoji or added word would break links to the entry.
   tested in game, and other builds may differ.
 - **Rejected:** Removing the `.gitkeep` files and leaving out empty `common\` folders.
 - **By:** Claude, accepted by Fungusfriend
+
+### -Remove -ModId removes all broken links of an item that's gone
+
+- **Date:** 2026-12-12
+- **Decision:** When a Workshop item isn't downloaded any more, `Link-PzWorkshopMods.ps1 -Remove -ModId` counts
+  every broken link into that item's folder as matching, so it removes all of them, whichever ids `-ModId` names.
+- **Reason:** A broken link has no `mod.info` left, so nothing tells which of the item's mods it was, and it loads
+  nothing anyway.
+- **Rejected:** Not recorded.
+- **By:** Claude, accepted by Fungusfriend
