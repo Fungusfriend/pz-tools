@@ -182,10 +182,13 @@ Commands and techniques that save time when testing or developing a mod. Check t
 - **Multiplayer: a client started with `-debug` can't join as an ordinary player.** It fails with "Debug connection is
   not allowed for non admin." unless the account's role has the `ConnectWithDebug` capability (moderator and up by
   default). Start non-admin test clients without `-debug`.
-- **God mode hides damage and most needs** (`IsoGameCharacter.updateInternal`, `BodyDamage`, `Nutrition`, build
-  26486631). While it's on, zombies still attack but do no damage and can't drag the player down; health, bleeding,
-  fatigue, endurance, temperature, and hunger are reset every update, and nutrition stops changing. Thirst isn't in
-  that list. Turn it off for any test that depends on those, such as food or healing effects.
+- **God mode hides damage and every need** (`BodyDamage.Update`, `BodyDamage.RestoreToFullHealth`,
+  `Stats.resetStats`, `Nutrition`, build 26486631). While it's on, zombies still attack but do no damage and can't
+  drag the player down. Every body update calls `RestoreToFullHealth`, which heals every body part, stops bleeding,
+  cures infection and colds, resets body temperature, and sets every character stat to its default: thirst, hunger,
+  fatigue, endurance, pain, stress, unhappiness, boredom, panic, sickness, poison, drunkenness, wetness, and the
+  rest. So a thirsty or hungry player is back to normal a moment after getting god mode. Nutrition stops changing.
+  Turn god mode off for any test that depends on those, such as food, drink, or healing effects.
 - **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
   hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it, or
   test that case in single player, where the control works. Reading the value is fine.
