@@ -48,6 +48,11 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
 - Multiplayer clients only run the mods in the server's mod list. A player can't add a Workshop mod the server doesn't
   have, so a mod whose code is all client side still goes in the server's `Mods=` and `WorkshopItems=`. Test it that
   way, and don't call it a per-player install on its Workshop page.
+- Lua load order (`LuaManager.LoadDirBase`, `ZomboidFileSystem.loadMods`, build 26486631): in each Lua folder
+  (`shared`, `client`, ...), the game's own files load first, sorted by path. Then each mod in mod list order
+  (`Mods=` on a server), with the mods in its `require=` loaded just before it; a mod's files are sorted by path,
+  ignoring case. So when two mods wrap the same vanilla function, the one later in `Mods=` wraps the other's version.
+  `Deploy-PzMods.ps1` adds new ids at the end of `Mods=`: set the order by hand when it matters (`-SkipModsLine`).
 
 ## Modding policy
 Mods must follow The Indie Stone's [Modding Policy](https://projectzomboid.com/blog/modding-policy/) (last updated
