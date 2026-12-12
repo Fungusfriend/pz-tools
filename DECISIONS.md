@@ -578,3 +578,17 @@ text, so an emoji or added word would break links to the entry.
   tests may cover.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend
+
+### Link-PzWorkshopMods.ps1 keeps the dev servers' Mods= line in step
+
+- **Date:** 2026-12-11
+- **Decision:** `Link-PzWorkshopMods.ps1` updates `Mods=` the same way `Deploy-PzMods.ps1` does, with the same
+  `-ServerName` and `-SkipModsLine` and the same skips (no ini, running server). It adds the ModIds it put in place
+  in a dev server profile, linked, copied or already up to date, but not one skipped because another folder holds
+  its name. `-Remove` takes out the ModIds whose link or copy it removed, and those of the item with no folder in that
+  profile; a ModId whose folder holds something else, such as a dev copy from `Deploy-PzMods.ps1`, keeps its entry.
+  `Map=` stays manual. The `Mods=` code moved from `Deploy-PzMods.ps1` to `scripts\PzServerIni.ps1`, shared by both.
+- **Reason:** Not recorded. Which ModIds are added or taken out (Claude): an entry follows the folder the server
+  would load, so a skipped or kept folder that isn't the Workshop item's doesn't change `Mods=`.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend (Claude proposed the details)

@@ -44,7 +44,8 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   `docs\MP-TWO-CLIENTS.md`. Non-Steam mode loads mods only from `<profile>\mods\<ModId>`, never `<profile>\Workshop`,
   so deploy with `scripts\Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop
   mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
-  copy).
+  copy). Like a deploy, it adds the mods' ids to the non-Steam server's `Mods=` (`-Remove` takes them out) while that
+  server is stopped.
 - Multiplayer clients only run the mods in the server's mod list. A player can't add a Workshop mod the server doesn't
   have, so a mod whose code is all client side still goes in the server's `Mods=` and `WorkshopItems=`. Test it that
   way, and don't call it a per-player install on its Workshop page.
@@ -52,7 +53,8 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   (`shared`, `client`, ...), the game's own files load first, sorted by path. Then each mod in mod list order
   (`Mods=` on a server), with the mods in its `require=` loaded just before it; a mod's files are sorted by path,
   ignoring case. So when two mods wrap the same vanilla function, the one later in `Mods=` wraps the other's version.
-  `Deploy-PzMods.ps1` adds new ids at the end of `Mods=`: set the order by hand when it matters (`-SkipModsLine`).
+  `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1` add new ids at the end of `Mods=`: set the order by hand when it
+  matters (`-SkipModsLine`).
 
 ## Modding policy
 Mods must follow The Indie Stone's [Modding Policy](https://projectzomboid.com/blog/modding-policy/) (last updated

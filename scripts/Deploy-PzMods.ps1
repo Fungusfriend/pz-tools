@@ -84,6 +84,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot 'PzPaths.ps1')
+. (Join-Path $PSScriptRoot 'PzServerIni.ps1')
 
 if ($Remove -and $Ref) { throw "-Ref has no effect with -Remove. Leave it out." }
 
@@ -118,67 +119,7 @@ $targets = @(foreach ($c in $CacheDir) {
 
 # --- Dev server profiles among the targets: their ini gets the Mods= change -----------
 $serverTargets = @()
-if (-not $SkipModsLine) {
-    if ($ServerName -notmatch '^[^\\/:*?"<>|]+$' -or $ServerName -match '^\.+$') {
-        throw "'$ServerName' isn't a server name."
-    }
-    $serverRoot = $null
-    try { $serverRoot = Get-PzDevRoot $DevRoot } catch { }   # a custom -CacheDir may not need a dev root
-    if ($serverRoot) {
-        $serverPaths = @(foreach ($n in 'Server', 'NoSteamServer') {
-            [IO.Path]::GetFullPath((Get-PzDevPath $serverRoot $n)).TrimEnd('\')
-        })
-        $serverTargets = @($targets | Where-Object { $serverPaths -contains $_ })   # -contains ignores case
-    }
-}
-
-# A server started with -cachedir=<profile>: its command line names the profile.
-function Test-PzServerRunning([string]$ProfileDir) {
-    $pattern = '(?i)zombie\.network\.GameServer\b.*-cachedir="?' + [regex]::Escape($ProfileDir) + '\\?"?(\s|$)'
-    @(Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -match $pattern }).Count -gt 0
-}
-
-# Adds the ModIds to, or takes them out of, the Mods= line of a server profile's ini. The game strips '\'
-# from Mods= entries (the Build 42 '\ModId' form), so entries are compared without it, ignoring case.
-function Update-PzModsLine([string]$ProfileDir, [string[]]$Ids, [bool]$Add, [string]$Name) {
-    $ini = Join-Path $ProfileDir "Server\$ServerName.ini"
-    $verb = if ($Add) { 'add' } else { 'remove' }
-    if (-not (Test-Path -LiteralPath $ini)) {
-        Write-Warning "[$Name] No $ini (start the server once to create it). Mods= not changed: $verb $($Ids -join ';') by hand."
-        return
-    }
-    $bytes = [IO.File]::ReadAllBytes($ini)
-    $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
-    $skip = if ($bom) { 3 } else { 0 }
-    $text = (New-Object Text.UTF8Encoding $false).GetString($bytes, $skip, $bytes.Length - $skip)
-    $found = [regex]::Matches($text, '(?m)^Mods=([^\r\n]*)')
-    if ($found.Count -ne 1) {
-        Write-Warning "[$Name] $ini has $($found.Count) Mods= lines, expected 1. Mods= not changed: $verb $($Ids -join ';') by hand."
-        return
-    }
-    $value = $found[0].Groups[1]
-    $entries = @($value.Value -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    $keys = @($entries | ForEach-Object { $_.TrimStart('\') })
-    if ($Add) {
-        foreach ($id in $Ids) { if ($keys -notcontains $id) { $entries += $id; $keys += $id } }
-    }
-    else {
-        $entries = @($entries | Where-Object { $Ids -notcontains $_.TrimStart('\') })
-    }
-    $new = $entries -join ';'
-    if ($new -eq $value.Value) { Write-Host "[$Name] Mods= already up to date in $ini"; return }
-
-    if (Test-PzServerRunning $ProfileDir) {
-        Write-Warning ("[$Name] The server for $ProfileDir is running and would overwrite its ini. Mods= not changed. " +
-                       "Stop it, then set: Mods=$new")
-        return
-    }
-    if ($DryRun) { Write-Host "[$Name] Would change $ini`: Mods=$($value.Value) -> Mods=$new"; return }
-    $text = $text.Substring(0, $value.Index) + $new + $text.Substring($value.Index + $value.Length)
-    [IO.File]::WriteAllText($ini, $text, (New-Object Text.UTF8Encoding $bom))
-    Write-Host "[$Name] $ini`: Mods=$new"
-}
+if (-not $SkipModsLine) { $serverTargets = @(Get-PzServerTargets $targets $DevRoot $ServerName) }
 
 # A mirror into a junction or symbolic link would write into its target (e.g. Steam's Workshop download made
 # available by Link-PzWorkshopMods.ps1) and /MIR would delete files there.
@@ -257,7 +198,7 @@ if ($Remove) {
     }
     foreach ($d in $doomed) { Remove-Deployed $d.Path $d.Name }
     foreach ($u in $undeployed) {
-        foreach ($s in $serverTargets) { Update-PzModsLine $s $u.Ids $false $u.Name }
+        foreach ($s in $serverTargets) { Update-PzModsLine $s $ServerName $u.Ids $false "[$($u.Name)]" $DryRun }
     }
     exit 0
 }
@@ -350,7 +291,7 @@ foreach ($m in $Mod) {
         }
 
         # --- Server mod list ---------------------------------------------------
-        foreach ($s in $serverTargets) { Update-PzModsLine $s $modIds $true $m }
+        foreach ($s in $serverTargets) { Update-PzModsLine $s $ServerName $modIds $true "[$m]" $DryRun }
     }
     finally {
         if ($tmp -and (Test-Path -LiteralPath $tmp)) { Remove-Item -LiteralPath $tmp -Recurse -Force }
