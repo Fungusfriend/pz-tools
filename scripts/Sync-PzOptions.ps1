@@ -114,12 +114,12 @@ if ($IncludePresets)    { $files += 'Lua\saved_outfits.txt', 'Lua\saved_builds.t
 if ($IncludeModOptions) { $files += 'Lua\ModOptions.ini', 'Lua\mods_options.ini' }
 
 # Profiles of running games: -cachedir=<path> on the command line, or the default profile without one.
+# The path may be quoted, -cachedir="<path>", or the whole argument, "-cachedir=<path>".
 $runningProfiles = @()
 $procs = Get-CimInstance Win32_Process -Filter "Name like 'ProjectZomboid%'" -ErrorAction SilentlyContinue
 foreach ($p in $procs) {
-    if ($p.CommandLine -match '-cachedir=("([^"]+)"|(\S+))') {
-        $dir = $Matches[2]
-        if (-not $dir) { $dir = $Matches[3] }
+    if ($p.CommandLine -match '"-cachedir=([^"]+)"|-cachedir=(?:"([^"]+)"|([^"\s]+))') {
+        $dir = @($Matches[1], $Matches[2], $Matches[3]) | Where-Object { $_ } | Select-Object -First 1
         $runningProfiles += Get-NormalPath $dir
     }
     else {
