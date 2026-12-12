@@ -167,6 +167,14 @@ the build it was checked against: re-check it after a game update.
 - **Multiplayer: a client started with `-debug` can't join as an ordinary player.** It fails with "Debug connection is
   not allowed for non admin." unless the account's role has the `ConnectWithDebug` capability (moderator and up by
   default). Start non-admin test clients without `-debug`.
+- **Multiplayer: god mode keeps zombies and needs from interrupting a test** (`GodModePlayerCommand`,
+  `IsoGameCharacter.updateInternal`, build 26486631). Type `/godmodeplayer "<username>" -true` in chat to turn it on,
+  `-false` to turn it off; with no flag it toggles. `/godmode -true` (or `-false`) does it for yourself only: since
+  build 42 `/godmode` takes no username. Needs the `ToggleGodModEveryone` capability (`ToggleGodModHimself` for
+  `/godmode`), which admins have. These are server commands; in single player use the debug menu. While it's on,
+  zombies still attack but do no damage and can't drag the player down; health, bleeding, fatigue, endurance,
+  temperature, and hunger are reset every update, and nutrition stops changing. Thirst isn't in that list. Turn it off
+  for any test that depends on those, such as food or healing effects.
 - **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
   hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it, or
   test that case in single player, where the control works. Reading the value is fine.
