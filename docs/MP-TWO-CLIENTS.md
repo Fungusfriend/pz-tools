@@ -164,8 +164,11 @@ The non-Steam game and server can't download Workshop items. Subscribe in Steam 
 ```
 
 This puts a directory junction to Steam's download at `<profile>\mods\<ModId>` in every non-Steam profile (client C's
-too, if it exists): no extra disk space, and all of them load the same files. Then add the mod ids to `Mods=` (and map folders to `Map=`) in the server's
-`servertest.ini`. The item id is the number in the item's Steam URL.
+too, if it exists): no extra disk space, and all of them load the same files. It also adds the mod ids to `Mods=` in
+the server's `servertest.ini`, and `-Remove` takes them out, the same way `Deploy-PzMods.ps1` does: only while the
+server is stopped and the file exists (`-SkipModsLine` leaves it alone). A mod id whose folder in the server profile
+holds something else, such as your dev copy, keeps its entry. Map mods still need their map folders in `Map=` by hand.
+The item id is the number in the item's Steam URL.
 
 - **Steam updates** reach every profile at once, also mid-session. Don't let Steam update mods while testing.
 - **Unsubscribing** deletes Steam's files and leaves broken links. `.\scripts\Link-PzWorkshopMods.ps1 -List` shows them;
