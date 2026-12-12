@@ -194,9 +194,10 @@ delete it.
 - Decisions: each repo's `DECISIONS.md` records why things were chosen, one entry per decision (date, decision,
   reason, rejected options, by whom). Decisions for every repo go in pz-tools' `DECISIONS.md`. When the user makes or
   accepts a decision, add an entry at the end; don't repeat what README or CLAUDE.md already say, and don't invent a
-  reason or rejected option that wasn't stated ("Not recorded"). A changed decision gets a new entry, and the old one
-  is marked superseded: a strikethrough on its heading (`### ~~Old decision~~`, text otherwise unchanged so its
-  anchor holds) and a first line `- **Status:** ❌ Superseded <date> by <link>`.
+  reason or rejected option that wasn't stated ("Not recorded"). That I asked for it isn't a reason: the By line
+  already says who decided. A changed decision gets a new entry, and the old one is marked superseded: a
+  strikethrough on its heading (`### ~~Old decision~~`, text otherwise unchanged so its anchor holds) and a first line
+  `- **Status:** ❌ Superseded <date> by <link>`.
 - Workshop pages follow the house rules in `docs\WORKSHOP-PAGE.md` too.
 - License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
   `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
