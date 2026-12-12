@@ -131,6 +131,26 @@ that contains its own `_dump-info.txt`.
 - The dump is the game's code. Keep it for your own reference: do not commit or publish it.
 - After editing `scripts\PzJavap.cs`, start a new PowerShell window. A session compiles the type only once.
 
+## Tests
+
+`tests\` holds offline tests of the scripts. Run them from the pz-tools folder:
+
+```powershell
+.\tests\run-tests.ps1                       # every test file
+.\tests\run-tests.ps1 -File Deploy          # test files whose name contains Deploy
+.\tests\run-tests.ps1 -Filter '*-Remove*'   # only tests whose name matches
+```
+
+They need only Windows PowerShell 5.1 and git, and take under a minute. They run the scripts against throwaway
+repos, profiles and a fake Steam library in `%TEMP%\pz-tools-tests`, never the real dev or play profiles, Steam's
+downloads or the game. Some start stand-in processes named `java.exe` or `ProjectZomboid64.exe` that only sleep, to
+test the running-game checks and `Suspend-PzClient.ps1`; they're stopped when the test ends. When you change a script,
+add tests to its `tests\test_<script>.ps1`.
+
+A bug that's known but not fixed yet has a test of the right behavior marked `-KnownBug`, with a comment saying what
+goes wrong. It shows as `KNOWN` and doesn't fail the run while the bug is there. Once a fix makes it pass, it fails
+the run until `-KnownBug` and the comment are removed.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). It covers pz-tools and the mods: DCO sign-off on every commit, AI disclosure,

@@ -221,7 +221,9 @@ When an AI assistant works on a mod with these notes:
 - Ask before running `scripts\Deploy-PzMods.ps1`, `scripts\Link-PzWorkshopMods.ps1` or `scripts\Sync-PzOptions.ps1`
   for real: they write into the game's profile folders. Use `-DryRun`, or throwaway folders, to test them.
 - Add offline tests for logic you add or change, and run them. A check you write to verify a change goes in the mod's
-  `tests\` folder, not a scratch file, even when the code it tests calls the game.
+  `tests\` folder, not a scratch file, even when the code it tests calls the game. pz-tools' scripts have their own
+  tests in `pz-tools\tests` (plain PowerShell, `.\tests\run-tests.ps1`): change a script, update its
+  `test_<script>.ps1`.
 - In-game checks are the author's to run. Write them as cases in the mod's `TESTING.md`; don't report a case as passed
   unless the author ran it.
 - Flag anything that would break the [Modding policy](#modding-policy) before writing it, such as material from
