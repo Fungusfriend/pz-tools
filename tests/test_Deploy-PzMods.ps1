@@ -1,0 +1,407 @@
+# Copyright (c) 2026 Fungusfriend
+# SPDX-License-Identifier: MIT
+
+# scripts\Deploy-PzMods.ps1, run against throwaway repos and profiles.
+
+. (Join-Path $PSScriptRoot 'TestLib.ps1')
+
+function Invoke-Deploy([hashtable]$Params) { Invoke-TestScript 'Deploy-PzMods.ps1' $Params }
+
+function New-TestRepos { New-TestDir (Join-Path (New-TestSandbox) 'repos') }
+
+# A repos folder with MyRepo (mod folder FolderA, mod.info id IdA), committed.
+function New-StandardRepo {
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'MyRepo' @{ FolderA = 'IdA' } -Git | Out-Null
+    $repos
+}
+
+# --- Deploy (Steam) --------------------------------------------------------------------------------
+
+Test 'deploys Contents, workshop.txt and preview.png to the dev game and server profiles' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos }
+    Assert-Ok $r
+    foreach ($p in 'PZ-Dev', 'PZ-Dev-Server') {
+        $dst = "$($prof[$p])\Workshop\MyRepo"
+        Assert-Exists "$dst\Contents\mods\FolderA\42\mod.info"
+        Assert-Exists "$dst\Contents\mods\FolderA\common\media\lua\shared\Test.lua"
+        Assert-Exists "$dst\workshop.txt"
+        Assert-Exists "$dst\preview.png"
+        Assert-Missing "$dst\README.md"
+        Assert-Missing "$dst\.git"
+    }
+    Assert-Missing "$($prof['PZ-Dev-NoSteam-A'])\mods"
+    Assert-Missing "$($prof['PZ-Dev-Server-NoSteam'])\mods"
+}
+
+Test 'adds the mod.info id to the dev server Mods=, not to a client profile ini' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] 'Existing'
+    New-TestServerIni $prof['PZ-Dev'] 'Existing'   # a client that hosted a game has one too
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos })
+    Assert-Equal 'Existing;IdA' (Get-TestModsLine $prof['PZ-Dev-Server'])
+    Assert-Equal 'Existing' (Get-TestModsLine $prof['PZ-Dev'])
+}
+
+Test 'several repos and mod folders: every id goes in Mods=, in order' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] ''
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'RepoOne' @{ One = 'IdOne' } -Git | Out-Null
+    New-TestModRepo $repos 'RepoTwo' @{ TwoA = 'IdTwoA'; TwoB = 'IdTwoB' } -Git | Out-Null
+    Assert-Ok (Invoke-Deploy @{ Mod = 'RepoOne', 'RepoTwo'; ReposRoot = $repos })
+    Assert-Equal 'IdOne;IdTwoA;IdTwoB' (Get-TestModsLine $prof['PZ-Dev-Server'])
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\RepoTwo\Contents\mods\TwoB"
+}
+
+Test 'a mod folder without a mod.info id: warning, folder name in Mods=' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] ''
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'MyRepo' @{ NoIdFolder = '' } -Git | Out-Null
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos }
+    Assert-Ok $r
+    Assert-Match ($r.Warnings -join "`n") "No id in a mod.info.*'NoIdFolder'"
+    Assert-Equal 'NoIdFolder' (Get-TestModsLine $prof['PZ-Dev-Server'])
+}
+
+Test 'a redeploy mirrors: removed files go, changed files update' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    Set-TestFile "$repos\MyRepo\Contents\mods\FolderA\common\media\lua\shared\Extra.lua" 'x'
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos })
+    $dst = "$($prof['PZ-Dev'])\Workshop\MyRepo\Contents\mods\FolderA\common\media\lua\shared"
+    Assert-Exists "$dst\Extra.lua"
+    Remove-Item -LiteralPath "$repos\MyRepo\Contents\mods\FolderA\common\media\lua\shared\Extra.lua"
+    Set-TestFile "$repos\MyRepo\Contents\mods\FolderA\common\media\lua\shared\Test.lua" 'return 2'
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos }
+    Assert-Ok $r
+    Assert-Match ($r.Warnings -join "`n") 'uncommitted changes'
+    Assert-Missing "$dst\Extra.lua"
+    Assert-Equal 'return 2' (Get-TestFile "$dst\Test.lua")
+}
+
+Test '-DryRun writes nothing' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] 'Existing'
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; DryRun = $true }
+    Assert-Ok $r
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop"
+    Assert-Missing "$($prof['PZ-Dev-Server'])\Workshop"
+    Assert-Equal 'Existing' (Get-TestModsLine $prof['PZ-Dev-Server'])
+    Assert-Match $r.Text 'Would change .*Mods=Existing -> Mods=Existing;IdA'
+}
+
+Test '-SkipModsLine leaves Mods= alone' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] 'Existing'
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; SkipModsLine = $true })
+    Assert-Equal 'Existing' (Get-TestModsLine $prof['PZ-Dev-Server'])
+    Assert-Exists "$($prof['PZ-Dev-Server'])\Workshop\MyRepo"
+}
+
+Test '-ServerName picks the ini' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] ''
+    Set-TestFile "$($prof['PZ-Dev-Server'])\Server\other.ini" "Mods=`r`n"
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; ServerName = 'other' })
+    Assert-Equal "Mods=IdA`r`n" (Get-TestFile "$($prof['PZ-Dev-Server'])\Server\other.ini")
+    Assert-Equal '' (Get-TestModsLine $prof['PZ-Dev-Server'])
+    Assert-Failed (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; ServerName = '..\x' }) "isn't a server name"
+}
+
+Test '-CacheDir: only those profiles; Mods= only where one is a dev server profile' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] ''
+    $custom = New-TestDir (Join-Path (New-TestSandbox) 'Custom')
+    New-TestServerIni $custom ''
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = $custom, "$($prof['PZ-Dev-Server'])\" })
+    Assert-Exists "$custom\Workshop\MyRepo\workshop.txt"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop"
+    Assert-Equal '' (Get-TestModsLine $custom)
+    Assert-Equal 'IdA' (Get-TestModsLine $prof['PZ-Dev-Server'])
+}
+
+Test '-DevRoot: default profiles under another root' {
+    $other = New-TestDir (Join-Path (New-TestSandbox) 'OtherRoot')
+    New-TestDir "$other\PZ-Dev-Server" | Out-Null
+    New-TestServerIni "$other\PZ-Dev-Server" ''
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; DevRoot = $other })
+    Assert-Exists "$other\PZ-Dev\Workshop\MyRepo"
+    Assert-Equal 'IdA' (Get-TestModsLine "$other\PZ-Dev-Server")
+    Assert-Missing "$env:PZ_DEV_ROOT\PZ-Dev"
+}
+
+Test 'warns when the profile also has the mod in mods\' {
+    $prof = New-TestDevProfiles
+    New-TestDir "$($prof['PZ-Dev'])\mods\FolderA" | Out-Null
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos }
+    Assert-Ok $r
+    Assert-Match ($r.Warnings -join "`n") 'mods\\FolderA also exists: the profile has mod FolderA twice'
+}
+
+# --- Deploy -NoSteam ----------------------------------------------------------------------------------
+
+Test '-NoSteam: each mod folder to mods\ of clients A, B and the non-Steam server' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server-NoSteam'] 'Existing'
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true })
+    foreach ($p in 'PZ-Dev-NoSteam-A', 'PZ-Dev-NoSteam-B', 'PZ-Dev-Server-NoSteam') {
+        Assert-Exists "$($prof[$p])\mods\FolderA\42\mod.info"
+        Assert-Missing "$($prof[$p])\mods\workshop.txt"
+        Assert-Missing "$($prof[$p])\Workshop"
+    }
+    Assert-Missing "$env:PZ_DEV_ROOT\PZ-Dev-NoSteam-C"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop"
+    Assert-Equal 'Existing;IdA' (Get-TestModsLine $prof['PZ-Dev-Server-NoSteam'])
+}
+
+Test '-NoSteam: client C too when its folder exists' {
+    $prof = New-TestDevProfiles -NoSteamC
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true })
+    Assert-Exists "$($prof['PZ-Dev-NoSteam-C'])\mods\FolderA\42\mod.info"
+}
+
+Test '-NoSteam: other mods in mods\ are left alone' {
+    $prof = New-TestDevProfiles
+    $a = $prof['PZ-Dev-NoSteam-A']
+    New-TestModFolder "$a\mods\SomeoneElse" 'Else'
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true })
+    Assert-Exists "$a\mods\SomeoneElse\42\mod.info"
+}
+
+Test '-NoSteam: warns when the profile also has Workshop\<repo>' {
+    $prof = New-TestDevProfiles
+    New-TestDir "$($prof['PZ-Dev-NoSteam-A'])\Workshop\MyRepo" | Out-Null
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true }
+    Assert-Ok $r
+    Assert-Match ($r.Warnings -join "`n") 'Workshop\\MyRepo also exists'
+}
+
+# --- -Ref ------------------------------------------------------------------------------------------------
+
+Test '-Ref deploys the commit, not the working tree' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    $lua = "$repos\MyRepo\Contents\mods\FolderA\common\media\lua\shared\Test.lua"
+    Invoke-TestGit "$repos\MyRepo" tag v1 | Out-Null
+    # A different size: git archive stamps files with the commit time, and robocopy skips a file whose size and
+    # time match, so a same-size edit committed in the same second wouldn't be copied.
+    Set-TestFile $lua 'return 22'
+    Invoke-TestGit "$repos\MyRepo" commit -q -am 'Second' | Out-Null
+    Set-TestFile $lua 'return 3'   # uncommitted
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = 'v1'; CacheDir = $prof['PZ-Dev'] }
+    Assert-Ok $r
+    Assert-Match $r.Text "Deploying ref 'v1'"
+    $dst = "$($prof['PZ-Dev'])\Workshop\MyRepo"
+    Assert-Equal 'return 1' (Get-TestFile "$dst\Contents\mods\FolderA\common\media\lua\shared\Test.lua")
+    Assert-Missing "$dst\README.md"
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = 'HEAD'; CacheDir = $prof['PZ-Dev'] })
+    Assert-Equal 'return 22' (Get-TestFile "$dst\Contents\mods\FolderA\common\media\lua\shared\Test.lua")
+}
+
+Test '-Ref: an unknown ref is an error' {
+    New-TestDevProfiles | Out-Null
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = 'no-such-ref' }
+    Assert-Failed $r "Ref 'no-such-ref' not found"
+}
+
+# --- Guards -----------------------------------------------------------------------------------------------
+
+Test 'refuses a target in the play profile, before writing anywhere' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    foreach ($bad in "$env:USERPROFILE\Zomboid", "$env:USERPROFILE\zomboid\Sub", "$env:USERPROFILE\Zomboid\") {
+        $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'], $bad }
+        Assert-Failed $r 'inside the play profile'
+        Assert-Missing "$($prof['PZ-Dev'])\Workshop"
+    }
+    Assert-Missing "$env:USERPROFILE\Zomboid"
+}
+
+Test 'a profile next to the play profile is fine' {
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = "$env:USERPROFILE\Zomboid-Dev" })
+    Assert-Exists "$env:USERPROFILE\Zomboid-Dev\Workshop\MyRepo"
+}
+
+Test 'refuses a mod name that is a path' {
+    New-TestDevProfiles | Out-Null
+    $repos = New-StandardRepo
+    foreach ($bad in '..', '.', 'MyRepo\..', '..\MyRepo', 'C:MyRepo') {
+        Assert-Failed (Invoke-Deploy @{ Mod = $bad; ReposRoot = $repos }) "isn't a repo folder name"
+    }
+}
+
+Test 'a repo without Contents\mods, or with no mod folders, is an error' {
+    New-TestDevProfiles | Out-Null
+    $repos = New-TestRepos
+    New-TestDir "$repos\NotAMod" | Out-Null
+    Assert-Failed (Invoke-Deploy @{ Mod = 'NotAMod'; ReposRoot = $repos }) 'has no Contents\\mods folder'
+    Assert-Failed (Invoke-Deploy @{ Mod = 'Missing'; ReposRoot = $repos }) 'has no Contents\\mods folder'
+    New-TestDir "$repos\NotAMod\Contents\mods" | Out-Null
+    Invoke-TestGit "$repos\NotAMod" init -q | Out-Null
+    Assert-Failed (Invoke-Deploy @{ Mod = 'NotAMod'; ReposRoot = $repos }) 'has no mod folders'
+}
+
+Test 'refuses to drop the Workshop id from a deployed workshop.txt' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    $deployed = "$($prof['PZ-Dev'])\Workshop\MyRepo\workshop.txt"
+    Set-TestFile $deployed "id=123456`r`nversion=1`r`n"
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos }
+    Assert-Failed $r 'has a Workshop id but the source'
+    Assert-Match (Get-TestFile $deployed) 'id=123456'
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop\MyRepo\Contents"
+}
+
+Test 'deploys over a Workshop id when the repo has one too' {
+    $prof = New-TestDevProfiles
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'MyRepo' @{ FolderA = 'IdA' } -WorkshopId '123456' -Git | Out-Null
+    Set-TestFile "$($prof['PZ-Dev'])\Workshop\MyRepo\workshop.txt" "id=123456`r`nold=1`r`n"
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos })
+    Assert-NotMatch (Get-TestFile "$($prof['PZ-Dev'])\Workshop\MyRepo\workshop.txt") 'old=1'
+}
+
+Test 'refuses to write through a link at Workshop\<repo> or its Contents' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    $elsewhere = Join-Path (New-TestSandbox) 'Elsewhere'
+    Set-TestFile "$elsewhere\keep.txt" 'keep'
+    New-TestJunction "$($prof['PZ-Dev'])\Workshop\MyRepo" $elsewhere
+    Assert-Failed (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] }) 'is a link'
+    Assert-Exists "$elsewhere\keep.txt"
+    Assert-Missing "$elsewhere\Contents"
+
+    New-TestJunction "$($prof['PZ-Dev-Server'])\Workshop\MyRepo\Contents" $elsewhere
+    Assert-Failed (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev-Server'] }) 'is a link'
+    Assert-Exists "$elsewhere\keep.txt"
+}
+
+Test '-NoSteam: refuses to write through a link at mods\<ModId>' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    $steam = Join-Path (New-TestSandbox) 'SteamCopy'
+    Set-TestFile "$steam\keep.txt" 'keep'
+    New-TestJunction "$($prof['PZ-Dev-NoSteam-A'])\mods\FolderA" $steam
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true }
+    Assert-Failed $r 'is a link'
+    Assert-Exists "$steam\keep.txt"
+    Assert-Missing "$steam\42"
+}
+
+# --- -Remove ---------------------------------------------------------------------------------------------
+
+Test '-Remove: deletes Workshop\<repo> and takes the id out of Mods=' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] 'Before'
+    $repos = New-StandardRepo
+    New-TestModRepo $repos 'OtherRepo' @{ Other = 'IdOther' } -Git | Out-Null
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo', 'OtherRepo'; ReposRoot = $repos })
+    Assert-Equal 'Before;IdA;IdOther' (Get-TestModsLine $prof['PZ-Dev-Server'])
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Remove = $true })
+    foreach ($p in 'PZ-Dev', 'PZ-Dev-Server') {
+        Assert-Missing "$($prof[$p])\Workshop\MyRepo"
+        Assert-Exists "$($prof[$p])\Workshop\OtherRepo\workshop.txt"
+    }
+    Assert-Equal 'Before;IdOther' (Get-TestModsLine $prof['PZ-Dev-Server'])
+}
+
+Test '-Remove: a link inside the deployed copy goes, its target stays; read-only files go' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] })
+    $dst = "$($prof['PZ-Dev'])\Workshop\MyRepo"
+    $outside = Join-Path (New-TestSandbox) 'Outside'
+    Set-TestFile "$outside\keep.txt" 'keep'
+    New-TestJunction "$dst\Contents\mods\FolderA\linked" $outside
+    (Get-Item -LiteralPath "$dst\workshop.txt").Attributes = 'ReadOnly'
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev']; Remove = $true })
+    Assert-Missing $dst
+    Assert-Exists "$outside\keep.txt"
+}
+
+Test '-Remove -NoSteam: deletes only mods\<ModId> of the repo' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server-NoSteam'] 'Linked'
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true })
+    $a = $prof['PZ-Dev-NoSteam-A']
+    $steamItem = Join-Path (New-TestSandbox) 'SteamItem'
+    New-TestModFolder $steamItem 'Linked'
+    New-TestJunction "$a\mods\Linked" $steamItem
+    New-TestModFolder "$a\mods\Manual" 'Manual'
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true; Remove = $true })
+    foreach ($p in 'PZ-Dev-NoSteam-A', 'PZ-Dev-NoSteam-B', 'PZ-Dev-Server-NoSteam') {
+        Assert-Missing "$($prof[$p])\mods\FolderA"
+    }
+    Assert-True (Test-Junction "$a\mods\Linked")
+    Assert-Exists "$steamItem\42\mod.info"
+    Assert-Exists "$a\mods\Manual\42\mod.info"
+    Assert-Equal 'Linked' (Get-TestModsLine $prof['PZ-Dev-Server-NoSteam'])
+}
+
+Test '-Remove: refuses when a deployed workshop.txt has a Workshop id the repo lacks, before removing any' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos })
+    Set-TestFile "$($prof['PZ-Dev-Server'])\Workshop\MyRepo\workshop.txt" "id=99`r`n"
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Remove = $true }
+    Assert-Failed $r 'has a Workshop id but the repo'
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\MyRepo\workshop.txt"
+    Assert-Exists "$($prof['PZ-Dev-Server'])\Workshop\MyRepo\workshop.txt"
+}
+
+Test '-Remove: refuses to delete through a link' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    $elsewhere = Join-Path (New-TestSandbox) 'Elsewhere'
+    Set-TestFile "$elsewhere\keep.txt" 'keep'
+    New-TestJunction "$($prof['PZ-Dev'])\Workshop\MyRepo" $elsewhere
+    Assert-Failed (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Remove = $true }) 'is a link'
+    Assert-Exists "$elsewhere\keep.txt"
+}
+
+Test '-Remove -DryRun deletes nothing' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] ''
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos })
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Remove = $true; DryRun = $true }
+    Assert-Ok $r
+    Assert-Match $r.Text 'Would remove'
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\MyRepo\workshop.txt"
+    Assert-Equal 'IdA' (Get-TestModsLine $prof['PZ-Dev-Server'])
+}
+
+Test '-Remove: says so when nothing is deployed' {
+    New-TestDevProfiles | Out-Null
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Remove = $true }
+    Assert-Ok $r
+    Assert-Match $r.Text 'Not deployed'
+}
+
+Test '-Remove with -Ref is an error' {
+    New-TestDevProfiles | Out-Null
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Remove = $true; Ref = 'HEAD' }
+    Assert-Failed $r '-Ref has no effect'
+}
+
+Complete-Tests

@@ -82,8 +82,8 @@ AI-generated code, tests and docs are allowed, and they must be disclosed.
 - **Java API names:** check them against the game before using them, with
   [`scripts\Dump-PzBytecode.ps1`](scripts/Dump-PzBytecode.ps1). They change between builds.
 - **Style:** keep lines under 120 characters, and follow the style of the file you're changing.
-- **Offline tests:** in repos with a `tests` folder, run `.\tests\run-tests.ps1` (needs LuaJIT), and add tests for new
-  logic.
+- **Offline tests:** in repos with a `tests` folder, run `.\tests\run-tests.ps1` (the mods' need LuaJIT, pz-tools'
+  only PowerShell and git), and add tests for new logic.
 - **In-game tests:** add or update the cases in the mod's `TESTING.md`. Say in the pull request which cases you ran, and
   where: single player, hosted, or a dedicated server. [`docs/MP-TEST-SETUP.md`](docs/MP-TEST-SETUP.md) and
   [`docs/MP-TWO-CLIENTS.md`](docs/MP-TWO-CLIENTS.md) cover multiplayer setups.

@@ -664,3 +664,17 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** Showing the id only when it differs from the folder name (Claude's first version).
 - **By:** Fungusfriend
+
+### pz-tools has offline tests in plain PowerShell
+
+- **Date:** 2026-12-12
+- **Decision:** pz-tools' scripts have offline tests in `tests\`, run by `tests\run-tests.ps1`: every `test_*.ps1`,
+  each in its own PowerShell process, with a small shared harness (`tests\TestLib.ps1`) instead of a test framework.
+  The tests run the scripts against throwaway repos, profiles and a fake Steam library in `%TEMP%`, with `USERPROFILE`
+  and `PZ_DEV_ROOT` pointing there.
+- **Reason:** No install needed: they run on the Windows PowerShell 5.1 every Windows PC has, like the mods'
+  `tests\run-tests.ps1`. Pester's mocks wouldn't reach into the scripts anyway, since each script dot-sources its
+  helpers again.
+- **Rejected:** Pester 5 (needs `Install-Module` from the PowerShell Gallery on every machine that runs the tests);
+  Pester 3.4, which ships with Windows (old syntax, no longer maintained).
+- **By:** Claude, accepted by Fungusfriend
