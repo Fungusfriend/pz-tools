@@ -237,6 +237,7 @@ Test '-Remove: takes a stale id out of Mods= when the item has no folder there' 
     Assert-Equal 'Keep' (Get-TestModsLine $s.Server)
 }
 
+# Folder name and id match here; for a folder name that isn't its id, see the -KnownBug test below.
 Test '-Remove: a broken link of an item Steam no longer has' {
     $s = New-Setup
     New-TestServerIni $s.Server 'Keep'
@@ -246,6 +247,20 @@ Test '-Remove: a broken link of an item Steam no longer has' {
     Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.Server; Remove = $true })
     Assert-Missing "$($s.Server)\mods\Plain"
     Assert-Equal 'Keep' (Get-TestModsLine $s.Server)
+}
+
+# Known bug: a broken link has no mod.info to read, so -ModId <id> doesn't match it when its folder name differs
+# from the id: the id comes out of Mods= but the link stays ("nothing from item"). Without -ModId the link goes but
+# the id stays (the folder name is taken out instead). The help says -ModId covers this case.
+Test '-Remove -ModId: a broken link whose folder name isn''t its id' -KnownBug {
+    $s = New-Setup
+    New-TestServerIni $s.Server 'Keep'
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; ModId = 'TICS'; CacheDir = $s.Server })
+    Assert-Equal 'Keep;TICS' (Get-TestModsLine $s.Server)
+    Remove-TestTree (New-Object IO.DirectoryInfo $s.Item)   # unsubscribed
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; ModId = 'TICS'; CacheDir = $s.Server; Remove = $true })
+    Assert-Equal 'Keep' (Get-TestModsLine $s.Server)
+    Assert-Missing "$($s.Server)\mods\TotalImmersiveChatSystem"
 }
 
 Test '-Remove -DryRun changes nothing' {

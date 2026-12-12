@@ -678,3 +678,16 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Pester 5 (needs `Install-Module` from the PowerShell Gallery on every machine that runs the tests);
   Pester 3.4, which ships with Windows (old syntax, no longer maintained).
 - **By:** Claude, accepted by Fungusfriend
+
+### Known bugs get expected-failure tests
+
+- **Date:** 2026-12-12
+- **Decision:** A bug found but not fixed yet gets a test of the right behavior, marked `-KnownBug`, with a comment
+  saying what goes wrong. It shows as `KNOWN` and doesn't fail the run while it fails; once it passes it fails the run,
+  so the fix also removes the mark. Tests that step around such a bug point to its `-KnownBug` test.
+- **Reason:** The suite stays green, so a new failure stands out; the bug stays on record in the code rather than
+  only in a pull request; and the fix has to update the test.
+- **Rejected:** Comments at the tests that step around the bug, without a test (nothing fails when the bug is fixed
+  or gets worse). Leaving the tests to the fix's pull request (nothing records the bug if the fix doesn't happen).
+  Tests that fail until the bug is fixed (a red suite hides new failures).
+- **By:** Claude, accepted by Fungusfriend

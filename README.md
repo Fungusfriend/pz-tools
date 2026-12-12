@@ -147,6 +147,10 @@ downloads or the game. Some start stand-in processes named `java.exe` or `Projec
 test the running-game checks and `Suspend-PzClient.ps1`; they're stopped when the test ends. When you change a script,
 add tests to its `tests\test_<script>.ps1`.
 
+A bug that's known but not fixed yet has a test of the right behavior marked `-KnownBug`, with a comment saying what
+goes wrong. It shows as `KNOWN` and doesn't fail the run while the bug is there. Once a fix makes it pass, it fails
+the run until `-KnownBug` and the comment are removed.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). It covers pz-tools and the mods: DCO sign-off on every commit, AI disclosure,

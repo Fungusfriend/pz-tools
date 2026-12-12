@@ -128,6 +128,42 @@ Test 'Markdown links to files and headings in the repo resolve' {
     Assert-Equal @() $bad
 }
 
+# --- The harness ----------------------------------------------------------------------------------
+
+# Runs a test file made of $Tests in a new PowerShell process; returns its exit code and output.
+function Invoke-TestFile([string]$Tests) {
+    $file = Join-Path (New-TestSandbox) 'test_Harness.ps1'
+    Set-TestFile $file (@(
+        ". '$(Join-Path $PSScriptRoot 'TestLib.ps1')'", '$env:PZTEST_FILTER = $null', $Tests, 'Complete-Tests'
+    ) -join "`r`n")
+    $shell = (Get-Process -Id $PID).Path
+    $ErrorActionPreference = 'Continue'
+    $out = & $shell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $file 2>&1 | Out-String
+    New-Object PSObject -Property @{ ExitCode = $LASTEXITCODE; Text = $out }
+}
+
+Test 'harness: a failing test fails the run' {
+    $r = Invoke-TestFile "Test 'ok' { }`r`nTest 'bad' { Assert-Equal 1 2 }"
+    Assert-Equal 1 $r.ExitCode
+    Assert-Match $r.Text 'FAIL  bad'
+    Assert-Match $r.Text '1 passed, 1 failed'
+}
+
+Test 'harness: a -KnownBug test that fails is KNOWN and the run passes' {
+    $r = Invoke-TestFile "Test 'ok' { }`r`nTest 'bug' -KnownBug { Assert-Equal 1 2 }"
+    Assert-Equal 0 $r.ExitCode
+    Assert-Match $r.Text 'KNOWN bug'
+    Assert-Match $r.Text "expected '1', got '2'"
+    Assert-Match $r.Text '1 passed, 1 known bug\(s\), 0 failed'
+}
+
+Test 'harness: a -KnownBug test that passes fails the run' {
+    $r = Invoke-TestFile "Test 'fixed' -KnownBug { }"
+    Assert-Equal 1 $r.ExitCode
+    Assert-Match $r.Text 'FAIL  fixed'
+    Assert-Match $r.Text 'Marked -KnownBug, but it passes now'
+}
+
 Test 'Get-Anchors: GitHub''s heading anchors' {
     $md = Join-Path (New-TestSandbox) 'a.md'
     Set-TestFile $md (@(

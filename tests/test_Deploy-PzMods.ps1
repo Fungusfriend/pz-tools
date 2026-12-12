@@ -198,8 +198,7 @@ Test '-Ref deploys the commit, not the working tree' {
     $repos = New-StandardRepo
     $lua = "$repos\MyRepo\Contents\mods\FolderA\common\media\lua\shared\Test.lua"
     Invoke-TestGit "$repos\MyRepo" tag v1 | Out-Null
-    # A different size: git archive stamps files with the commit time, and robocopy skips a file whose size and
-    # time match, so a same-size edit committed in the same second wouldn't be copied.
+    # A different size, to keep clear of the known bug in the -KnownBug test below.
     Set-TestFile $lua 'return 22'
     Invoke-TestGit "$repos\MyRepo" commit -q -am 'Second' | Out-Null
     Set-TestFile $lua 'return 3'   # uncommitted
@@ -211,6 +210,28 @@ Test '-Ref deploys the commit, not the working tree' {
     Assert-Missing "$dst\README.md"
     Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = 'HEAD'; CacheDir = $prof['PZ-Dev'] })
     Assert-Equal 'return 22' (Get-TestFile "$dst\Contents\mods\FolderA\common\media\lua\shared\Test.lua")
+}
+
+# Known bug: git archive stamps every file with the commit time, and robocopy skips a file whose size and time
+# match. Two commits with the same commit time (common after a rebase) and a same-size edit: deploying one ref,
+# then the other, leaves the first one's file.
+Test '-Ref: a same-size edit committed in the same second is deployed' -KnownBug {
+    $prof = New-TestDevProfiles
+    $saved = $env:GIT_COMMITTER_DATE
+    $env:GIT_COMMITTER_DATE = '2026-12-01T12:00:00Z'
+    try {
+        $repos = New-StandardRepo
+        $lua = "$repos\MyRepo\Contents\mods\FolderA\common\media\lua\shared\Test.lua"
+        Invoke-TestGit "$repos\MyRepo" tag v1 | Out-Null
+        Set-TestFile $lua 'return 2'
+        Invoke-TestGit "$repos\MyRepo" commit -q -am 'Second' | Out-Null
+    }
+    finally { $env:GIT_COMMITTER_DATE = $saved }
+    $dst = "$($prof['PZ-Dev'])\Workshop\MyRepo\Contents\mods\FolderA\common\media\lua\shared\Test.lua"
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = 'v1'; CacheDir = $prof['PZ-Dev'] })
+    Assert-Equal 'return 1' (Get-TestFile $dst) 'after v1'
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = 'HEAD'; CacheDir = $prof['PZ-Dev'] })
+    Assert-Equal 'return 2' (Get-TestFile $dst) 'after HEAD'
 }
 
 Test '-Ref: an unknown ref is an error' {

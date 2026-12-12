@@ -11,6 +11,14 @@
 # Every test runs with USERPROFILE and PZ_DEV_ROOT pointing into a fresh sandbox under %TEMP%, so a script that
 # falls back to its default paths writes there, never into the real play or dev profiles. Sandboxes are deleted
 # after each test (links are removed, never followed). Set PZTEST_KEEP=1 to keep them for a look.
+#
+# A bug that is known but not fixed yet gets a test of the right behavior, marked -KnownBug:
+#
+#   # Known bug: <what goes wrong and why>
+#   Test 'does the right thing' -KnownBug { ... }
+#
+# While it fails, it shows as KNOWN, with its failure, and doesn't fail the run. Once it passes it fails the run,
+# so the fix that makes it pass also drops -KnownBug and the comment above it.
 
 $ErrorActionPreference = 'Stop'
 
@@ -19,6 +27,7 @@ $ScriptsDir = Join-Path $RepoRoot 'scripts'
 $TestTempRoot = Join-Path ([IO.Path]::GetTempPath()) 'pz-tools-tests'
 
 $script:Passed = 0
+$script:Known = 0
 $script:Failed = New-Object Collections.ArrayList
 $script:InTest = $false
 $script:TestSandboxes = New-Object Collections.ArrayList   # removed after each test
@@ -29,24 +38,32 @@ $script:Utf8NoBom = New-Object Text.UTF8Encoding $false
 # --- Tests -------------------------------------------------------------------------------
 
 # Runs one test. PZTEST_FILTER (run-tests.ps1 -Filter) skips tests whose name doesn't match it (wildcards).
-function Test([string]$Name, [scriptblock]$Body) {
+# -KnownBug: see the top of this file.
+function Test([string]$Name, [scriptblock]$Body, [switch]$KnownBug) {
     if ($env:PZTEST_FILTER -and $Name -notlike $env:PZTEST_FILTER) { return }
     $saved = @{ USERPROFILE = $env:USERPROFILE; PZ_DEV_ROOT = $env:PZ_DEV_ROOT }
     $script:InTest = $true
+    $passed = $false
     try {
         $sb = New-TestSandbox
         $env:USERPROFILE = New-TestDir (Join-Path $sb 'user')
         $env:PZ_DEV_ROOT = New-TestDir (Join-Path $sb 'dev')
         & $Body
-        $script:Passed++
-        Write-Host "  PASS  $Name" -ForegroundColor Green
+        $passed = $true
     }
     catch {
-        [void]$script:Failed.Add($Name)
-        Write-Host "  FAIL  $Name" -ForegroundColor Red
-        Write-Host "        $($_.Exception.Message)"
-        $pos = $_.InvocationInfo.PositionMessage -split "`n" | Select-Object -First 2
-        foreach ($p in $pos) { Write-Host "        $($p.TrimEnd())" -ForegroundColor DarkGray }
+        $pos = @($_.InvocationInfo.PositionMessage -split "`n" | Select-Object -First 2)
+        if ($KnownBug) {
+            $script:Known++
+            Write-Host "  KNOWN $Name" -ForegroundColor Yellow
+            Write-Host "        $($_.Exception.Message)" -ForegroundColor DarkGray
+        }
+        else {
+            [void]$script:Failed.Add($Name)
+            Write-Host "  FAIL  $Name" -ForegroundColor Red
+            Write-Host "        $($_.Exception.Message)"
+            foreach ($p in $pos) { Write-Host "        $($p.TrimEnd())" -ForegroundColor DarkGray }
+        }
     }
     finally {
         $script:InTest = $false
@@ -55,13 +72,24 @@ function Test([string]$Name, [scriptblock]$Body) {
         foreach ($k in $saved.Keys) { Set-Item "env:$k" $saved[$k] }
         Remove-TestSandboxes $script:TestSandboxes
     }
+    if (-not $passed) { return }
+    if ($KnownBug) {
+        [void]$script:Failed.Add($Name)
+        Write-Host "  FAIL  $Name" -ForegroundColor Red
+        Write-Host '        Marked -KnownBug, but it passes now: the bug is fixed. Drop -KnownBug and its comment.'
+    }
+    else {
+        $script:Passed++
+        Write-Host "  PASS  $Name" -ForegroundColor Green
+    }
 }
 
 # Prints the file's tally, removes the file's sandboxes, and exits 1 if any test failed.
 function Complete-Tests {
     Remove-TestSandboxes $script:FileSandboxes
     $color = if ($script:Failed.Count) { 'Red' } else { 'Green' }
-    Write-Host ("  {0} passed, {1} failed" -f $script:Passed, $script:Failed.Count) -ForegroundColor $color
+    $known = if ($script:Known) { ", $($script:Known) known bug(s)" } else { '' }
+    Write-Host ("  {0} passed{1}, {2} failed" -f $script:Passed, $known, $script:Failed.Count) -ForegroundColor $color
     if ($script:Failed.Count) { exit 1 }
     exit 0
 }
