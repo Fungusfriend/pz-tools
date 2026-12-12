@@ -14,7 +14,7 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), d
 
 | Doc | What it covers |
 | --- | --- |
-| `docs\PZ-NOTES.md` | Folder layout, deploying, modding policy, reading the game's Java code, in-game testing gotchas. The one to load into an AI assistant. |
+| `docs\PZ-NOTES.md` | Folder layout, deploying, modding policy, reading the game's Java code, game behavior, in-game testing gotchas. The one to load into an AI assistant. |
 | `docs\MP-TEST-SETUP.md` | Multiplayer test practice and a dedicated server set up for testing. |
 | `docs\MP-TWO-CLIENTS.md` | Two or three multiplayer clients and a server on one PC, without Steam. |
 | `docs\WORKSHOP-PAGE.md` | How to write and maintain a mod's Steam Workshop page in `workshop.txt`. |

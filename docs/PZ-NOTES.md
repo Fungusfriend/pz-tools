@@ -1,8 +1,8 @@
 # Project Zomboid modding notes
 
 Notes for developing Project Zomboid mods with the pz-tools scripts: how the repos and dev profiles are laid out, how to
-read the game's Java code, and in-game quirks that cost time to learn. Add a note when something about the game,
-tooling, or workflow is non-obvious and cost time to learn.
+read the game's Java code, how the game behaves where mods meet it, and in-game quirks that cost time to learn. Add a
+note when something about the game, tooling, or workflow is non-obvious and cost time to learn.
 
 They work whether you read them yourself or load them into an AI assistant: [For assistants](#for-assistants) says how
 an assistant should use them. My own rules for my mods are in [House rules](#house-rules-fungusfriend) at the end; if
@@ -46,15 +46,6 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
   copy). Like a deploy, it adds the mods' ids to the non-Steam server's `Mods=` (`-Remove` takes them out) while that
   server is stopped.
-- Multiplayer clients only run the mods in the server's mod list. A player can't add a Workshop mod the server doesn't
-  have, so a mod whose code is all client side still goes in the server's `Mods=` and `WorkshopItems=`. Test it that
-  way, and don't call it a per-player install on its Workshop page.
-- Lua load order (`LuaManager.LoadDirBase`, `ZomboidFileSystem.loadMods`, build 26486631): in each Lua folder
-  (`shared`, `client`, ...), the game's own files load first, sorted by path. Then each mod in mod list order
-  (`Mods=` on a server), with the mods in its `require=` loaded just before it; a mod's files are sorted by path,
-  ignoring case. So when two mods wrap the same vanilla function, the one later in `Mods=` wraps the other's version.
-  `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1` add new ids at the end of `Mods=`: set the order by hand when it
-  matters (`-SkipModsLine`).
 
 ## Modding policy
 Mods must follow The Indie Stone's [Modding Policy](https://projectzomboid.com/blog/modding-policy/) (last updated
@@ -115,6 +106,46 @@ come up when making mods, not legal advice; where it differs from the pages, the
 - No JDK is needed: `scripts\PzJavap.cs` is compiled by Windows PowerShell 5.1, so edits to it must stay C# 5 (no
   `$""`, `?.`, `=>` members, `out var`). Start a new PowerShell process to pick up edits.
 
+## Game behavior
+How the game works where it matters for designing a mod, or for explaining how a mod changes vanilla. Each note names
+the build it was checked against: re-check it after a game update.
+
+- **Multiplayer clients only run the mods in the server's mod list.** A player can't add a Workshop mod the server
+  doesn't have, so a mod whose code is all client side still goes in the server's `Mods=` and `WorkshopItems=`. Test
+  it that way, and don't call it a per-player install on its Workshop page.
+- **Lua load order** (`LuaManager.LoadDirBase`, `ZomboidFileSystem.loadMods`, build 26486631): in each Lua folder
+  (`shared`, `client`, ...), the game's own files load first, sorted by path. Then each mod in mod list order
+  (`Mods=` on a server), with the mods in its `require=` loaded just before it; a mod's files are sorted by path,
+  ignoring case. So when two mods wrap the same vanilla function, the one later in `Mods=` wraps the other's version.
+  `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1` add new ids at the end of `Mods=`: set the order by hand when it
+  matters (`-SkipModsLine`).
+- **Walking doesn't cancel eating or drinking.** You can walk while doing either. Esc cancels the action.
+- **Multiplayer: remote players time out after 5 s** (`GameClient.timeoutRemotePlayers`,
+  `GameServer.sendSilentPlayersLimiter`, build 26486631). A client drops a remote player it hasn't had an update for in
+  over 5 s, and builds a new player object when updates come back, so anything still holding the old object holds a
+  stale one. The server keeps sending a silent player's last state to everyone near them every second, so a player
+  whose own game freezes never times out elsewhere; a client whose game freezes drops every remote player when it
+  resumes. The server drops a connection that's been silent for about 10 s.
+- **Chat bubbles garble with distance, buildings, and floors** (`ChatElement.addChatLine` and `getScrambleValue`,
+  `ZomboidRadio.scrambleString`, build 26486631). Each viewer's client decides when it draws the bubble. The chat
+  window line and your own bubbles are never garbled.
+  - Range: the bubble's base range (say 30 tiles, shout 60) times a modifier, 1 when both players are outdoors. Under
+    60% of the range the line is clear; from 60% to 100% it's garbled, from 20% of its words up to nearly all; at the
+    range or beyond there's no bubble. Distance is a straight line. Outdoors, say is clear under 18 tiles and garbled
+    to 30, shout clear under 36 and garbled to 60.
+  - Modifier: same building and same room, ×2 and never garbled. Same building, different room, same floor, ×2.
+    Different buildings, or one inside and one outside, ×0.5 and always at least 20% garbled. Each floor apart takes
+    25% off the modifier and always garbles, so 4 floors apart shows no bubble.
+  - "Inside" means the player's square belongs to a building (`getBuilding()`); rooms are compared with `getRoom()`.
+    Walls, doors, and line of sight aren't checked.
+  - Garbling drops each word with about that chance, a run of dropped words becomes one `...`, and `[...]` tags are
+    kept. A garbled line is drawn gray instead of in the speaker's color. It's rolled again for each viewer and
+    message.
+  - The Deaf trait doesn't change player bubbles here: it hides radio and vehicle radio bubbles, and TV bubbles unless
+    the player faces the TV.
+  - A mod that draws a bubble with `IsoPlayer:addLineChatElement` goes through the same code, so it garbles the same
+    way.
+
 ## In-game testing gotchas
 - **Sandbox options: "Apply Changes" in the debug menu is unreliable.** Changed values may not take effect
   until the game is restarted. When testing anything that depends on sandbox options, restart the game after
@@ -129,7 +160,6 @@ come up when making mods, not legal advice; where it differs from the pages, the
   happens even in single player. The game then saves the new value. The personal text colour you pick doesn't survive
   a restart, and `options.ini` diffs always show it. `scripts\Sync-PzOptions.ps1` leaves it alone by default
   (`-KeepKey`).
-- **Walking doesn't cancel eating or drinking.** You can walk while doing either. Press Esc to cancel the action.
 - **Vanilla sound bugs when eating.** Not mod bugs; don't chase them:
   - Opening canned food while depressed (Unhappy moodle) takes longer, but the opening sound stays the normal length, so
     it ends before the action does.
@@ -140,11 +170,10 @@ come up when making mods, not legal advice; where it differs from the pages, the
 - **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
   hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it, or
   test that case in single player, where the control works. Reading the value is fine.
-- **Multiplayer: to make a client lose sight of other players, freeze that client, not them.** The server keeps
-  sending a silent player's last state to everyone near them every second, so freezing a player never times them
-  out elsewhere. A frozen viewer drops every remote player it hasn't heard from for over 5 s when it resumes; the
-  server drops a silent connection after about 10 s. Freeze the viewer for 6–9 s with `scripts\Suspend-PzClient.ps1`:
-  by hand it's easy to land outside the window. See `docs\MP-TWO-CLIENTS.md`.
+- **Multiplayer: to make a client lose sight of other players, freeze that client, not them.** Freezing a player never
+  times them out elsewhere (see [Game behavior](#game-behavior)). Freeze the viewer for 6–9 s with
+  `scripts\Suspend-PzClient.ps1`: under 5 s nothing times out, over about 10 s the server drops the viewer, and by hand
+  it's easy to land outside the window. See `docs\MP-TWO-CLIENTS.md`.
 
 ## For assistants
 

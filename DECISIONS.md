@@ -631,3 +631,15 @@ text, so an emoji or added word would break links to the entry.
   couldn't. Moving it to the README rather than deleting it (Claude): people copying the setup still need it.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend (Claude moved the setup to the README, not explicitly approved)
+
+### PZ-NOTES.md has a Game behavior section
+
+- **Date:** 2026-12-12
+- **Decision:** `PZ-NOTES.md` has a Game behavior section, before In-game testing gotchas, for how the game works
+  where it matters to mods. It holds the chat bubble garbling rules, and the notes moved there: clients only run the
+  server's mods, Lua load order, walking doesn't cancel eating, and remote player timeouts (split from the
+  freeze-the-viewer gotcha, which keeps the testing steps).
+- **Reason:** That information is for designing mods and explaining how a mod changes vanilla behavior, not a testing
+  gotcha.
+- **Rejected:** Adding the garbling rules as an in-game testing gotcha (Claude's proposal).
+- **By:** Fungusfriend (Claude chose which notes moved)
