@@ -169,7 +169,7 @@ C's too, if it exists), under the folder name the item uses: no extra disk space
 It also adds the mod ids to `Mods=` in the server's `servertest.ini`, and `-Remove` takes them out, the same way
 `Deploy-PzMods.ps1` does: only while the server is stopped and the file exists (`-SkipModsLine` leaves it alone). The
 ids come from each mod's `mod.info`, not the folder name: Total Immersive Chat System's folder is
-`TotalImmersiveChatSystem` but its id is `TICS`. `-List` shows the id next to a folder when they differ, and `-ModId`
+`TotalImmersiveChatSystem` but its id is `TICS`. `-List` shows each folder with its id, and `-ModId`
 takes either. A mod id that a folder still in the server profile has, such as your dev copy, keeps its entry. Map mods
 still need their map folders in `Map=` by hand. The item id is the number in the item's Steam URL.
 

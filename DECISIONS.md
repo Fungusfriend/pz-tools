@@ -653,3 +653,12 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend (Claude chose which notes moved)
+
+### Link-PzWorkshopMods.ps1 -List shows every folder's mod.info id
+
+- **Date:** 2026-12-12
+- **Decision:** `-List` shows the folder name and the `mod.info` id of every entry in a profile's `mods` folder, as
+  columns headed `Target`, `Id` and `What`, whether or not they match (`-` when there's no id to read).
+- **Reason:** Not recorded.
+- **Rejected:** Showing the id only when it differs from the folder name (Claude's first version).
+- **By:** Fungusfriend

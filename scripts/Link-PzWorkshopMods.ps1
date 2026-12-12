@@ -13,7 +13,7 @@
 
   A mod's folder name and its id (the id= line in its mod.info, which Mods= takes) can differ, e.g. folder
   TotalImmersiveChatSystem holds id TICS. The id comes from the mod.info the game reads: the newest version
-  folder's (42, 42.13, ...), else common\'s, else the top-level one. -ModId matches either.
+  folder's (42, 42.13, ...), else common\'s, else the top-level one. -ModId matches either; -List shows both.
 
   Link (default): a directory junction. Takes no space, every profile loads the same files, and Steam updates
   reach all profiles at once (also in the middle of a test session, so don't let Steam update while testing).
@@ -72,7 +72,8 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Remove')]
     [switch]$Remove,
 
-    # Show each profile's mods folder: links (and where they point), Workshop copies, other folders.
+    # Show each profile's mods folder: each entry's folder name and mod.info id, and what it is: a link (and where
+    # it points), a Workshop copy, or another folder.
     [Parameter(Mandatory, ParameterSetName = 'List')]
     [switch]$List,
 
@@ -172,25 +173,27 @@ if ($List) {
         $mods = Join-Path $t 'mods'
         Write-Host "== $mods"
         if (-not (Test-Path -LiteralPath $mods)) { Write-Host '   (no mods folder)'; continue }
-        foreach ($d in Get-ChildItem -LiteralPath $mods -Force | Sort-Object Name) {
-            # The mod.info id, when it isn't the folder name: that's what Mods= needs.
-            $idNote = ''
+        # Each entry's folder name and mod.info id (the one Mods= needs; '-' when there's none to read).
+        $rows = @(foreach ($d in Get-ChildItem -LiteralPath $mods -Force | Sort-Object Name) {
             $mid = Get-PzModInfoId $d.FullName
-            if ($mid -and $mid -cne $d.Name) { $idNote = "  [id $mid]" }
+            if (-not $mid) { $mid = '-' }
             if (Test-PzReparsePoint $d.FullName) {
                 $target = Get-PzLinkTarget $d.FullName
                 $state = 'link'
                 # Test-Path says $true for a link whose target is gone, so check the target itself.
                 if (-not $target -or -not (Test-Path -LiteralPath $target)) { $state = 'BROKEN link' }
-                Write-Host ("   {0,-32} {1} -> {2}{3}" -f $d.Name, $state, $target, $idNote)
+                $what = "$state -> $target"
             }
-            elseif ($item = Get-MarkerItem $d.FullName) {
-                Write-Host ("   {0,-32} copy of Workshop item {1}{2}" -f $d.Name, $item, $idNote)
-            }
-            else {
-                Write-Host ("   {0,-32} folder{1}" -f $d.Name, $idNote)
-            }
-        }
+            elseif ($item = Get-MarkerItem $d.FullName) { $what = "copy of Workshop item $item" }
+            else { $what = 'folder' }
+            @{ Folder = $d.Name; Id = $mid; What = $what }
+        })
+        if ($rows.Count -eq 0) { Write-Host '   (empty)'; continue }
+        $fw = [Math]::Max(6, ($rows | ForEach-Object { $_.Folder.Length } | Measure-Object -Maximum).Maximum)
+        $iw = [Math]::Max(2, ($rows | ForEach-Object { $_.Id.Length } | Measure-Object -Maximum).Maximum)
+        $fmt = "   {0,-$fw}  {1,-$iw}  {2}"
+        Write-Host ($fmt -f 'Target', 'Id', 'What')
+        foreach ($r in $rows) { Write-Host ($fmt -f $r.Folder, $r.Id, $r.What) }
     }
     exit 0
 }
