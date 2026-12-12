@@ -643,3 +643,13 @@ text, so an emoji or added word would break links to the entry.
   gotcha.
 - **Rejected:** Adding the garbling rules as an in-game testing gotcha (Claude's proposal).
 - **By:** Fungusfriend (Claude chose which notes moved)
+
+### PZ-NOTES.md has a Testing and development tips section
+
+- **Date:** 2026-12-12
+- **Decision:** `PZ-NOTES.md` has a Testing and development tips section, before In-game testing gotchas, for
+  commands and techniques that help testing and development. It holds the god mode commands (split from the god mode
+  note, whose effects on a test stay a gotcha) and the freeze-the-viewer steps, moved from the gotchas.
+- **Reason:** Not recorded.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend (Claude chose which notes moved)

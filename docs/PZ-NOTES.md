@@ -1,8 +1,9 @@
 # Project Zomboid modding notes
 
 Notes for developing Project Zomboid mods with the pz-tools scripts: how the repos and dev profiles are laid out, how to
-read the game's Java code, how the game behaves where mods meet it, and in-game quirks that cost time to learn. Add a
-note when something about the game, tooling, or workflow is non-obvious and cost time to learn.
+read the game's Java code, how the game behaves where mods meet it, tips that speed up testing, and in-game quirks that
+cost time to learn. Add a note when something about the game, tooling, or workflow is non-obvious and cost time to
+learn.
 
 They work whether you read them yourself or load them into an AI assistant: [For assistants](#for-assistants) says how
 an assistant should use them. My own rules for my mods are in [House rules](#house-rules-fungusfriend) at the end; if
@@ -146,6 +147,20 @@ the build it was checked against: re-check it after a game update.
   - A mod that draws a bubble with `IsoPlayer:addLineChatElement` goes through the same code, so it garbles the same
     way.
 
+## Testing and development tips
+Commands and techniques that save time when testing or developing a mod. Check the
+[gotchas](#in-game-testing-gotchas) below before relying on one.
+
+- **God mode keeps zombies and needs from interrupting a test** (`GodModePlayerCommand`, `GodModeCommand`, build
+  26486631). In multiplayer, type `/godmodeplayer "<username>" -true` in chat to turn it on, `-false` to turn it off;
+  with no flag it toggles. `/godmode -true` (or `-false`) does it for yourself only: since build 42 `/godmode` takes
+  no username. Needs the `ToggleGodModEveryone` capability (`ToggleGodModHimself` for `/godmode`), which admins have.
+  In single player, use the debug menu. It changes what a test sees: see the god mode gotcha below.
+- **Multiplayer: to make a client lose sight of other players, freeze that client, not them.** Freezing a player never
+  times them out elsewhere (see [Game behavior](#game-behavior)). Freeze the viewer for 6–9 s with
+  `scripts\Suspend-PzClient.ps1`: under 5 s nothing times out, over about 10 s the server drops the viewer, and by hand
+  it's easy to land outside the window. See `docs\MP-TWO-CLIENTS.md`.
+
 ## In-game testing gotchas
 - **Sandbox options: "Apply Changes" in the debug menu is unreliable.** Changed values may not take effect
   until the game is restarted. When testing anything that depends on sandbox options, restart the game after
@@ -167,13 +182,13 @@ the build it was checked against: re-check it after a game update.
 - **Multiplayer: a client started with `-debug` can't join as an ordinary player.** It fails with "Debug connection is
   not allowed for non admin." unless the account's role has the `ConnectWithDebug` capability (moderator and up by
   default). Start non-admin test clients without `-debug`.
+- **God mode hides damage and most needs** (`IsoGameCharacter.updateInternal`, `BodyDamage`, `Nutrition`, build
+  26486631). While it's on, zombies still attack but do no damage and can't drag the player down; health, bleeding,
+  fatigue, endurance, temperature, and hunger are reset every update, and nutrition stops changing. Thirst isn't in
+  that list. Turn it off for any test that depends on those, such as food or healing effects.
 - **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
   hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it, or
   test that case in single player, where the control works. Reading the value is fine.
-- **Multiplayer: to make a client lose sight of other players, freeze that client, not them.** Freezing a player never
-  times them out elsewhere (see [Game behavior](#game-behavior)). Freeze the viewer for 6–9 s with
-  `scripts\Suspend-PzClient.ps1`: under 5 s nothing times out, over about 10 s the server drops the viewer, and by hand
-  it's easy to land outside the window. See `docs\MP-TWO-CLIENTS.md`.
 
 ## For assistants
 
