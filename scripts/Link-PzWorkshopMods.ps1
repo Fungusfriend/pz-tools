@@ -36,7 +36,8 @@
   the links and copies it removes, and those of the item's mods that have no folder there at all; an id that a
   folder still there has (such as a dev mod from Deploy-PzMods.ps1) stays. A broken link's mod.info is gone, so
   for it -Remove takes out the folder name unless Steam's download still has that folder; if the item isn't
-  downloaded any more, add its ids with -ModId. Skipped, with a warning, when the ini doesn't exist yet (start the
+  downloaded any more, add its ids with -ModId. Such an item's broken links can't be told apart, so -Remove -ModId
+  removes all of them, whichever ids it names. Skipped, with a warning, when the ini doesn't exist yet (start the
   server once) or that server is running: a running server writes its ini from memory and would undo the change.
   -SkipModsLine leaves Mods= alone. Map mods still need their map folders in Map= by hand.
 
@@ -256,18 +257,22 @@ foreach ($t in $targets) {
         foreach ($id in $ItemId) {
             # The item's ids, from Steam's download, else from -ModId when it isn't downloaded any more.
             $itemIds = @($sources | Where-Object { $_.Item -eq $id -and $_.Id } | ForEach-Object { $_.Id })
-            if (-not ($sources | Where-Object { $_.Item -eq $id -and $_.ItemDir }) -and $ModId) { $itemIds = $ModId }
+            $gone = -not ($sources | Where-Object { $_.Item -eq $id -and $_.ItemDir })
+            if ($gone -and $ModId) { $itemIds = $ModId }
             # This item's entries: links into its folder, or copies marked with its id. -Force with -ModId: also
             # whatever else holds those folder names or ids.
             $entries = @()
             foreach ($h in $here) {
                 $d = $h.Dir
-                if (-not (Test-ModIdFilter $d.Name $h.Id)) { continue }
                 $ours = $false
                 if (Test-PzReparsePoint $d.FullName) {
                     $ours = (Get-PzLinkTarget $d.FullName) -match "\\steamapps\\workshop\\content\\108600\\$id\\"
                 }
                 elseif ((Get-MarkerItem $d.FullName) -eq $id) { $ours = $true }
+                # A broken link of an item that isn't downloaded any more has no mod.info id to match -ModId, and
+                # nothing tells which of the item's mods it was: it matches, so -ModId can't leave it behind.
+                $broken = $ours -and $gone -and -not $h.Id
+                if (-not ($broken -or (Test-ModIdFilter $d.Name $h.Id))) { continue }
                 if (($ours -or ($Force -and $ModId)) -and $removed -notcontains $d.FullName) { $entries += $h }
             }
             foreach ($e in $entries) {
