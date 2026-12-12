@@ -658,7 +658,9 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-12
 - **Decision:** `-List` shows the folder name and the `mod.info` id of every entry in a profile's `mods` folder, as
-  columns headed `Target`, `Id` and `What`, whether or not they match (`-` when there's no id to read).
+  columns headed `Target`, `ModId` and `What`, whether or not they match (`-` when there's no id to read). `What`
+  is a link and where it points, a Workshop copy, `folder` for any other directory, or `not a mod` for anything else,
+  such as a file.
 - **Reason:** Not recorded.
 - **Rejected:** Showing the id only when it differs from the folder name (Claude's first version).
 - **By:** Fungusfriend

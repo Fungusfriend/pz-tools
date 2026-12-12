@@ -73,7 +73,7 @@ param(
     [switch]$Remove,
 
     # Show each profile's mods folder: each entry's folder name and mod.info id, and what it is: a link (and where
-    # it points), a Workshop copy, or another folder.
+    # it points), a Workshop copy, another folder, or "not a mod" (such as a file).
     [Parameter(Mandatory, ParameterSetName = 'List')]
     [switch]$List,
 
@@ -185,14 +185,15 @@ if ($List) {
                 $what = "$state -> $target"
             }
             elseif ($item = Get-MarkerItem $d.FullName) { $what = "copy of Workshop item $item" }
-            else { $what = 'folder' }
+            elseif ($d.PSIsContainer) { $what = 'folder' }
+            else { $what = 'not a mod' }   # a file, such as the game's default.txt
             @{ Folder = $d.Name; Id = $mid; What = $what }
         })
         if ($rows.Count -eq 0) { Write-Host '   (empty)'; continue }
         $fw = [Math]::Max(6, ($rows | ForEach-Object { $_.Folder.Length } | Measure-Object -Maximum).Maximum)
-        $iw = [Math]::Max(2, ($rows | ForEach-Object { $_.Id.Length } | Measure-Object -Maximum).Maximum)
+        $iw = [Math]::Max(5, ($rows | ForEach-Object { $_.Id.Length } | Measure-Object -Maximum).Maximum)
         $fmt = "   {0,-$fw}  {1,-$iw}  {2}"
-        Write-Host ($fmt -f 'Target', 'Id', 'What')
+        Write-Host ($fmt -f 'Target', 'ModId', 'What')
         foreach ($r in $rows) { Write-Host ($fmt -f $r.Folder, $r.Id, $r.What) }
     }
     exit 0
