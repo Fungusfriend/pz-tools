@@ -359,7 +359,7 @@ delete it.
 - Releases: each upload is a release of the version in `modversion=` (`1.0.0` for the first), with a `CHANGELOG.md`
   entry, a `vX.Y.Z` tag on `main`, and a deploy of that tag before uploading. The rules and steps are under Versions
   in the [house rules of PZ-NOTES.md](PZ-NOTES.md#house-rules-fungusfriend). Paste the changelog entry into the
-  upload screen's change notes.
+  upload screen's change notes: the text under its heading, which starts `vX.Y.Z - `.
 - `mod.info` has the recommended fields as well as the required ones: `author=Fungusfriend`, a `poster=` and an
   `icon=` whose files exist, `url=https://github.com/Fungusfriend/<repo>`, and `modversion=`.
 - Mild profanity in examples or text is fine.
