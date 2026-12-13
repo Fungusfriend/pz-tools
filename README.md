@@ -9,6 +9,7 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), d
 | `scripts\Link-PzWorkshopMods.ps1` | Makes Steam Workshop mods available to the non-Steam profiles (which can't download them) by directory junction, or by copy with `-Copy`. `-List` and `-Remove` too. Linking, copying and `-Remove` keep the non-Steam server's `Mods=` line in step. See the help at the top of the script. |
 | `scripts\Suspend-PzClient.ps1` | Freezes one dev client's game process for an exact number of seconds (default 7), to simulate a lag spike in multiplayer tests (see `docs\MP-TWO-CLIENTS.md`). Always resumes it, also on Ctrl+C. |
 | `scripts\Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
+| `scripts\Export-PzPreview.ps1` | Renders a mod's text logo, `<repo>\art\preview.html` (started from `templates\preview.html` with `-New`), with headless Edge into its Workshop `preview.png` (512×512), or with `-Poster` its `mod.info` poster (256×256). Each mod sets its own font, colors and font settings. See "Preview image and poster" in `docs\WORKSHOP-PAGE.md`. |
 | `scripts\PzPaths.ps1` | Shared by the scripts: the dev root (`-DevRoot`, else `$env:PZ_DEV_ROOT`, else `C:\Development`) and the dev folder names under it. |
 | `scripts\PzServerIni.ps1` | Shared by `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1`: updates the `Mods=` line in the dev servers' ini, with the ids read from each mod's `mod.info`. |
 
@@ -32,7 +33,7 @@ The scripts and docs assume this layout. You don't have to use it, but it's what
 ```text
 <repos>\project-zomboid\      e.g. C:\Development\source\repos\project-zomboid
     CLAUDE.md                 optional, for Claude Code: loads pz-tools\docs\PZ-NOTES.md
-    pz-tools\                 this repo: scripts\ and docs\
+    pz-tools\                 this repo: scripts\, docs\ and templates\
     <mod-repo>\               one git repo per mod, laid out like a Workshop item
 C:\Development\               the dev root: dev profiles and bytecode dumps, no repos needed
     PZ-Dev\                   dev game profile (-cachedir)

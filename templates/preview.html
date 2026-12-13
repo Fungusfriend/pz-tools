@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Fungusfriend
+  SPDX-License-Identifier: MIT
+
+  Template for a mod's text-logo Workshop thumbnail (preview.png, 512x512) and in-game poster (256x256). Copy it
+  into a mod repo with `scripts\Export-PzPreview.ps1 <repo> -New`, which puts it at <repo>\art\preview.html; then
+  edit the text, the font and the settings under :root, and render with `scripts\Export-PzPreview.ps1 <repo>` (and
+  `-Poster`). See docs\WORKSHOP-PAGE.md, "Preview image and poster".
+
+  The contract the script relies on: the page lays itself out at 512x512 CSS pixels, and ?size=<n> scales the whole
+  page to n x n (the script below), so the poster is drawn sharp at 256 rather than resized afterwards.
+
+  Font: any web font. For a Google Fonts font, put its css2 URL in the <link> below; with variable axes the URL
+  names each axis and its range, lowercase axes first, then uppercase ones, each group alphabetical
+  (e.g. family=Name:slnt,wght,CRSV@-8..0,100..900,0..1). Check the font's license allows making images with it
+  (the SIL Open Font License does), and credit it on the Workshop page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Example: Bitcount Grid Double (Petr van Blokland, SIL OFL), with all its variable axes. Replace with the mod's font. -->
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:slnt,wght,CRSV,ELSH,ELXP@-8..0,100..900,0..1,0..100,0..100&display=block">
+<style>
+  :root {
+    --font: "Bitcount Grid Double";
+    /* Variable font axes, as font-variation-settings. Use "normal" for a font without axes. */
+    --font-settings: "wght" 400, "slnt" 0, "CRSV" 0, "ELSH" 0, "ELXP" 0;
+    --font-size: 126px;      /* the longest line should nearly fill the width */
+    --line-height: 1.05;
+    --padding: 24px;
+
+    --background: #1f2430;
+    --line-1: #f47160;
+    --line-2: #fece5b;
+    --line-3: #66c6b9;
+  }
+  html, body {
+    margin: 0;
+    width: 512px;
+    height: 512px;
+    overflow: hidden;
+    background: var(--background);
+  }
+  .logo {
+    box-sizing: border-box;
+    width: 512px;
+    height: 512px;
+    padding: 0 var(--padding);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-family: var(--font), sans-serif;
+    font-variation-settings: var(--font-settings);
+    font-size: var(--font-size);
+    line-height: var(--line-height);
+  }
+  .logo span { display: block; white-space: nowrap; text-align: center; }
+  .line-1 { color: var(--line-1); }
+  .line-2 { color: var(--line-2); }
+  .line-3 { color: var(--line-3); }
+</style>
+<script>
+  // ?size=256 draws the same 512px layout scaled down, so text stays sharp at the smaller size.
+  const size = Number(new URLSearchParams(location.search).get("size")) || 512;
+  document.documentElement.style.zoom = size / 512;
+</script>
+</head>
+<body>
+<!-- The mod's name, one or more lines. Two or three short lines read best at thumbnail size. -->
+<div class="logo" aria-label="Mod Name">
+  <span class="line-1">Mod</span>
+  <span class="line-2">Name</span>
+</div>
+</body>
+</html>
