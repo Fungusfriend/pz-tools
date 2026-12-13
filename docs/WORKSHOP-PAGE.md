@@ -46,6 +46,10 @@ change it. Steam's own steps, as of December 2026:
    dialog shows Steam's current size and count limits.
 4. Drag the thumbnails to set the order. `preview.png` always comes first.
 
+Carousel images aren't held to `preview.png`'s 256×256 or 512×512: the game never sees them. The viewer is wide, so
+16:9 images fill it and square or tall ones get bars at the sides. Use 16:9 screenshots (e.g. 1920×1080), cropped to
+a 16:9 area around what they show (e.g. 1280×720) when it's small on screen, like a chat bubble.
+
 Carousel images live only on Steam: keep the originals outside `Contents\` (or outside the repo) if you want them
 kept. A carousel image's full-size Steam URL can serve as an inline `[img]` URL, but only once the item exists, and it
 changes if the image is replaced. For a page that's complete at its first upload, host inline images elsewhere (e.g.
