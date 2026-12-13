@@ -34,6 +34,31 @@ Inline images use `[img]<url>[/img]` and need a public https URL. Put each one n
 isn't available yet, leave a clear placeholder (`[img]TODO: <what it shows>[/img]`) and replace it before uploading.
 Media that only fits the carousel doesn't go in the description.
 
+### Preview image and poster
+
+A text logo makes a quick `preview.png` and `mod.info` poster: the mod's name in a web font, drawn from an HTML page
+in the repo by `scripts\Export-PzPreview.ps1` with headless Microsoft Edge. Each mod picks its own font, colors and
+font settings in its page. Rendering needs Edge and, for a Google Fonts font, internet access.
+
+1. **Start the page:** `.\scripts\Export-PzPreview.ps1 <repo> -New` copies `templates\preview.html` to
+   `<repo>\art\preview.html`. `art\` sits outside `Contents\`, so it never ships.
+2. **Edit it:** the text (one `<span>` per line; two or three short lines read best), the font's `<link>` (for Google
+   Fonts, the family's css2 URL; a variable font's axes go in it, lowercase axes first, then uppercase, each group
+   alphabetical), and the settings under `:root`: `--font`, `--font-settings` (the axes, e.g. `"wght" 400`),
+   `--font-size` (the longest line should nearly fill the width), and the colors. Matching the mod icon's colors ties
+   the images together. The template's comments say more.
+3. **Render:** `.\scripts\Export-PzPreview.ps1 <repo>` writes `<repo>\preview.png` (512×512) and warns if the uploader
+   would refuse it. `-Poster` writes `Contents\mods\<ModId>\common\<modid>_poster.png` (256×256) and warns if
+   `mod.info` has no `poster=` line for it. `-Out <file>` renders a draft elsewhere, to compare.
+4. **Check it small:** Steam shows the thumbnail far below 512 px. Scale it to about 128 px and make sure the name
+   still reads.
+5. **Font license and credit:** use a font whose license allows making images with it (the SIL Open Font License,
+   which most Google Fonts use, does), and credit it on the page, e.g. "Preview image and poster font: <font> by
+   <designer> (SIL Open Font License)". The poster ships inside the mod, so the credit covers it too.
+6. **Commit** `art\preview.html` with the images. The page scales itself (`?size=`), so the poster is drawn sharp at
+   256 rather than resized, and the same page always renders the same bytes: re-rendering an unchanged page leaves no
+   diff.
+
 ### Carousel
 
 The carousel (the images and videos above the description) is edited on Steam only; uploads from the game never
@@ -217,6 +242,12 @@ update.
   rest form a clickable showcase. Paths are relative to the version folder; if the file isn't there, the game looks in
   `common\`, so one copy in `common\` serves every version folder. The Workshop `preview.png` sits outside `Contents\`
   and doesn't ship, so the poster needs its own copy.
+  - Size: square, e.g. 256×256. The Mods screen draws the main poster stretched to 200×200
+    (`ModInfoPanelDesc.lua`, build 26486631), so a wide image is squashed; the showcase draws the others 80 px tall,
+    keeping their shape. Nothing checks the size, but the poster ships to every player, so bigger only costs.
+  - Name: like the icon, unique to the mod and lowercase, e.g. `<modid>_poster.png`.
+  - A text-logo poster can come from the same page as `preview.png` (see
+    [Preview image and poster](#preview-image-and-poster)).
 - `icon`: small image next to the mod's name in the list. Same lookup as `poster`: put the PNG next to `mod.info` in
   the version folder (e.g. `42\`), or in `common\`.
   - Size: 32×32. The list draws it at button height (`FONT_HGT_SMALL + 6`, about 28 px at the default font) and the
@@ -254,7 +285,7 @@ name=<Mod Title>
 id=<ModId>
 author=<author>
 description=<Intro from the Workshop page.>
-poster=poster.png
+poster=<modid>_poster.png
 icon=<modid>_icon.png
 url=https://github.com/<owner>/<repo>
 versionMin=42.0

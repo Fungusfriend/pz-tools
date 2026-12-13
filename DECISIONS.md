@@ -752,3 +752,16 @@ text, so an emoji or added word would break links to the entry.
   such as chat-bubble-fix, only matter in multiplayer, where the distinction adds nothing.
 - **Rejected:** Keeping both requirements (Claude flagged chat-bubble-fix's page for breaking them).
 - **By:** Fungusfriend
+
+### Preview image and poster from an HTML page
+
+- **Date:** 2026-12-13
+- **Decision:** A mod's text-logo `preview.png` (512×512) and `mod.info` poster (256×256) are rendered from an HTML
+  page in the repo, `art\preview.html`, by `scripts\Export-PzPreview.ps1` with headless Microsoft Edge. Pages start
+  from `templates\preview.html`; each mod sets its own font, colors and font settings. The font's license must allow
+  making images with it, and the page credits it. `docs\WORKSHOP-PAGE.md` has the steps. First used for
+  chat-bubble-fix.
+- **Reason:** The image can be made again and tracked in git, a change is one edit away, every setting of a variable
+  font works, and the poster is drawn sharp from the same page.
+- **Rejected:** Drawing it by hand in a design program (Figma, Inkscape, Photopea, GIMP). Offered by Claude.
+- **By:** Claude, accepted by Fungusfriend
