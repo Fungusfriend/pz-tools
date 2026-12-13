@@ -84,14 +84,17 @@ Test 'backs up what it changes; a second run is up to date' {
 Test 'the source profile is only read' {
     $play = New-PlayProfile $SourceLines
     Set-TestFile "$play\Lua\keysB42.ini" 'keys'
-    $before = @(Get-ChildItem -LiteralPath $play -Recurse -Force | ForEach-Object {
-        "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
+    # Files by name and time, folders by name only: a folder's time, as its parent's listing gives it, can lag a
+    # write to a file in it, so it may change later even though the sync wrote nothing.
+    $snapshot = {
+        @(Get-ChildItem -LiteralPath $play -Recurse -Force | ForEach-Object {
+            if ($_.PSIsContainer) { $_.FullName } else { "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" } })
+    }
+    $before = & $snapshot
     $dev = New-TestDir "$env:PZ_DEV_ROOT\PZ-Dev"
     Set-TestFile "$dev\options.ini" 'volume=7'
     Assert-Ok (Invoke-Sync @{ CacheDir = $dev })
-    $after = @(Get-ChildItem -LiteralPath $play -Recurse -Force | ForEach-Object {
-        "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
-    Assert-Equal $before $after
+    Assert-Equal $before (& $snapshot)
 }
 
 Test 'other files: the default set, and the -Include switches' {
@@ -151,7 +154,6 @@ Test 'a target inside, or holding, the source profile is skipped' {
     Assert-Missing "$inside\options.ini"
 }
 
-# The forms that work; for "-cachedir=<path>" quoted whole, see the -KnownBug test below.
 Test 'a profile whose game is running is skipped' {
     New-PlayProfile $SourceLines | Out-Null
     $dev = New-TestDir "$env:PZ_DEV_ROOT\PZ-Dev"
@@ -165,16 +167,17 @@ Test 'a profile whose game is running is skipped' {
     Assert-Missing "$quoted\options.ini"
 }
 
-# Known bug: with the whole argument quoted, "-cachedir=<path>", the running-game regex (-cachedir=("..."|\S+))
-# takes the closing quote into the path, and GetFullPath throws "Illegal characters in path": the sync stops.
-Test 'a running game with the whole -cachedir argument quoted is skipped' -KnownBug {
+Test 'a running game with the whole -cachedir argument quoted is skipped' {
     New-PlayProfile $SourceLines | Out-Null
     $dev = New-TestDir "$env:PZ_DEV_ROOT\PZ-Dev"
+    $spaced = New-TestDir "$env:PZ_DEV_ROOT\PZ Dev Spaced"
     Start-TestProcess 'ProjectZomboid64.exe' "-debug `"-cachedir=$dev`"" | Out-Null
-    $r = Invoke-Sync @{ CacheDir = $dev }
+    Start-TestProcess 'ProjectZomboid64.exe' "`"-cachedir=$spaced`" -nosteam" | Out-Null
+    $r = Invoke-Sync @{ CacheDir = $dev, $spaced }
     Assert-Ok $r
-    Assert-Match ($r.Warnings -join "`n") 'A game using this profile is running'
+    Assert-Equal 2 @($r.Warnings | Where-Object { $_ -match 'A game using this profile is running' }).Count
     Assert-Missing "$dev\options.ini"
+    Assert-Missing "$spaced\options.ini"
 }
 
 Test 'warns when the options.ini versions differ' {
