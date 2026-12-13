@@ -188,10 +188,13 @@ Commands and techniques that save time when testing or developing a mod. Check t
   happens even in single player. The game then saves the new value. The personal text colour you pick doesn't survive
   a restart, and `options.ini` diffs always show it. `scripts\Sync-PzOptions.ps1` leaves it alone by default
   (`-KeepKey`).
-- **Vanilla sound bugs when eating.** Not mod bugs; don't chase them:
-  - Opening canned food while depressed (Unhappy moodle) takes longer, but the opening sound stays the normal length, so
-    it ends before the action does.
-  - Some foods, such as canned chili, play no sound when eaten.
+- **Opening canned food while depressed: the sound ends early.** A vanilla bug, not a mod bug; don't chase it. With the
+  Unhappy moodle, opening takes longer, but the opening sound stays the normal length, so it ends before the action
+  does.
+- **Quiet sounds can't be heard at low Sound Volume.** Some game sounds are mixed quietly. At Sound Volume 2 (20%), an
+  electric stove's running hum, food boiling on it, and eating canned chili are silent, while the burning sound of the
+  same food is clear. Above 50% all of them can be heard. Before calling a sound missing, test with Sound Volume above
+  50%. (Seen in build 26486631.)
 - **Multiplayer: a client started with `-debug` can't join as an ordinary player.** It fails with "Debug connection is
   not allowed for non admin." unless the account's role has the `ConnectWithDebug` capability (moderator and up by
   default). Start non-admin test clients without `-debug`.
