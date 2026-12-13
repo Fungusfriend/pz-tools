@@ -193,7 +193,16 @@ update.
   rest form a clickable showcase. Paths are relative to the version folder; if the file isn't there, the game looks in
   `common\`, so one copy in `common\` serves every version folder. The Workshop `preview.png` sits outside `Contents\`
   and doesn't ship, so the poster needs its own copy.
-- `icon`: small image next to the mod's name in the list. Same lookup as `poster`; the poster image works too.
+- `icon`: small image next to the mod's name in the list. Same lookup as `poster`: put the PNG next to `mod.info` in
+  the version folder (e.g. `42\`), or in `common\`.
+  - Size: 32×32. The list draws it at button height (`FONT_HGT_SMALL + 6`, about 28 px at the default font) and the
+    load order list at 28×28, so a large image is only scaled down.
+  - Name: don't call it `icon.png`; use a name unique to the mod, e.g. `<modid>_icon.png`. In 42.12.3, a mod whose
+    icon was `icon.png` was reported to show the default orange dot instead. In build 26486631 the game looks up a
+    mod icon by its full path (`Texture.getSharedTextureInternal` skips the bare-name lookup for paths containing
+    `/mods/`), so the clash looks fixed there, but a unique name costs nothing and is safe in every build.
+  - Case: keep the file name and the `icon=` value lowercase and matching exactly: Windows ignores case, Linux and
+    macOS don't.
 - `url`: shown as a "Homepage" link in the mod list. Point it at the source repo or the Workshop page.
 
 ### When needed
@@ -222,7 +231,7 @@ id=<ModId>
 author=<author>
 description=<Intro from the Workshop page.> <Client side, but in multiplayer the server must have it too. / Server and client.>
 poster=poster.png
-icon=icon.png
+icon=<modid>_icon.png
 url=https://github.com/<owner>/<repo>
 versionMin=42.0
 require=\<OtherModId>
