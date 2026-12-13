@@ -273,7 +273,7 @@ delete it.
     X.Y.Z"`, then `git push origin vX.Y.Z`); deploy the tag with `scripts\Deploy-PzMods.ps1 <ModName> -Ref vX.Y.Z`,
     so what's uploaded is the tagged commit (it warns if the tag doesn't match `modversion=`); upload from the game,
     pasting the changelog entry into the change notes. The upload rules in `docs\WORKSHOP-PAGE.md` apply:
-    `TESTING.md` passed first, and the timing agreed with the server admin.
+    `TESTING.md` passed first, and the timing agreed with the server admin (except for a first upload).
   - Assistants: bump `modversion=` in every update, in the same change. Ask before tagging; uploads are mine.
 - License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
   `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
