@@ -20,6 +20,10 @@ at the end; if you copy this guide, replace that section with your own or delete
 - `tags=` is `;`-separated, e.g. `tags=Build 42;Interface;QoL`.
 - `preview.png` (repo root) is the thumbnail. Extra screenshots and videos for the image carousel are added on the
   Steam item page ("Add/edit images & videos"); uploads don't touch them.
+- `preview.png` limits (`SteamWorkshopItem.validatePreviewImage`, build 26486631): a PNG the game can read, square,
+  exactly 256×256 or 512×512, and at most 1,024,000 bytes; the uploader refuses anything else. Its error message
+  says "exactly 256x256", but 512×512 passes too. Use 512×512: the upload screen shows it at 256×256 either way, but
+  Steam shows it larger and it stays sharp on high-DPI screens.
 - `workshop.txt`, `preview.png` and any page media sit outside `Contents\`, so they don't ship to players.
 
 ## Media
@@ -254,6 +258,7 @@ Drop `require=` if the mod needs no other mod.
 - [ ] Every claim backed by the code, `README.md` or `TESTING.md`.
 - [ ] In-game cases in `TESTING.md` run, and the page claims no more than they showed.
 - [ ] Media placed next to the features they show; no placeholders left.
+- [ ] `preview.png` at the repo root: 512×512 (or 256×256) PNG, at most 1,024,000 bytes.
 - [ ] Source link correct (not guessed).
 - [ ] AI disclosure present if AI was used.
 - [ ] Tags from `WorkshopTags.txt`, build tag first.
