@@ -176,6 +176,12 @@ Commands and techniques that save time when testing or developing a mod. Check t
   `AdvancedAnimator.loadModMedia` walks those two folders in every mod version folder (`common`, `42`) without
   checking they exist, and logs a stack trace for each missing one. Every mod without custom animations gets four of
   these. Not a mod bug; don't add empty folders to silence it.
+- **`mod "<id>" overrides media/lua/shared/translate/en/sandbox.json` in console.txt is harmless for translation
+  files** (`ZomboidFileSystem.loadMod`, `Translator.loadFiles`, build 26486631). The game prints it for any mod file
+  whose path, ignoring case, matches a file the game or an earlier mod already has. Translation files aren't replaced,
+  though: the translator reads the game's own `Translate\<lang>\<name>.json` from the install folder, then adds each
+  mod's on top, key by key, so vanilla's text stays. Every mod with sandbox options or other translations gets one of
+  these per file. For other files, check what the line means before calling it harmless.
 - **`mpTextColor` in `options.ini` gets a new random value every run.** A vanilla bug (seen in build 26486631):
   `Core.loadOptions` reads the value into the option but never sets `Core.mpTextColor`, so the first
   `getMpTextColor()` call picks a random colour and overwrites the loaded one. The options screen calls it, so this
