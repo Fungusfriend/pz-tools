@@ -68,12 +68,12 @@ A pull request is merged only when every commit is signed off.
 ## AI-generated contributions
 
 AI-generated code, tests and docs are allowed, and they must be disclosed.
-- **In the pull request:** name the tool and model, and say which parts it generated: all of it, certain files, or only
-  the tests or docs.
+- **In the pull request:** name the tool and model.
 - **Commit trailer:** optional, for example `Assisted-by: <tool and model>`.
 - **Review it yourself:** you're responsible for it as for your own code. Read and understand all of it, and test it.
 - **Signing off:** the DCO applies as usual. Only sign off output you have the right to submit, never output that
   reproduces someone else's code.
+- **Decisions:** optionally, add an entry to `DECISIONS.md` to record decisions you made or accepted, and why.
 
 ## Making the change
 

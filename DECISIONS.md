@@ -420,8 +420,10 @@ text, so an emoji or added word would break links to the entry.
   relicense).
 - **By:** Claude, accepted by Fungusfriend
 
-### AI-generated contributions are allowed, with disclosure
+### ~~AI-generated contributions are allowed, with disclosure~~
 
+- **Status:** ❌ Superseded 2026-12-13 by
+  [AI-generated contributions disclose the tool and model](#ai-generated-contributions-disclose-the-tool-and-model)
 - **Date:** 2026-12-09
 - **Decision:** Contributions generated with AI are accepted. The pull request names the tool and model and which
   parts it generated. The contributor reviews and tests it, and signs off under the DCO as for their own code.
@@ -803,4 +805,15 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** The previous wording seemed to suggest Claude was responsible for nearly everything going into a repo.
   "Assisted by" limits confusing interpretations. A merge implies the author reviewed and approved each change.
 - **Rejected:** The previous one-line `Written with [Claude Code](...) (<model>).`
+- **By:** Fungusfriend
+
+### AI-generated contributions disclose the tool and model
+
+- **Date:** 2026-12-13
+- **Decision:** Contributions generated with AI are accepted. The pull request names the tool and model; it no longer
+  says which parts the AI generated. Contributors may add an entry to `DECISIONS.md` for decisions they made or
+  accepted, and why. The contributor reviews and tests it, and signs off under the DCO as for their own code.
+  Recorded in `CONTRIBUTING.md`.
+- **Reason:** Not recorded.
+- **Rejected:** Naming which parts the AI generated (the superseded rule).
 - **By:** Fungusfriend
