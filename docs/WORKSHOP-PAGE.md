@@ -352,9 +352,10 @@ delete it.
   the AI disclosure says it was validated by in-game testing. Assistants: don't upload, or prepare an upload, of a mod
   whose page says it isn't tested, even if I ask; point to this rule instead.
 - Upload timing: I agree on the time of each upload with the admin of the multiplayer server I coordinate with, because a
-  Workshop update makes the server restart to pick it up, and the restart shouldn't land at an inconvenient time.
+  Workshop update makes the server restart to pick it up, and the restart shouldn't land at an inconvenient time. A
+  mod's first upload is the exception: no server runs it yet, so it causes no restart.
   Assistants: when a mod gets close to an upload (its `TESTING.md` cases passing, release prep, or me mentioning an
-  upload), remind me once per release to coordinate with the server admin.
+  upload), remind me once per release to coordinate with the server admin, except before a first upload.
 - Releases: each upload is a release of the version in `modversion=` (`1.0.0` for the first), with a `CHANGELOG.md`
   entry, a `vX.Y.Z` tag on `main`, and a deploy of that tag before uploading. The rules and steps are under Versions
   in the [house rules of PZ-NOTES.md](PZ-NOTES.md#house-rules-fungusfriend). Paste the changelog entry into the

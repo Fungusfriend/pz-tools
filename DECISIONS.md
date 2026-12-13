@@ -453,8 +453,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
-### Workshop uploads are timed with the multiplayer server admin
+### ~~Workshop uploads are timed with the multiplayer server admin~~
 
+- **Status:** ❌ Superseded 2026-12-13 by [Workshop uploads are timed with the server admin, except the first](#workshop-uploads-are-timed-with-the-server-admin-except-the-first)
 - **Date:** 2026-12-09
 - **Decision:** The time of each Workshop upload is agreed with the admin of the multiplayer server Fungusfriend
   coordinates with. Assistants remind Fungusfriend to coordinate once per release, when a mod gets close to an upload.
@@ -765,3 +766,15 @@ text, so an emoji or added word would break links to the entry.
   font works, and the poster is drawn sharp from the same page.
 - **Rejected:** Drawing it by hand in a design program (Figma, Inkscape, Photopea, GIMP). Offered by Claude.
 - **By:** Claude, accepted by Fungusfriend
+
+### Workshop uploads are timed with the server admin, except the first
+
+- **Date:** 2026-12-13
+- **Decision:** The time of each Workshop upload is agreed with the admin of the multiplayer server Fungusfriend
+  coordinates with, except a mod's first upload. Assistants remind Fungusfriend to coordinate once per release, when a
+  mod gets close to an upload, but not before a first upload. Recorded in the house rules of `docs\WORKSHOP-PAGE.md`
+  and the release steps in `docs\PZ-NOTES.md`.
+- **Reason:** A Workshop update makes the server restart to pick it up, and the restart shouldn't land at an
+  inconvenient time. A first upload causes no restart, since no server runs the mod yet.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
