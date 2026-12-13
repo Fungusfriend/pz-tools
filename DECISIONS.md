@@ -792,3 +792,15 @@ text, so an emoji or added word would break links to the entry.
   of words together in its change notes.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend (version format); Claude, accepted by Fungusfriend (unwrapped lines)
+
+### AI disclosure in pull requests: "Assisted by"
+
+- **Date:** 2026-12-13
+- **Decision:** Pull requests made with Claude carry the AI disclosure in its own section, containing only
+  `Assisted by [Claude Code](https://claude.com/claude-code) (Claude Opus 5.5)`, naming the model actually used. It
+  applies to every repo, not only these. Commits keep their `Co-Authored-By:` trailer. Each repo's `DECISIONS.md`
+  records what the author did and what Claude did.
+- **Reason:** The previous wording seemed to suggest Claude was responsible for nearly everything going into a repo.
+  "Assisted by" limits confusing interpretations. A merge implies the author reviewed and approved each change.
+- **Rejected:** The previous one-line `Written with [Claude Code](...) (<model>).`
+- **By:** Fungusfriend
