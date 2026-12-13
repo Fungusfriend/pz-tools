@@ -28,6 +28,35 @@ function Get-PzServerTargets([string[]]$Targets, [string]$DevRoot, [string]$Serv
 # match. Like the game, a line starting with 'id=' sets the id, trimmed, and a later one wins. $null when there is
 # no mod.info or no id in it, or $ModDir is a link whose target is gone.
 function Get-PzModInfoId([string]$ModDir) {
+    $f = Get-PzModInfoFile $ModDir
+    if (-not $f) { return $null }
+    $id = $null
+    foreach ($line in [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)) {
+        if ($line.StartsWith('id=')) {
+            $v = $line.Substring(3).Trim()
+            if ($v) { $id = $v }
+        }
+    }
+    $id
+}
+
+# The mod's own version: the modversion= value in the same mod.info as Get-PzModInfoId reads, trimmed, a later line
+# winning. The game (ChooseGameInfo.readModInfoAux, build 26486631) takes any line containing 'modversion=' that no
+# key it checks earlier matches; this takes lines starting with it, after leading spaces. $null when there's no
+# mod.info or no modversion= in it.
+function Get-PzModVersion([string]$ModDir) {
+    $f = Get-PzModInfoFile $ModDir
+    if (-not $f) { return $null }
+    $version = $null
+    foreach ($line in [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)) {
+        $t = $line.Trim()
+        if ($t.StartsWith('modversion=')) { $version = $t.Substring(11).Trim() }
+    }
+    $version
+}
+
+# The mod.info Get-PzModInfoId and Get-PzModVersion read (see Get-PzModInfoId), or $null.
+function Get-PzModInfoFile([string]$ModDir) {
     if (-not (Test-Path -LiteralPath $ModDir -PathType Container)) { return $null }
     # Test-Path says $true for a link whose target is gone; listing it fails.
     try { $subdirs = @(Get-ChildItem -LiteralPath $ModDir -Directory -Force -ErrorAction Stop) }
@@ -45,15 +74,7 @@ function Get-PzModInfoId([string]$ModDir) {
     if ($best) { $candidates += Join-Path $best 'mod.info' }
     $candidates += (Join-Path $ModDir 'common\mod.info'), (Join-Path $ModDir 'mod.info')
     foreach ($f in $candidates) {
-        if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { continue }
-        $id = $null
-        foreach ($line in [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)) {
-            if ($line.StartsWith('id=')) {
-                $v = $line.Substring(3).Trim()
-                if ($v) { $id = $v }
-            }
-        }
-        return $id
+        if (Test-Path -LiteralPath $f -PathType Leaf) { return $f }
     }
     $null
 }

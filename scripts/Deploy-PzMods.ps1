@@ -36,6 +36,10 @@
   once) or that server is running: a running server writes its ini from memory and would undo the change.
   -SkipModsLine leaves Mods= alone.
 
+  With a -Ref that looks like a release tag (v followed by a digit, e.g. v1.2.0), it warns when a mod's mod.info
+  (the same one as for the id) at that ref has no modversion=, or one that differs from the tag without its v.
+  The deploy still goes ahead.
+
   Default profiles are under the dev root (see PzPaths.ps1): -DevRoot, else $env:PZ_DEV_ROOT, else C:\Development.
 
 .EXAMPLE
@@ -251,6 +255,24 @@ foreach ($m in $Mod) {
         if ($modIds.Count -eq 0) { throw "[$m] Contents\mods has no mod folders." }
         # Mods= takes the ids in their mod.info, which can differ from the folder names.
         $infoIds = @(foreach ($id in $modIds) { Resolve-PzModId (Join-Path $from "Contents\mods\$id") "[$m]" })
+
+        # --- Release tag vs modversion= ------------------------------------
+        # A release tag vX.Y.Z should carry modversion=X.Y.Z, or the upload shows the wrong version. Only warns:
+        # the deploy goes ahead.
+        if ($Ref -and $Ref -match '^(?:refs/tags/)?v(\d.*)$') {
+            $tagVersion = $Matches[1]
+            foreach ($id in $modIds) {
+                $modVersion = Get-PzModVersion (Join-Path $from "Contents\mods\$id")
+                if (-not $modVersion) {
+                    Write-Warning ("[$m] Ref '$Ref' looks like release $tagVersion, but Contents\mods\$id has no " +
+                                   "modversion= in its mod.info.")
+                }
+                elseif ($modVersion -ne $tagVersion) {
+                    Write-Warning ("[$m] Ref '$Ref' is release $tagVersion, but Contents\mods\$id has " +
+                                   "modversion=$modVersion.")
+                }
+            }
+        }
 
         foreach ($target in $targets) {
             if ($NoSteam) {

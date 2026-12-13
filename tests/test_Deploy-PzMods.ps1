@@ -235,6 +235,61 @@ Test '-Ref: a same-size edit committed in the same second is deployed' {
     Assert-Equal 'return 2' (Get-TestFile $dst) 'after HEAD'
 }
 
+# MyRepo whose FolderA mod.info has modversion=$Version, committed and tagged $Tag (annotated).
+function New-VersionedRepo([string]$Version, [string]$Tag) {
+    $repos = New-StandardRepo
+    Set-TestFile "$repos\MyRepo\Contents\mods\FolderA\42\mod.info" "name=Test mod`r`nid=IdA`r`nmodversion=$Version`r`n"
+    Invoke-TestGit "$repos\MyRepo" commit -q -am 'Version' | Out-Null
+    Invoke-TestGit "$repos\MyRepo" tag -a $Tag -m $Tag | Out-Null
+    $repos
+}
+
+function Get-VersionWarnings($Result) { @($Result.Warnings | Where-Object { $_ -match 'modversion=' }) }
+
+Test '-Ref: a release tag that matches modversion= deploys without a warning' {
+    $prof = New-TestDevProfiles
+    $repos = New-VersionedRepo '1.2.0' 'v1.2.0'
+    foreach ($ref in 'v1.2.0', 'refs/tags/v1.2.0') {
+        $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = $ref; CacheDir = $prof['PZ-Dev'] }
+        Assert-Ok $r
+        Assert-Equal 0 (Get-VersionWarnings $r).Count "warnings for $ref`: $($r.Text)"
+    }
+}
+
+Test '-Ref: a release tag that differs from modversion= warns, and still deploys' {
+    $prof = New-TestDevProfiles
+    $repos = New-VersionedRepo '1.0.0' 'v1.1.0'
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = 'v1.1.0'; CacheDir = $prof['PZ-Dev'] }
+    Assert-Ok $r
+    Assert-Match ((Get-VersionWarnings $r) -join "`n") `
+        "\[MyRepo\] Ref 'v1\.1\.0' is release 1\.1\.0, but Contents\\mods\\FolderA has modversion=1\.0\.0"
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\MyRepo\Contents\mods\FolderA\42\mod.info"
+}
+
+Test '-Ref: a release tag with no modversion= warns, with -DryRun too' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    Invoke-TestGit "$repos\MyRepo" tag v1.0.0 | Out-Null
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = 'v1.0.0'; CacheDir = $prof['PZ-Dev']
+                          DryRun = $true }
+    Assert-Ok $r
+    Assert-Match ((Get-VersionWarnings $r) -join "`n") 'FolderA has no modversion='
+}
+
+Test '-Ref: no version check for a ref that is not a release tag, or without -Ref' {
+    $prof = New-TestDevProfiles
+    $repos = New-VersionedRepo '1.0.0' 'v1.1.0'
+    Invoke-TestGit "$repos\MyRepo" branch version-two | Out-Null
+    foreach ($ref in 'HEAD', 'version-two') {
+        $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Ref = $ref; CacheDir = $prof['PZ-Dev'] }
+        Assert-Ok $r
+        Assert-Equal 0 (Get-VersionWarnings $r).Count "warnings for $ref`: $($r.Text)"
+    }
+    $r = Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] }
+    Assert-Ok $r
+    Assert-Equal 0 (Get-VersionWarnings $r).Count
+}
+
 Test '-Ref: an unknown ref is an error' {
     New-TestDevProfiles | Out-Null
     $repos = New-StandardRepo

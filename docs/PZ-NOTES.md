@@ -245,6 +245,30 @@ delete it.
   strikethrough on its heading (`### ~~Old decision~~`, text otherwise unchanged so its anchor holds) and a first line
   `- **Status:** ❌ Superseded <date> by <link>`.
 - Workshop pages follow the house rules in `docs\WORKSHOP-PAGE.md` too.
+- Versions: each mod's version is `MAJOR.MINOR.PATCH` in a `modversion=` line in its `mod.info`; the game's Mods
+  screen shows it. A mod not on the Workshop yet starts at `0.1.0`.
+  - Every update bumps it, before `1.0.0` too. An update is any change that changes how something works, fixes
+    something, or changes how a test might be read (e.g. a `TESTING.md` case).
+  - MINOR for updates that add, remove, or significantly change features. PATCH for bug fixes and changes that don't
+    affect mechanics (e.g. a label typo, or a change to how a tooltip is worded). MAJOR only for a change that can
+    break things for players: it breaks saves, or renames or removes a sandbox option; it changes the mod id or a
+    `require=`; it removes a feature people rely on; or it changes the multiplayer setup (e.g. the server now needs the
+    mod). A big overhaul that does none of these is MINOR.
+  - Each mod's offline tests (`tests\test_modversion.lua`) check that its `mod.info` has one `modversion=` line, and
+    that it's `MAJOR.MINOR.PATCH`.
+  - Between releases the bump is all: no changelog entry, no tag.
+  - A release is a Workshop upload. It ships the version `modversion=` already has, with no extra bump, except the
+    first release, which is `1.0.0` whatever the version was before.
+  - Each mod has a `CHANGELOG.md` at the repo root (outside `Contents\`, so it doesn't ship): one entry per release,
+    newest first, headed `## X.Y.Z (Month Day, Year)`, covering everything since the last release, written for
+    players.
+  - Release steps: add the `CHANGELOG.md` entry in a pull request (for the first release, also set
+    `modversion=1.0.0`); merge it; pull `main` and tag it with an annotated tag (`git tag -a vX.Y.Z -m "<Mod name>
+    X.Y.Z"`, then `git push origin vX.Y.Z`); deploy the tag with `scripts\Deploy-PzMods.ps1 <ModName> -Ref vX.Y.Z`,
+    so what's uploaded is the tagged commit (it warns if the tag doesn't match `modversion=`); upload from the game,
+    pasting the changelog entry into the change notes. The upload rules in `docs\WORKSHOP-PAGE.md` apply:
+    `TESTING.md` passed first, and the timing agreed with the server admin.
+  - Assistants: bump `modversion=` in every update, in the same change. Ask before tagging; uploads are mine.
 - License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
   `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
   `SPDX-License-Identifier: GPL-3.0-or-later` header in each `.lua`/`.ps1`, a License section in `README.md` and a

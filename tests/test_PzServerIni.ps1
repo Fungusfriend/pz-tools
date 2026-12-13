@@ -105,6 +105,31 @@ Test 'Get-PzModInfoId: through a junction' {
     Assert-Equal 'Linked' (Get-PzModInfoId "$sb\Link")
 }
 
+# --- Get-PzModVersion -------------------------------------------------------------------------------
+
+Test 'Get-PzModVersion: from the same mod.info as the id' {
+    $mod = Join-Path (New-TestSandbox) 'Mod'
+    Set-TestFile "$mod\42\mod.info" "id=FortyTwo`r`nmodversion=1.0.0`r`n"
+    Set-TestFile "$mod\42.13\mod.info" "id=Newest`r`nmodversion=1.2.0`r`n"
+    Set-TestFile "$mod\common\mod.info" "id=Common`r`nmodversion=0.1.0`r`n"
+    Assert-Equal '1.2.0' (Get-PzModVersion $mod)
+}
+
+Test 'Get-PzModVersion: trimmed, a later line wins, leading spaces allowed' {
+    $mod = Join-Path (New-TestSandbox) 'Mod'
+    Set-TestFile "$mod\42\mod.info" "modversion=0.1.0`r`n  modversion= 0.2.0  `r`nid=X`r`n"
+    Assert-Equal '0.2.0' (Get-PzModVersion $mod)
+}
+
+Test 'Get-PzModVersion: $null with no modversion=, no mod.info, or no folder' {
+    $sb = New-TestSandbox
+    New-TestModFolder "$sb\NoVersion" 'Id'
+    New-TestDir "$sb\Empty" | Out-Null
+    Assert-Equal $null (Get-PzModVersion "$sb\NoVersion")
+    Assert-Equal $null (Get-PzModVersion "$sb\Empty")
+    Assert-Equal $null (Get-PzModVersion "$sb\Missing")
+}
+
 Test 'Resolve-PzModId: the mod.info id, else the folder name with a warning' {
     $sb = New-TestSandbox
     New-TestModFolder "$sb\Folder" 'RealId'
