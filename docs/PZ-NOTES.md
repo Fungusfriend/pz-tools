@@ -267,7 +267,10 @@ delete it.
     first release, which is `1.0.0` whatever the version was before.
   - Each mod has a `CHANGELOG.md` at the repo root (outside `Contents\`, so it doesn't ship): one entry per release,
     newest first, headed `## X.Y.Z (Month Day, Year)`, covering everything since the last release, written for
-    players.
+    players. The text under the heading starts with the version too, as `vX.Y.Z - <summary>` (e.g. `v1.0.0 - First
+    release.`): only that text goes into the upload's change notes, and Steam heads each change note with its own
+    date, not the version. Write each paragraph and bullet of the text on one line, unwrapped: a pasted line break
+    can lose the space between the words it splits.
   - Release steps: add the `CHANGELOG.md` entry in a pull request (for the first release, also set
     `modversion=1.0.0`); merge it; pull `main` and tag it with an annotated tag (`git tag -a vX.Y.Z -m "<Mod name>
     X.Y.Z"`, then `git push origin vX.Y.Z`); deploy the tag with `scripts\Deploy-PzMods.ps1 <ModName> -Ref vX.Y.Z`,

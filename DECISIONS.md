@@ -778,3 +778,17 @@ text, so an emoji or added word would break links to the entry.
   inconvenient time. A first upload causes no restart, since no server runs the mod yet.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### Changelog entries name the version in their text
+
+- **Date:** 2026-12-13
+- **Decision:** The text under each `CHANGELOG.md` entry's heading starts with the version, as
+  `vX.Y.Z - <summary>` (e.g. `v1.0.0 - First release.`), as well as the `## X.Y.Z (Month Day, Year)` heading. Each
+  paragraph and bullet of that text is one unwrapped line. Recorded in the house rules of `docs\PZ-NOTES.md` and in
+  `docs\WORKSHOP-PAGE.md`. Adds to
+  [Mod versions: modversion=, a tag per release, and a changelog](#mod-versions-modversion-a-tag-per-release-and-a-changelog).
+- **Reason:** The entry's text is pasted into the upload's change notes, and Steam heads each change note itself, so
+  the version heading doesn't reach the Workshop page. Pasting chat-bubble-fix 1.0.0's wrapped lines ran five pairs
+  of words together in its change notes.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend (version format); Claude, accepted by Fungusfriend (unwrapped lines)
