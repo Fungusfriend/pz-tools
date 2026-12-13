@@ -127,6 +127,16 @@ the build it was checked against: re-check it after a game update.
   the folder name doesn't load the mod. The game reads `mod.info` from the newest version folder (`42`, `42.13`, ...)
   not newer than itself, else from `common\`; Build 42 ignores a top-level `mod.info`. The `id=` line must start the
   line; it's trimmed, and a later one wins. `Link-PzWorkshopMods.ps1` and `Deploy-PzMods.ps1` put the id in `Mods=`.
+- **A mod id found in more than one folder loads from the first** (`ZomboidFileSystem.getAllModFolders`,
+  `ChooseGameInfo.getModDetails` and `readModInfo`, build 26486631). In Steam mode the game looks in this order:
+  `<cachedir>\Workshop\<folder>\Contents\mods` (the upload staging folder, where `Deploy-PzMods.ps1` deploys), then the
+  Workshop items Steam has downloaded (`steamapps\workshop\content\108600\<item id>\mods`; a dedicated server keeps its
+  own under its install folder), then `<cachedir>\mods`. So a dev deploy hides the Workshop download of the same mod,
+  also on a server that has the item in `WorkshopItems=` and downloads it at startup. To test what players get,
+  undeploy first: `scripts\Deploy-PzMods.ps1 <ModName> -Remove -SkipModsLine` (`-CacheDir` for one profile). The
+  client's `-modfolders` launch option changes the order (default `workshop,steam,mods`); the dedicated server doesn't
+  read it. The console's `loading <id>` line has no path; for a mod without its own animations, the paths in the
+  `NoSuchFileException ... AnimSets` lines after it (see [gotchas](#in-game-testing-gotchas)) show which copy loaded.
 - **Walking doesn't cancel eating or drinking.** You can walk while doing either. Esc cancels the action.
 - **Multiplayer: remote players time out after 5 s** (`GameClient.timeoutRemotePlayers`,
   `GameServer.sendSilentPlayersLimiter`, build 26486631). A client drops a remote player it hasn't had an update for in
@@ -188,6 +198,10 @@ Commands and techniques that save time when testing or developing a mod. Check t
   happens even in single player. The game then saves the new value. The personal text colour you pick doesn't survive
   a restart, and `options.ini` diffs always show it. `scripts\Sync-PzOptions.ps1` leaves it alone by default
   (`-KeepKey`).
+- **The server browser shows `234` before a server's first mod.** A vanilla bug (`MultiplayerUI:selectInternetServer`,
+  seen in build 26486631): the details panel puts a stray `234` in the text before the mod list, so `Mods=ChatBubbleFix`
+  shows as `234ChatBubbleFix`. The server sends the right id; don't change `Mods=` over it. The list only shows what the
+  server advertises, not that a mod loaded: check the server's console for that.
 - **Opening canned food while depressed: the sound ends early.** A vanilla bug, not a mod bug; don't chase it. With the
   Unhappy moodle, opening takes longer, but the opening sound stays the normal length, so it ends before the action
   does.
