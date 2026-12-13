@@ -377,8 +377,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Allowing a different disclosure for mods still in testing; uploading with the mismatch.
 - **By:** Fungusfriend
 
-### Client-side mods are installed on the server
+### ~~Client-side mods are installed on the server~~
 
+- **Status:** ❌ Superseded 2026-12-13 by [Workshop pages: Technical Info, no client-side line](#workshop-pages-technical-info-no-client-side-line)
 - **Date:** 2026-12-09
 - **Decision:** Workshop pages and test cases treat a mod whose code is all client side as part of the server's mod
   list, never a per-player install. The `docs\WORKSHOP-PAGE.md` template line "Client side: each player who wants it
@@ -735,3 +736,19 @@ text, so an emoji or added word would break links to the entry.
   screen's change notes.
 - **Rejected:** Not recorded.
 - **By:** Claude, accepted by Fungusfriend
+
+### Workshop pages: Technical Info, no client-side line
+
+- **Date:** 2026-12-13
+- **Decision:** `docs\WORKSHOP-PAGE.md` no longer asks a page or `mod.info` description to say whether a mod is client
+  side or server and client, or that the server must have it. The "Single player and multiplayer" section becomes
+  "Technical Info" (a heading such as "Technical Info and Testing" is fine), kept on every page; saying whether the
+  mod works in single player, multiplayer or both is recommended there, not required. Pages still never call a mod a
+  per-player install, and test cases still put client-side mods in the server's `Mods=`. This also makes the
+  multiplayer vs single-player differences in [Workshop pages](#workshop-pages) optional.
+- **Reason:** Most players know a client can only join a server whose mods match theirs; that applies to every mod
+  on the Workshop, so it isn't specific to any one, and "client-side code" means little to the average player.
+  Technical Info is a wider category that single player and multiplayer differences usually fit into. Some mods,
+  such as chat-bubble-fix, only matter in multiplayer, where the distinction adds nothing.
+- **Rejected:** Keeping both requirements (Claude flagged chat-bubble-fix's page for breaking them).
+- **By:** Fungusfriend

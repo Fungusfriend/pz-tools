@@ -74,7 +74,7 @@ repo for anyone interested, and the page links to it. A short "how" is fine wher
 expects (e.g. "the server decides the result").
 
 Sections, in this order. Drop a section only if it has nothing true to say (e.g. no bonus features); keep
-Compatibility, Single player and multiplayer, and Known issues on every page.
+Compatibility, Technical Info, and Known issues on every page.
 
 1. **Intro**: one or two sentences: the problem, and what the mod does about it. No heading.
 2. **Features**: the main features, as a list. Name the menu options, moodles, items etc. exactly as the game shows
@@ -84,13 +84,13 @@ Compatibility, Single player and multiplayer, and Known issues on every page.
    Fold into Features if there are only one or two.
 5. **Compatibility**:
    - Game build (e.g. Build 42).
-   - Client side only (the server runs none of its code) or server and client. Either way, in multiplayer the mod must
-     be in the server's mod list: players only load the mods the server has, so no mod is a per-player install.
    - Safe to add to an existing save or server? Safe to remove, and what's left behind if removed?
    - Other mods: which vanilla behaviour it replaces, so players can guess conflicts, and any mods known to work
      or conflict. Companion mods by the same author.
-6. **Single player and multiplayer**: what differs between them, or that it works the same in both. Name the
-   multiplayer cases tested (dedicated server, hosted, several players) if the testing covers them.
+6. **Technical Info**: technical details players may want, such as what was tested (dedicated server, hosted,
+   several players) and who sees what. The heading can say more where that fits the section (e.g. "Technical Info
+   and Testing"). Recommended: whether the mod works in single player, multiplayer or both, and what differs between
+   them. Leave it out where it adds nothing, such as for a fix to a bug only multiplayer has.
 7. **Known issues and limitations**: real bugs and deliberate limits, from `TESTING.md` and the code. Vanilla bugs
    players may blame on the mod belong here too, marked as vanilla. If none are known, say so.
 8. **Source**: if the source is public, link to it (e.g. `[url=https://github.com/<owner>/<repo>]GitHub[/url]`) and say
@@ -150,13 +150,12 @@ description=
 description=[h2]Compatibility[/h2]
 description=[list]
 description=[*]Build 42.
-description=[*]<Client side: the server runs none of its code, but in multiplayer it must be in the server's mod list, since players only load the mods the server has. / Server and client: everyone needs it.>
 description=[*]<Safe to add to an existing save. Removing it ...>
 description=[*]<Replaces vanilla ...; mods that change the same thing may conflict.>
 description=[/list]
 description=
-description=[h2]Single player and multiplayer[/h2]
-description=<Differences, or "Works the same in both. Tested on a dedicated server with N players.">
+description=[h2]Technical Info[/h2]
+description=<What was tested, e.g. "Tested on a dedicated server with N players.", and, if useful, single player and multiplayer differences or "Works the same in both.">
 description=
 description=[h2]Known issues and limitations[/h2]
 description=[list]
@@ -203,7 +202,7 @@ update.
 - `id`: the mod id that servers' `Mods=` lines, saves and other mods' `require=` refer to. Not the Workshop ID. Use
   the mod folder name (`Contents\mods\<ModId>`). It must be unique across all mods: two mods with the same id
   overwrite each other. Never change it after release; that drops the mod from every server and save that uses it.
-- `description`: one or two sentences: the Workshop page's intro, plus whether the server needs the mod. The mod list
+- `description`: one or two sentences: the Workshop page's intro. The mod list
   shows it as rich text (`ISRichTextPanel` tags such as ` <LINE> ` work). Several `description=` lines are joined
   with nothing between them, so keep it on one line, or end each line with a space. `name` and `description` can be
   translated in a `Mod.json` translation file (keys `name` and `description`); see the API docs.
@@ -254,7 +253,7 @@ update.
 name=<Mod Title>
 id=<ModId>
 author=<author>
-description=<Intro from the Workshop page.> <Client side, but in multiplayer the server must have it too. / Server and client.>
+description=<Intro from the Workshop page.>
 poster=poster.png
 icon=<modid>_icon.png
 url=https://github.com/<owner>/<repo>
