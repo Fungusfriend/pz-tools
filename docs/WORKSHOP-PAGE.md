@@ -20,6 +20,10 @@ at the end; if you copy this guide, replace that section with your own or delete
 - `tags=` is `;`-separated, e.g. `tags=Build 42;Interface;QoL`.
 - `preview.png` (repo root) is the thumbnail. Extra screenshots and videos for the image carousel are added on the
   Steam item page ("Add/edit images & videos"); uploads don't touch them.
+- `preview.png` limits (`SteamWorkshopItem.validatePreviewImage`, build 26486631): a PNG the game can read, square,
+  exactly 256×256 or 512×512, and at most 1,024,000 bytes; the uploader refuses anything else. Its error message
+  says "exactly 256x256", but 512×512 passes too. Use 512×512: the upload screen shows it at 256×256 either way, but
+  Steam shows it larger and it stays sharp on high-DPI screens.
 - `workshop.txt`, `preview.png` and any page media sit outside `Contents\`, so they don't ship to players.
 
 ## Media
@@ -29,6 +33,27 @@ Gather screenshots, GIFs or videos of the features worth showing before writing 
 Inline images use `[img]<url>[/img]` and need a public https URL. Put each one next to the feature it shows. If a URL
 isn't available yet, leave a clear placeholder (`[img]TODO: <what it shows>[/img]`) and replace it before uploading.
 Media that only fits the carousel doesn't go in the description.
+
+### Carousel
+
+The carousel (the images and videos above the description) is edited on Steam only; uploads from the game never
+change it. Steam's own steps, as of December 2026:
+
+1. Open the item's Workshop page on Steam, signed in as its owner. The page exists only after the first upload, so
+   add the carousel right after it, before announcing the mod.
+2. Under **Owner Controls** on the right, click **Add/edit images & videos**.
+3. Upload images (PNG, JPG or GIF), or link YouTube videos (Steam asks to link your YouTube account first). The
+   dialog shows Steam's current size and count limits.
+4. Drag the thumbnails to set the order. `preview.png` always comes first.
+
+Carousel images aren't held to `preview.png`'s 256×256 or 512×512: the game never sees them. The viewer is wide, so
+16:9 images fill it and square or tall ones get bars at the sides. Use 16:9 screenshots (e.g. 1920×1080), cropped to
+a 16:9 area around what they show (e.g. 1280×720) when it's small on screen, like a chat bubble.
+
+Carousel images live only on Steam: keep the originals outside `Contents\` (or outside the repo) if you want them
+kept. A carousel image's full-size Steam URL can serve as an inline `[img]` URL, but only once the item exists, and it
+changes if the image is replaced. For a page that's complete at its first upload, host inline images elsewhere (e.g.
+the mod's GitHub repo).
 
 ## Sources
 
@@ -193,7 +218,16 @@ update.
   rest form a clickable showcase. Paths are relative to the version folder; if the file isn't there, the game looks in
   `common\`, so one copy in `common\` serves every version folder. The Workshop `preview.png` sits outside `Contents\`
   and doesn't ship, so the poster needs its own copy.
-- `icon`: small image next to the mod's name in the list. Same lookup as `poster`; the poster image works too.
+- `icon`: small image next to the mod's name in the list. Same lookup as `poster`: put the PNG next to `mod.info` in
+  the version folder (e.g. `42\`), or in `common\`.
+  - Size: 32×32. The list draws it at button height (`FONT_HGT_SMALL + 6`, about 28 px at the default font) and the
+    load order list at 28×28, so a large image is only scaled down.
+  - Name: don't call it `icon.png`; use a name unique to the mod, e.g. `<modid>_icon.png`. In 42.12.3, a mod whose
+    icon was `icon.png` was reported to show the default orange dot instead. In build 26486631 the game looks up a
+    mod icon by its full path (`Texture.getSharedTextureInternal` skips the bare-name lookup for paths containing
+    `/mods/`), so the clash looks fixed there, but a unique name costs nothing and is safe in every build.
+  - Case: keep the file name and the `icon=` value lowercase and matching exactly: Windows ignores case, Linux and
+    macOS don't.
 - `url`: shown as a "Homepage" link in the mod list. Point it at the source repo or the Workshop page.
 
 ### When needed
@@ -222,7 +256,7 @@ id=<ModId>
 author=<author>
 description=<Intro from the Workshop page.> <Client side, but in multiplayer the server must have it too. / Server and client.>
 poster=poster.png
-icon=icon.png
+icon=<modid>_icon.png
 url=https://github.com/<owner>/<repo>
 versionMin=42.0
 require=\<OtherModId>
@@ -245,6 +279,7 @@ Drop `require=` if the mod needs no other mod.
 - [ ] Every claim backed by the code, `README.md` or `TESTING.md`.
 - [ ] In-game cases in `TESTING.md` run, and the page claims no more than they showed.
 - [ ] Media placed next to the features they show; no placeholders left.
+- [ ] `preview.png` at the repo root: 512×512 (or 256×256) PNG, at most 1,024,000 bytes.
 - [ ] Source link correct (not guessed).
 - [ ] AI disclosure present if AI was used.
 - [ ] Tags from `WorkshopTags.txt`, build tag first.
