@@ -62,8 +62,10 @@ param(
     [string]$Ref,
 
     # Folder containing the mod repos. Default: parent of the pz-tools folder this script lives in (it's in
-    # pz-tools\scripts), so mod repos sit next to pz-tools (e.g. project-zomboid\MyModA).
-    [string]$ReposRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
+    # pz-tools\scripts), so mod repos sit next to pz-tools (e.g. project-zomboid\MyModA). (Set below, not here:
+    # run with powershell -File, Windows PowerShell 5.1 has no $PSScriptRoot yet while it fills in parameter
+    # defaults.)
+    [string]$ReposRoot,
 
     # Dev profiles, same values as the -cachedir launch option. Avoid spaces.
     # Default: the game and the dedicated server; with -NoSteam, the non-Steam clients A, B (C if its folder
@@ -95,6 +97,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'PzServerIni.ps1')
 
 if ($Remove -and $Ref) { throw "-Ref has no effect with -Remove. Leave it out." }
+
+if (-not $ReposRoot) { $ReposRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 
 # A mod name is a repo folder name, used in target paths (Workshop\<repo>). '..' or a path would point
 # the mirror, or -Remove, at another folder.

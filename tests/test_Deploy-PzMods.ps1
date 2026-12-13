@@ -129,6 +129,23 @@ Test '-CacheDir: only those profiles; Mods= only where one is a dev server profi
     Assert-Equal 'IdA' (Get-TestModsLine $prof['PZ-Dev-Server'])
 }
 
+Test 'run with powershell -File, it finds the repos next to pz-tools' {
+    # A copy of pz-tools in a sandbox, with a mod repo beside it, so the default -ReposRoot points into the sandbox.
+    # -DryRun and -CacheDir keep the run inside the sandbox.
+    $root = New-TestSandbox
+    $tools = New-TestDir (Join-Path $root 'pz-tools')
+    Copy-Item -Recurse -LiteralPath $ScriptsDir -Destination $tools
+    [void](New-TestModRepo $root 'MyRepo' @{ FolderA = 'IdA' })
+    $custom = New-TestDir (Join-Path $root 'Custom')
+    $shell = (Get-Process -Id $PID).Path
+    $ErrorActionPreference = 'Continue'
+    $out = & $shell -NoProfile -NonInteractive -ExecutionPolicy Bypass `
+        -File (Join-Path $tools 'scripts\Deploy-PzMods.ps1') 'MyRepo' -CacheDir $custom -DryRun 2>&1 | Out-String
+    Assert-Equal 0 $LASTEXITCODE "exit code; output: $out"
+    Assert-Match $out ([regex]::Escape("$custom\Workshop\MyRepo"))
+    Assert-Missing "$custom\Workshop"
+}
+
 Test '-DevRoot: default profiles under another root' {
     $other = New-TestDir (Join-Path (New-TestSandbox) 'OtherRoot')
     New-TestDir "$other\PZ-Dev-Server" | Out-Null
