@@ -654,7 +654,7 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** `PZ-NOTES.md` has a Testing and development tips section, before In-game testing gotchas, for
   commands and techniques that help testing and development. It holds the god mode commands (split from the god mode
   note, whose effects on a test stay a gotcha) and the freeze-the-viewer steps, moved from the gotchas.
-- **Reason:** Not recorded.
+- **Reason:** Every mod should be thoroughly tested. Development tips are useful for creating PZ mods in general.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend (Claude chose which notes moved)
 
@@ -665,7 +665,7 @@ text, so an emoji or added word would break links to the entry.
   columns headed `Target`, `ModId` and `What`, whether or not they match (`-` when there's no id to read). `What`
   is a link and where it points, a Workshop copy, `folder` for any other directory, or `not a mod` for anything else,
   such as a file.
-- **Reason:** Not recorded.
+- **Reason:** ModId is the part that uniquely identifies a mod.
 - **Rejected:** Showing the id only when it differs from the folder name (Claude's first version).
 - **By:** Fungusfriend
 
@@ -814,6 +814,7 @@ text, so an emoji or added word would break links to the entry.
   says which parts the AI generated. Contributors may add an entry to `DECISIONS.md` for decisions they made or
   accepted, and why. The contributor reviews and tests it, and signs off under the DCO as for their own code.
   Recorded in `CONTRIBUTING.md`.
-- **Reason:** Not recorded.
+- **Reason:** Specifying what an AI generated is often misleading. It's better to mark the disclosure with generic
+  language and track specific decisions in a DECISIONS.md file like this one.
 - **Rejected:** Naming which parts the AI generated (the superseded rule).
 - **By:** Fungusfriend
