@@ -34,6 +34,23 @@ Inline images use `[img]<url>[/img]` and need a public https URL. Put each one n
 isn't available yet, leave a clear placeholder (`[img]TODO: <what it shows>[/img]`) and replace it before uploading.
 Media that only fits the carousel doesn't go in the description.
 
+### Carousel
+
+The carousel (the images and videos above the description) is edited on Steam only; uploads from the game never
+change it. Steam's own steps, as of December 2026:
+
+1. Open the item's Workshop page on Steam, signed in as its owner. The page exists only after the first upload, so
+   add the carousel right after it, before announcing the mod.
+2. Under **Owner Controls** on the right, click **Add/edit images & videos**.
+3. Upload images (PNG, JPG or GIF), or link YouTube videos (Steam asks to link your YouTube account first). The
+   dialog shows Steam's current size and count limits.
+4. Drag the thumbnails to set the order. `preview.png` always comes first.
+
+Carousel images live only on Steam: keep the originals outside `Contents\` (or outside the repo) if you want them
+kept. A carousel image's full-size Steam URL can serve as an inline `[img]` URL, but only once the item exists, and it
+changes if the image is replaced. For a page that's complete at its first upload, host inline images elsewhere (e.g.
+the mod's GitHub repo).
+
 ## Sources
 
 Build the page from what the repo already says and what was tested, not from memory:
