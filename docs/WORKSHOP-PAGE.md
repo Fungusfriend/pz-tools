@@ -206,7 +206,9 @@ update.
   replace the same vanilla function).
 - `versionMax`: the newest game version the mod works on, same format as `versionMin`. Set it only when a later version
   is known to break the mod.
-- `modversion`: the mod's own version, free text. If you set it, update it every release, or it misleads.
+- `modversion`: the mod's own version, free text, shown in the Version row of the game's Mods screen. If you set it,
+  update it every release, or it misleads. It isn't the `version=1` line in `workshop.txt`, which is that file's
+  format version.
 - `category`: a filter in the mod list. Only `map`, `vehicle`, `features` and `modpack` do anything.
 - `pack`: a texture or tile pack file the game must load. See the API docs.
 - `tiledef`: `tiledef=<name> <number>`, for mods that add tiles. The number must be unique: check and add it to the
@@ -249,6 +251,9 @@ Drop `require=` if the mod needs no other mod.
 - [ ] Under ~7800 characters; title under 128.
 - [ ] `mod.info`: `name` and `description` match the title and intro, `versionMin` is `<build>.<major>`, every
   `poster` and `icon` file exists, `require` lists every mod the code needs.
+- [ ] `modversion=` is this release's version, change notes written, and the files deployed for the upload are the
+  released commit (e.g. a tag deployed with `scripts\Deploy-PzMods.ps1 <ModName> -Ref <tag>`, which warns if a `v*`
+  tag doesn't match `modversion=`), not a working tree.
 
 ## For assistants
 
@@ -285,8 +290,12 @@ delete it.
   Workshop update makes the server restart to pick it up, and the restart shouldn't land at an inconvenient time.
   Assistants: when a mod gets close to an upload (its `TESTING.md` cases passing, release prep, or me mentioning an
   upload), remind me once per release to coordinate with the server admin.
+- Releases: each upload is a release of the version in `modversion=` (`1.0.0` for the first), with a `CHANGELOG.md`
+  entry, a `vX.Y.Z` tag on `main`, and a deploy of that tag before uploading. The rules and steps are under Versions
+  in the [house rules of PZ-NOTES.md](PZ-NOTES.md#house-rules-fungusfriend). Paste the changelog entry into the
+  upload screen's change notes.
 - `mod.info` has the recommended fields as well as the required ones: `author=Fungusfriend`, a `poster=` and an
-  `icon=` whose files exist, and `url=https://github.com/Fungusfriend/<repo>`.
+  `icon=` whose files exist, `url=https://github.com/Fungusfriend/<repo>`, and `modversion=`.
 - Mild profanity in examples or text is fine.
 - In the template, that makes the Source and AI disclosure lines:
 

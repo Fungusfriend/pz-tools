@@ -713,3 +713,25 @@ text, so an emoji or added word would break links to the entry.
   nothing anyway.
 - **Rejected:** Not recorded.
 - **By:** Claude, accepted by Fungusfriend
+
+### Mod versions: modversion=, a tag per release, and a changelog
+
+- **Date:** 2026-12-12
+- **Decision:** Each mod tracks its version three ways: `MAJOR.MINOR.PATCH` in `modversion=` in its `mod.info`, an
+  annotated Git tag `vX.Y.Z` on the released commit, and a `CHANGELOG.md` at the repo root (outside `Contents\`).
+  Mods not on the Workshop yet start at `0.1.0`. Every update bumps `modversion=`: any change that changes how
+  something works, fixes something, or changes how a test might be read. MINOR is for updates that add, remove, or
+  significantly change features; PATCH for bug fixes and changes that don't affect mechanics (e.g. a label typo);
+  MAJOR only for changes that can break things for players (saves, sandbox options, the mod id or `require=`, a
+  removed feature people rely on, the multiplayer setup); a big overhaul that does none of these is MINOR. Between
+  releases the bump is all. A release (a Workshop upload) ships the version `modversion=` already has, except the
+  first release, which is `1.0.0`; it adds a changelog entry headed `## X.Y.Z (Month Day, Year)` and tags `main`,
+  then deploys the tag with `Deploy-PzMods.ps1 -Ref`, which warns if a `v*` tag doesn't match `modversion=`, and
+  uploads. Each mod's offline tests check that `modversion=` is `MAJOR.MINOR.PATCH`. The full rules are in
+  `docs\PZ-NOTES.md` (house rules).
+- **Reason:** The game reads `modversion=` and shows it in the Mods screen's Version row (build 26486631); the
+  `version=1` line in `workshop.txt` is that file's format version, so the mod's version can't go there. Deploying the
+  release tag before uploading makes the upload match the tag. A changelog entry can be pasted into the upload
+  screen's change notes.
+- **Rejected:** Not recorded.
+- **By:** Claude, accepted by Fungusfriend
