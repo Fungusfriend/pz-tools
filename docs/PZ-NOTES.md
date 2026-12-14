@@ -339,8 +339,11 @@ delete it.
     so what's uploaded is the tagged commit (it warns if the tag doesn't match `modversion=`); upload from the game,
     pasting the changelog entry into the change notes; then make a GitHub Release from the tag, titled `<Mod name>
     X.Y.Z`, with the changelog entry's text as its notes (`gh release create vX.Y.Z --verify-tag --title "<Mod name>
-    X.Y.Z" --notes-file <file>`). The upload rules in `docs\WORKSHOP-PAGE.md` apply: `TESTING.md` passed first, and
-    the timing agreed with the server admin (except for a first upload).
+    X.Y.Z" --notes-file <file>`). The notes end with a line linking the Workshop item, so nobody takes the source
+    archive for the download, where `<id>` is the `id=` in `workshop.txt`:
+    `Install from the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>).`
+    The upload rules in `docs\WORKSHOP-PAGE.md` apply: `TESTING.md` passed first, and the timing agreed with the
+    server admin (except for a first upload).
   - Assistants: bump `modversion=` in every update, in the same change. Ask before tagging or making a GitHub
     Release; uploads are mine.
 - License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
