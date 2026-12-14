@@ -96,10 +96,12 @@ function Test-PzServerRunning([string]$ProfileDir) {
 }
 
 # Adds the ModIds to, or takes them out of, the Mods= line of a server profile's <ServerName>.ini. New ids go at the
-# end; other entries keep their order and form. The game strips '\' from Mods= entries (the Build 42 '\ModId'
-# form), so entries are compared without it, ignoring case. Left alone, with a warning, when the ini doesn't exist
-# or has no single Mods= line, or the server is running (it writes its ini from memory and would undo the change).
-# $Tag prefixes each message, e.g. '[MyModA]'.
+# end; other entries keep their order and form. The game strips '\' from Mods= entries (the Build 42 '\ModId' form), so
+# entries are compared without it. Case matters: the game looks each id up in a HashMap of mod.info ids
+# (ChooseGameInfo.getModDetails, ZomboidFileSystem.getModDir and searchForModInfo, build 26486631), so 'MyMod' and
+# 'mymod' are different mods, and an entry whose case differs from the mod.info id doesn't load. Left alone, with a
+# warning, when the ini doesn't exist or has no single Mods= line, or the server is running (it writes its ini from
+# memory and would undo the change). $Tag prefixes each message, e.g. '[MyModA]'.
 function Update-PzModsLine([string]$ProfileDir, [string]$ServerName, [string[]]$Ids, [bool]$Add, [string]$Tag,
                            [bool]$DryRun) {
     $ini = Join-Path $ProfileDir "Server\$ServerName.ini"
@@ -121,10 +123,10 @@ function Update-PzModsLine([string]$ProfileDir, [string]$ServerName, [string[]]$
     $entries = @($value.Value -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $keys = @($entries | ForEach-Object { $_.TrimStart('\') })
     if ($Add) {
-        foreach ($id in $Ids) { if ($keys -notcontains $id) { $entries += $id; $keys += $id } }
+        foreach ($id in $Ids) { if ($keys -cnotcontains $id) { $entries += $id; $keys += $id } }
     }
     else {
-        $entries = @($entries | Where-Object { $Ids -notcontains $_.TrimStart('\') })
+        $entries = @($entries | Where-Object { $Ids -cnotcontains $_.TrimStart('\') })
     }
     $new = $entries -join ';'
     if ($new -eq $value.Value) { Write-Host "$Tag Mods= already up to date in $ini"; return }

@@ -818,3 +818,24 @@ text, so an emoji or added word would break links to the entry.
   language and track specific decisions in a DECISIONS.md file like this one.
 - **Rejected:** Naming which parts the AI generated (the superseded rule).
 - **By:** Fungusfriend
+
+### Deploy-PzMods.ps1 takes mod ids, looked up first; mod ids match case
+
+- **Date:** 2026-12-13
+- **Decision:** `Deploy-PzMods.ps1 -Mod` takes mod ids as well as repo folder names, so `ChatBubbleFix` and
+  `chat-bubble-fix` pick the same repo. Mod ids are looked up first. An id is the `id=` in the `mod.info` of a mod
+  folder under a repo's `Contents\mods` (the folder name when there's none), read from the working tree, matching case,
+  so ids that differ only in case pick different repos; repo folder names ignore case. A name that is one repo's mod id
+  and another repo's folder picks the repo with the id, with a warning. An id in more than one repo is an error, unless
+  one of those repos has that folder name. A repo is deployed whole, and once, whichever of its ids are given: an id
+  picks its repo, not only that mod. Every name is resolved before anything is deployed; a name that matches an id only
+  when case is ignored fails with the id as a hint. The other scripts match ids in their own case too:
+  `Update-PzModsLine` (`PzServerIni.ps1`) adds and removes them only in their own case,
+  `Link-PzWorkshopMods.ps1 -Remove` keeps an id in `Mods=` only for a folder with that id in that case, and
+  `Link-PzWorkshopMods.ps1 -ModId` matches ids only in their own case (folder names in any case).
+- **Reason:** Mod ids, and deploying the whole repo: not recorded. Matching case: the game's mod ids are case-sensitive
+  (looked up in a `HashMap`, `ChooseGameInfo.getModDetails` and `ZomboidFileSystem.getModDir`, build 26486631).
+- **Rejected:** Deploying only the mod whose id is given: everywhere, or only with `-NoSteam` and `-Remove`, keeping
+  Steam-mode deploys whole so the upload staging folder matches one source.
+- **By:** Fungusfriend (mod ids, looked up first, matching case, the whole repo); Claude (ambiguity and duplicate
+  handling, the case hint)

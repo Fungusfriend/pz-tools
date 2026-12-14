@@ -30,11 +30,13 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
 - Code ported from the game (decompiled Java or vanilla Lua) is The Indie Stone's, so it isn't yours to license,
   whatever license the rest of the mod has. Keep it in its own file, headed as The Indie Stone's code, so it's clear
   which code the mod's license covers.
-- Deploy with `scripts\Deploy-PzMods.ps1 <ModName>`. It copies into the dev game profile (`C:\Development\PZ-Dev`) and
-  the dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play profile. `-CacheDir` picks one.
-  `-Remove` undeploys: it deletes only the folders a deploy of that mod writes, e.g. to repro a vanilla bug. Both
-  also add the mod's ids to, or take them out of, `Mods=` in the dev servers' `Server\servertest.ini`, but only
-  while that server is stopped: a running server writes its ini back from memory. `-SkipModsLine` leaves it.
+- Deploy with `scripts\Deploy-PzMods.ps1 <ModName>`, where `<ModName>` is a mod id from a `mod.info` (case matters),
+  looked up first, or a repo folder name (`ChatBubbleFix` or `chat-bubble-fix`). It copies into the dev game profile
+  (`C:\Development\PZ-Dev`) and the dev dedicated server profile (`C:\Development\PZ-Dev-Server`), never the play
+  profile. `-CacheDir` picks one. `-Remove` undeploys: it deletes only the folders a deploy of that mod writes, e.g. to
+  repro a vanilla bug. Both also add the mod's ids to, or take them out of, `Mods=` in the dev servers'
+  `Server\servertest.ini`, but only while that server is stopped: a running server writes its ini back from memory.
+  `-SkipModsLine` leaves it.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
   folders, then set the user environment variable `PZ_DEV_ROOT` (or change the default in `scripts\PzPaths.ps1`) and
   fix the `-cachedir` paths in the launch shortcuts. Scripts stop with an error if the root doesn't exist. Docs show
@@ -127,6 +129,14 @@ the build it was checked against: re-check it after a game update.
   the folder name doesn't load the mod. The game reads `mod.info` from the newest version folder (`42`, `42.13`, ...)
   not newer than itself, else from `common\`; Build 42 ignores a top-level `mod.info`. The `id=` line must start the
   line; it's trimmed, and a later one wins. `Link-PzWorkshopMods.ps1` and `Deploy-PzMods.ps1` put the id in `Mods=`.
+- **Mod ids are case-sensitive** (`ChooseGameInfo.getModDetails`, `ZomboidFileSystem.getModDir`, `searchForModInfo` and
+  `loadModAndRequired`, build 26486631). The game maps each `mod.info` `id=` to its folder in a `HashMap`, and looks up
+  each `Mods=` entry, and each `require=` id, as written. So `mymod` in `Mods=` doesn't load a mod with `id=MyMod`: the
+  console logs `required mod "mymod" not found` (the same line as for any mod it can't find), and a server drops the
+  entry from its mod list. Two mods whose ids differ only in case are two mods. The one id compared ignoring case is
+  `examplemod`, which the game refuses to load in any case. pz-tools' scripts match ids the same way:
+  `Deploy-PzMods.ps1 -Mod` and `Link-PzWorkshopMods.ps1 -ModId` match an id only in its own case (a folder name in any
+  case, as Windows does), and both add and remove `Mods=` entries only in the id's own case.
 - **A mod id found in more than one folder loads from the first** (`ZomboidFileSystem.getAllModFolders`,
   `ChooseGameInfo.getModDetails` and `readModInfo`, build 26486631). In Steam mode the game looks in this order:
   `<cachedir>\Workshop\<folder>\Contents\mods` (the upload staging folder, where `Deploy-PzMods.ps1` deploys), then the

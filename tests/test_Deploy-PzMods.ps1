@@ -337,8 +337,118 @@ Test 'refuses a mod name that is a path' {
     New-TestDevProfiles | Out-Null
     $repos = New-StandardRepo
     foreach ($bad in '..', '.', 'MyRepo\..', '..\MyRepo', 'C:MyRepo') {
-        Assert-Failed (Invoke-Deploy @{ Mod = $bad; ReposRoot = $repos }) "isn't a repo folder name"
+        Assert-Failed (Invoke-Deploy @{ Mod = $bad; ReposRoot = $repos }) "isn't a mod id or a repo folder name"
     }
+}
+
+# --- -Mod by mod id ---------------------------------------------------------------------------------------
+
+Test 'a mod id picks its repo' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] ''
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'IdA'; ReposRoot = $repos; DryRun = $true }
+    Assert-Ok $r
+    Assert-Match $r.Text "\[MyRepo\] Mod id 'IdA' is in repo MyRepo"
+    Assert-Match $r.Text ([regex]::Escape("$($prof['PZ-Dev'])\Workshop\MyRepo"))
+    Assert-Ok (Invoke-Deploy @{ Mod = 'IdA'; ReposRoot = $repos })
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\MyRepo\Contents\mods\FolderA\42\mod.info"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop\IdA"
+    Assert-Equal 'IdA' (Get-TestModsLine $prof['PZ-Dev-Server'])
+}
+
+Test 'a mod id matches case; a repo folder name doesn''t' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'ida'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] }
+    Assert-Failed $r "\[ida\] No mod with that id .*Mod ids match case: did you mean IdA\?"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop"
+    Assert-Ok (Invoke-Deploy @{ Mod = 'myrepo'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] })
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\MyRepo\workshop.txt"
+}
+
+Test 'ids that differ only in case pick different repos' {
+    $prof = New-TestDevProfiles
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'RepoOne' @{ One = 'Twin' } -Git | Out-Null
+    New-TestModRepo $repos 'RepoTwo' @{ Two = 'twin' } -Git | Out-Null
+    Assert-Ok (Invoke-Deploy @{ Mod = 'twin'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] })
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\RepoTwo"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop\RepoOne"
+}
+
+Test 'a mod folder without a mod.info id is picked by its folder name' {
+    $prof = New-TestDevProfiles
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'MyRepo' @{ NoIdFolder = '' } -Git | Out-Null
+    Assert-Ok (Invoke-Deploy @{ Mod = 'NoIdFolder'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] })
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\MyRepo\Contents\mods\NoIdFolder"
+}
+
+Test 'a repo given by its folder and by its ids deploys once' {
+    $prof = New-TestDevProfiles
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'MyRepo' @{ FolderA = 'IdA'; FolderB = 'IdB' } -Git | Out-Null
+    $r = Invoke-Deploy @{ Mod = 'MyRepo', 'IdA', 'IdB'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] }
+    Assert-Ok $r
+    Assert-Equal 1 ([regex]::Matches($r.Text, 'Deploying working tree')).Count "output: $($r.Text)"
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\MyRepo\Contents\mods\FolderB"
+}
+
+Test 'a mod id goes before another repo''s folder name, with a warning' {
+    $prof = New-TestDevProfiles
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'Shadow' @{ ShadowMod = 'ShadowId' } -Git | Out-Null
+    New-TestModRepo $repos 'Other' @{ OtherMod = 'Shadow' } -Git | Out-Null
+    $r = Invoke-Deploy @{ Mod = 'Shadow'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] }
+    Assert-Ok $r
+    Assert-Match ($r.Warnings -join "`n") `
+        "'Shadow' is also the folder of repo Shadow\. Mod ids go first: deploying Other"
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\Other"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop\Shadow"
+    Assert-Ok (Invoke-Deploy @{ Mod = 'ShadowId'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] })
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\Shadow"
+}
+
+Test 'a mod id in two repos is an error, unless one of them has that folder name' {
+    $prof = New-TestDevProfiles
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'RepoOne' @{ One = 'Twin' } -Git | Out-Null
+    New-TestModRepo $repos 'RepoTwo' @{ Two = 'Twin' } -Git | Out-Null
+    $r = Invoke-Deploy @{ Mod = 'Twin'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] }
+    Assert-Failed $r "Mod id 'Twin' is in more than one repo: RepoOne, RepoTwo"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop"
+
+    New-TestModRepo $repos 'Twin' @{ Three = 'Twin' } -Git | Out-Null
+    Assert-Ok (Invoke-Deploy @{ Mod = 'Twin'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] })
+    Assert-Exists "$($prof['PZ-Dev'])\Workshop\Twin"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop\RepoOne"
+}
+
+Test 'an unknown name is checked before any repo deploys' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    $r = Invoke-Deploy @{ Mod = 'IdA', 'NoSuchMod'; ReposRoot = $repos; CacheDir = $prof['PZ-Dev'] }
+    Assert-Failed $r "\[NoSuchMod\] No mod with that id in a repo under"
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop"
+}
+
+Test '-Remove: a mod id picks its repo' {
+    $prof = New-TestDevProfiles
+    New-TestServerIni $prof['PZ-Dev-Server'] ''
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos })
+    Assert-Ok (Invoke-Deploy @{ Mod = 'IdA'; ReposRoot = $repos; Remove = $true })
+    Assert-Missing "$($prof['PZ-Dev'])\Workshop\MyRepo"
+    Assert-Missing "$($prof['PZ-Dev-Server'])\Workshop\MyRepo"
+    Assert-Equal '' (Get-TestModsLine $prof['PZ-Dev-Server'])
+}
+
+Test '-NoSteam: a mod id picks its repo' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'IdA'; ReposRoot = $repos; NoSteam = $true })
+    Assert-Exists "$($prof['PZ-Dev-NoSteam-A'])\mods\FolderA\42\mod.info"
 }
 
 Test 'a repo without Contents\mods, or with no mod folders, is an error' {

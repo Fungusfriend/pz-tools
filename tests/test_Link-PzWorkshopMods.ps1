@@ -97,6 +97,15 @@ Test '-ModId matches the folder name or the mod.info id' {
     Assert-Failed (Invoke-Link @{ ItemId = '111'; ModId = 'Nope' }) 'has no mods matching -ModId'
 }
 
+Test '-ModId: an id matches only in its own case; a folder name in any case' {
+    $s = New-Setup
+    Assert-Failed (Invoke-Link @{ ItemId = '111'; ModId = 'tics'; CacheDir = $s.A }) 'has no mods matching -ModId'
+    Assert-Missing "$($s.A)\mods\TotalImmersiveChatSystem"
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; ModId = 'totalimmersivechatsystem'; CacheDir = $s.A })
+    Assert-True (Test-Junction "$($s.A)\mods\TotalImmersiveChatSystem")
+    Assert-Missing "$($s.A)\mods\Plain"
+}
+
 Test 'item ids: digits only, and downloaded' {
     New-Setup | Out-Null
     Assert-Failed (Invoke-Link @{ ItemId = '..\111' }) "isn't a Workshop item id"
@@ -216,6 +225,15 @@ Test '-Remove: an id that a folder still there has stays in Mods=' {
     New-TestModFolder "$($s.Server)\mods\PlainDev" 'Plain'   # a dev copy with the same id
     Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.Server; Remove = $true })
     Assert-Equal 'Plain' (Get-TestModsLine $s.Server)
+}
+
+Test '-Remove: a folder still there whose id differs only in case doesn''t keep the id in Mods=' {
+    $s = New-Setup
+    New-TestServerIni $s.Server ''
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.Server })
+    New-TestModFolder "$($s.Server)\mods\PlainDev" 'plain'   # another mod to the game
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.Server; Remove = $true })
+    Assert-Equal '' (Get-TestModsLine $s.Server)
 }
 
 Test '-Remove: a folder it did not make stays; -Force -ModId moves it to mods-backup-*' {
