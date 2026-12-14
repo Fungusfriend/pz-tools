@@ -13,7 +13,8 @@
 
   A mod's folder name and its id (the id= line in its mod.info, which Mods= takes) can differ, e.g. folder
   TotalImmersiveChatSystem holds id TICS. The id comes from the mod.info the game reads: the newest version
-  folder's (42, 42.13, ...), else common\'s, else the top-level one. -ModId matches either; -List shows both.
+  folder's (42, 42.13, ...), else common\'s, else the top-level one. -ModId matches either: an id only in its own
+  case, as the game does, a folder name in any case. -List shows both.
 
   Link (default): a directory junction. Takes no space, every profile loads the same files, and Steam updates
   reach all profiles at once (also in the middle of a test session, so don't let Steam update while testing).
@@ -60,7 +61,7 @@ param(
     [Parameter(Mandatory, Position = 0, ParameterSetName = 'Remove')]
     [string[]]$ItemId,
 
-    # Only these mods from the items, by folder name or mod.info id. Default: every mod in them.
+    # Only these mods from the items, by folder name or mod.info id (ids match case). Default: every mod in them.
     [Parameter(ParameterSetName = 'Add')]
     [Parameter(ParameterSetName = 'Remove')]
     [string[]]$ModId,
@@ -202,9 +203,10 @@ if ($List) {
 
 # --- Resolve the items' mod folders -----------------------------------------------
 # Folder: the mod's folder name, used on disk (<profile>\mods\<Folder>). Id: its mod.info id, used in Mods=.
-# -ModId matches either.
+# -ModId matches either: a folder name ignoring case, like any Windows folder name, an id matching case, as the game
+# does (see Update-PzModsLine).
 function Test-ModIdFilter([string]$Folder, [string]$Id) {
-    (-not $ModId) -or ($ModId -contains $Folder) -or ($Id -and ($ModId -contains $Id))
+    (-not $ModId) -or ($ModId -contains $Folder) -or ($Id -and ($ModId -ccontains $Id))
 }
 
 $sources = @()   # @{ Item; Folder; Id; Path; ItemDir }
@@ -293,11 +295,11 @@ foreach ($t in $targets) {
 
         # Out of Mods=: the ids of what was removed, and the items' ids (a stale entry when they have no folder
         # here). An id that a folder still here has keeps its entry: that folder is what the server loads. A folder
-        # with no readable mod.info keeps the entry named like it.
+        # with no readable mod.info keeps the entry named like it. Ids match case, as in the game (Update-PzModsLine).
         $kept = @($here | Where-Object { $removed -notcontains $_.Dir.FullName } | ForEach-Object {
             if ($_.Id) { $_.Id } else { $_.Dir.Name }
         })
-        $modsLineIds = @($candidates | Where-Object { $kept -notcontains $_ } | Select-Object -Unique)
+        $modsLineIds = @($candidates | Where-Object { $kept -cnotcontains $_ } | Select-Object -Unique)
         if ($isServer -and $modsLineIds.Count -gt 0) {
             Update-PzModsLine $t $ServerName $modsLineIds $false $tag $DryRun
         }

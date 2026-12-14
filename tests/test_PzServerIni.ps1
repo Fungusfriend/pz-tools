@@ -155,12 +155,20 @@ Test 'Update-PzModsLine: new ids go at the end, others keep order and form' {
     Assert-Match $out 'Mods=\\B42Style;Other;ModA;ModB'
 }
 
-Test 'Update-PzModsLine: an id already there, with \ or in another case, is not added again' {
+Test 'Update-PzModsLine: an id already there, with or without \, is not added again' {
     $p = New-TestSandbox
-    New-TestServerIni $p '\ModA;modb'
+    New-TestServerIni $p '\ModA;ModB'
     $out = Update-Mods $p @('ModA', 'ModB') $true
-    Assert-Equal '\ModA;modb' (Get-TestModsLine $p)
+    Assert-Equal '\ModA;ModB' (Get-TestModsLine $p)
     Assert-Match $out 'already up to date'
+}
+
+# The game looks Mods= ids up in a HashMap (ChooseGameInfo.getModDetails, build 26486631): 'modb' isn't 'ModB'.
+Test 'Update-PzModsLine: an id in another case is another mod, and is added' {
+    $p = New-TestSandbox
+    New-TestServerIni $p '\moda;modb'
+    Update-Mods $p @('ModA', 'ModB') $true | Out-Null
+    Assert-Equal '\moda;modb;ModA;ModB' (Get-TestModsLine $p)
 }
 
 Test 'Update-PzModsLine: adds to an empty Mods=' {
@@ -170,11 +178,11 @@ Test 'Update-PzModsLine: adds to an empty Mods=' {
     Assert-Equal 'ModA' (Get-TestModsLine $p)
 }
 
-Test 'Update-PzModsLine: removes ids, with or without \, ignoring case' {
+Test 'Update-PzModsLine: removes ids, with or without \, only in their own case' {
     $p = New-TestSandbox
-    New-TestServerIni $p 'Keep;\ModA;MODB;Last'
-    Update-Mods $p @('moda', 'ModB') $false | Out-Null
-    Assert-Equal 'Keep;Last' (Get-TestModsLine $p)
+    New-TestServerIni $p 'Keep;\ModA;ModB;MODB;Last'
+    Update-Mods $p @('ModA', 'ModB') $false | Out-Null
+    Assert-Equal 'Keep;MODB;Last' (Get-TestModsLine $p)
 }
 
 Test 'Update-PzModsLine: removing an id that is not there changes nothing' {

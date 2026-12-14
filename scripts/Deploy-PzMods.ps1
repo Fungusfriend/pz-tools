@@ -13,6 +13,13 @@
   Only Contents\, workshop.txt and preview.png are deployed (whitelist), so .git, CI files,
   README etc. never reach the game or a Workshop upload.
 
+  -Mod takes mod ids or repo folder names, e.g. ChatBubbleFix or chat-bubble-fix for the same repo. Mod ids are looked
+  up first: the id= in the mod.info of each mod folder under a repo's Contents\mods (the folder name for one with no
+  id), read from the working tree, also with -Ref. Ids match case; folder names don't. A name that is the id of one
+  repo's mod and the folder of another picks the repo with the id, with a warning. A repo is deployed whole, and once,
+  whichever of its ids are given.
+
+
   Each mod goes to <CacheDir>\Workshop\<repo> for every CacheDir: by default the dev game profile and the
   dev dedicated server profile. The client and a Steam-mode server both load mods from there.
 
@@ -44,6 +51,7 @@
 
 .EXAMPLE
   .\Deploy-PzMods.ps1 MyModA                    # working tree -> dev game and dev server profiles
+  .\Deploy-PzMods.ps1 MyModAId                  # the same, picked by a mod id in its mod.info
   .\Deploy-PzMods.ps1 MyModA -CacheDir D:\Dev\PZ-Dev  # one profile, any path
   .\Deploy-PzMods.ps1 MyModA -Ref v1.2.0        # committed tag/branch/commit only (git archive)
   .\Deploy-PzMods.ps1 MyModA, MyModB -DryRun    # show what would change
@@ -53,6 +61,7 @@
 #>
 [CmdletBinding()]
 param(
+    # Mod ids (mod.info id=) or repo folder names; ids are looked up first.
     [Parameter(Mandatory, Position = 0)]
     [string[]]$Mod,
 
@@ -100,13 +109,69 @@ if ($Remove -and $Ref) { throw "-Ref has no effect with -Remove. Leave it out." 
 
 if (-not $ReposRoot) { $ReposRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 
-# A mod name is a repo folder name, used in target paths (Workshop\<repo>). '..' or a path would point
-# the mirror, or -Remove, at another folder.
+# A -Mod is a mod id or a repo folder name. The repo folder name is used in target paths (Workshop\<repo>): '..' or
+# a path would point the mirror, or -Remove, at another folder.
 foreach ($m in $Mod) {
     if ($m -notmatch '^[^\\/:*?"<>|]+$' -or $m -match '^\.+$') {
-        throw "'$m' isn't a repo folder name. Give the name of the folder next to pz-tools, e.g. MyModA."
+        throw "'$m' isn't a mod id or a repo folder name. Give a mod.info id or the name of a folder next to " +
+              "pz-tools, e.g. MyModA."
     }
 }
+
+# --- Resolve each -Mod to a repo folder ---------------------------------------
+# Mod ids first: the id= in the mod.info of each folder under a repo's Contents\mods (the folder name when it has
+# none, as Mods= gets), read from the working tree, matching case. Then repo folder names, which, like any Windows
+# folder name, ignore case. A repo is deployed whole, whichever of its ids is given, and once, however many of
+# them are.
+function Get-RepoModIds {
+    $map = New-Object Collections.Hashtable   # id -> repo folder names; keys match case, unlike @{}
+    if (-not (Test-Path -LiteralPath $ReposRoot -PathType Container)) { return $map }
+    foreach ($repo in Get-ChildItem -LiteralPath $ReposRoot -Directory) {
+        $mods = Join-Path $repo.FullName 'Contents\mods'
+        if (-not (Test-Path -LiteralPath $mods -PathType Container)) { continue }
+        foreach ($d in Get-ChildItem -LiteralPath $mods -Directory) {
+            $id = Get-PzModInfoId $d.FullName
+            if (-not $id) { $id = $d.Name }
+            if (-not $map.ContainsKey($id)) { $map[$id] = @() }
+            if ($map[$id] -notcontains $repo.Name) { $map[$id] += $repo.Name }
+        }
+    }
+    $map
+}
+
+function Test-ModRepo([string]$Name) { Test-Path -LiteralPath (Join-Path $ReposRoot "$Name\Contents\mods") }
+
+$idMap = Get-RepoModIds
+$repoNames = @()
+foreach ($m in $Mod) {
+    $byId = @(if ($idMap.ContainsKey($m)) { $idMap[$m] })
+    if ($byId.Count -eq 1) {
+        $r = $byId[0]
+        if ($r -ne $m) {
+            Write-Host "[$r] Mod id '$m' is in repo $r"
+            if (Test-ModRepo $m) {
+                Write-Warning ("[$r] '$m' is also the folder of repo $m. Mod ids go first: deploying $r. " +
+                               "Give $m's id to pick it.")
+            }
+        }
+    }
+    elseif ($byId.Count -gt 1 -and $byId -contains $m) { $r = $m }   # an id in several repos, one of them named so
+    elseif ($byId.Count -gt 1) {
+        throw "Mod id '$m' is in more than one repo: $($byId -join ', '). Give the repo folder name instead."
+    }
+    else {
+        $r = $m
+        if (-not (Test-ModRepo $r)) {
+            $hint = @($idMap.Keys | Where-Object { $_ -eq $m } | Sort-Object)   # -eq ignores case
+            $hint = if ($hint) { " Mod ids match case: did you mean $($hint -join ' or ')?" }
+                    else { ' Wrong name or layout?' }
+            throw "[$m] No mod with that id in a repo under $ReposRoot, and '$(Join-Path $ReposRoot $r)' has no " +
+                  "Contents\mods folder.$hint"
+        }
+    }
+    if ($repoNames -notcontains $r) { $repoNames += $r }   # -notcontains ignores case
+}
+$Mod = $repoNames
 
 if (-not $CacheDir) {
     $root = Get-PzDevRoot $DevRoot
@@ -177,9 +242,6 @@ if ($Remove) {
     $undeployed = @()
     foreach ($m in $Mod) {
         $src = Join-Path $ReposRoot $m
-        if (-not (Test-Path -LiteralPath (Join-Path $src 'Contents\mods'))) {
-            throw "[$m] '$src' has no Contents\mods folder. Wrong name or layout?"
-        }
         # ModIds come from the working tree, the same folders a deploy without -Ref writes.
         $modIds = @(Get-ChildItem -LiteralPath (Join-Path $src 'Contents\mods') -Directory |
                     Select-Object -ExpandProperty Name)
@@ -219,10 +281,6 @@ if ($Remove) {
 
 foreach ($m in $Mod) {
     $src = Join-Path $ReposRoot $m
-    if (-not (Test-Path -LiteralPath (Join-Path $src 'Contents\mods'))) {
-        throw "[$m] '$src' has no Contents\mods folder. Wrong name or layout?"
-    }
-
     $tmp = $null
     try {
         # --- Pick source: committed ref or working tree ----------------------
