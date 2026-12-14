@@ -104,6 +104,10 @@ come up when making mods, not legal advice; where it differs from the pages, the
   `C:\Development\PZ-Bytecode\build-<Steam build id>\`, one `.txt` per class plus `_index.txt` (one declaration per
   line). Search that folder instead of re-dumping; check `_dump-info.txt` for the build id, and re-run after a game
   update (old builds stay for diffing).
+- What an update changed: `.\scripts\Compare-PzBytecode.ps1 -Class IsoPlayer` lists the methods and fields added,
+  removed or changed between the two newest dumps; `-Method <name>` prints that method's bytecode diff, `-All`
+  every changed class. A plain `git diff` of two dumps shows nearly every class as changed, because line numbers and
+  offsets move; the script ignores those.
 - Build 42 marks Lua-exposed classes with `@zombie.UsedFromLua`; search the dump for it to see what Lua can reach.
 - The dump is the game's code: never commit it to a mod repo or publish it.
 - No JDK is needed: `scripts\PzJavap.cs` is compiled by Windows PowerShell 5.1, so edits to it must stay C# 5 (no
@@ -127,8 +131,11 @@ the build it was checked against: re-check it after a game update.
   folder's `mod.info` and maps its `id=` to the folder, and looks up each `Mods=` entry by that id. A mod's folder
   name can differ: Total Immersive Chat System's is `TotalImmersiveChatSystem`, its id `TICS`. A `Mods=` entry with
   the folder name doesn't load the mod. The game reads `mod.info` from the newest version folder (`42`, `42.13`, ...)
-  not newer than itself, else from `common\`; Build 42 ignores a top-level `mod.info`. The `id=` line must start the
-  line; it's trimmed, and a later one wins. `Link-PzWorkshopMods.ps1` and `Deploy-PzMods.ps1` put the id in `Mods=`.
+  not newer than itself, else from `common\`; Build 42 ignores a top-level `mod.info`. Since 42.23 game versions have
+  a patch number (`42.23.0`), but a version folder's name is read as major.minor only: a third number is ignored. The
+  `id=` line must start the line; it's trimmed, and a later one wins (rechecked in build 27379912). An old id listed
+  in another mod's `renamedFromId=` also finds that mod (see below). `Link-PzWorkshopMods.ps1` and
+  `Deploy-PzMods.ps1` put the id in `Mods=`.
 - **Mod ids are case-sensitive** (`ChooseGameInfo.getModDetails`, `ZomboidFileSystem.getModDir`, `searchForModInfo` and
   `loadModAndRequired`, build 26486631). The game maps each `mod.info` `id=` to its folder in a `HashMap`, and looks up
   each `Mods=` entry, and each `require=` id, as written. So `mymod` in `Mods=` doesn't load a mod with `id=MyMod`: the
@@ -137,6 +144,21 @@ the build it was checked against: re-check it after a game update.
   `examplemod`, which the game refuses to load in any case. pz-tools' scripts match ids the same way:
   `Deploy-PzMods.ps1 -Mod` and `Link-PzWorkshopMods.ps1 -ModId` match an id only in its own case (a folder name in any
   case, as Windows does), and both add and remove `Mods=` entries only in the id's own case.
+- **Mod ids should fit ModStorage's format** (`ChooseGameInfo.describeModIdProblem` and `readModInfoAux`, build
+  27379912). Since 42.23, `getModStorage()` gives each mod an object that reads and writes files in a folder named
+  after its id. So the id must start with A-Z, a-z or 0-9, and use only those plus `_`, `.` and `-` as separators,
+  one at a time (`My_Mod.v2` is fine, `My__Mod` and `My Mod` aren't). A mod whose id doesn't fit still loads, but the
+  console logs `broken modid "<id>" in <mod.info path>: <what to change>. Until then this mod cannot use mod storage`,
+  and ModStorage is off for that mod. To fix it, change the id and keep the old one in `renamedFromId=` (next note).
+- **`renamedFromId=` in `mod.info` keeps a renamed mod working under its old id** (`ChooseGameInfo.readModInfoAux`,
+  `readModInfo`, `getModDetails`, `getRenamedFromIds`; `ModStorage.renamedFromRoots`; new in 42.23, build
+  27379912). An optional field, for a mod whose id had to change, such as to fit the format above. Each
+  `renamedFromId=<old id>` line names one earlier id; it must start the line, it's trimmed, an empty one is ignored,
+  and a mod can list several. When the game finds no mod with an id it's asked for (a `Mods=` entry, another mod's
+  `require=`), it looks the id up among the old ids, logs `mod id "<old>" was renamed to "<new>", using the new id`,
+  and loads the renamed mod. The lookup is case-sensitive, like ids. If two mods claim the same old id, the first one
+  the game reads wins. ModStorage also falls back to the folders of the mod's old ids (each one that fits the format
+  and still leads to this mod), so data stored under the old id carries over.
 - **A mod id found in more than one folder loads from the first** (`ZomboidFileSystem.getAllModFolders`,
   `ChooseGameInfo.getModDetails` and `readModInfo`, build 26486631). In Steam mode the game looks in this order:
   `<cachedir>\Workshop\<folder>\Contents\mods` (the upload staging folder, where `Deploy-PzMods.ps1` deploys), then the
@@ -147,6 +169,16 @@ the build it was checked against: re-check it after a game update.
   client's `-modfolders` launch option changes the order (default `workshop,steam,mods`); the dedicated server doesn't
   read it. The console's `loading <id>` line has no path; for a mod without its own animations, the paths in the
   `NoSuchFileException ... AnimSets` lines after it (see [gotchas](#in-game-testing-gotchas)) show which copy loaded.
+- **Multiplayer: the server only runs timed actions whose class derives from `ISBaseTimedAction`**
+  (`NetTimedAction.set` and `parse`, `LuaManager.getLuaClassDerivedFrom`, build 27379912). A client sends a timed
+  action as its `Type` and its fields, and the server rebuilds it by calling `<Type>.new` with those fields. Since
+  42.23 the server first looks `Type` up as a global table, and follows its `SuperType` links (at most 32) to the
+  global `ISBaseTimedAction`. If the name isn't a valid Lua identifier, isn't a global table, or doesn't lead there,
+  the server doesn't build the action. `ISBaseObject:derive("Name")` sets both `Type` and `SuperType`, so an action
+  made with `MyAction = ISBaseTimedAction:derive("MyAction")`, or derived from a vanilla action
+  (`ISEatFoodAction:derive("MyTaste")`), passes, as long as it's stored in a global of the same name as its `Type`.
+  A local class, one stored under another name, or one built by hand with `setmetatable` without `SuperType` is
+  dropped. Before 42.23 any global table with a `new` function was accepted.
 - **Walking doesn't cancel eating or drinking.** You can walk while doing either. Esc cancels the action.
 - **Multiplayer: remote players time out after 5 s** (`GameClient.timeoutRemotePlayers`,
   `GameServer.sendSilentPlayersLimiter`, build 26486631). A client drops a remote player it hasn't had an update for in

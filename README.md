@@ -9,6 +9,7 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), d
 | `scripts\Link-PzWorkshopMods.ps1` | Makes Steam Workshop mods available to the non-Steam profiles (which can't download them) by directory junction, or by copy with `-Copy`. `-List` and `-Remove` too. Linking, copying and `-Remove` keep the non-Steam server's `Mods=` line in step. See the help at the top of the script. |
 | `scripts\Suspend-PzClient.ps1` | Freezes one dev client's game process for an exact number of seconds (default 7), to simulate a lag spike in multiplayer tests (see `docs\MP-TWO-CLIENTS.md`). Always resumes it, also on Ctrl+C. |
 | `scripts\Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
+| `scripts\Compare-PzBytecode.ps1` | Compares two bytecode dumps member by member, to see which methods and fields a game update changed, and shows a method's bytecode diff. See "Comparing game updates" below. |
 | `scripts\Export-PzPreview.ps1` | Renders a mod's text logo, `<repo>\art\preview.html` (started from `templates\preview.html` with `-New`), with headless Edge into its Workshop `preview.png` (512×512), or with `-Poster` its `mod.info` poster (256×256). Each mod sets its own font, colors and font settings. See "Preview image and poster" in `docs\WORKSHOP-PAGE.md`. |
 | `scripts\PzPaths.ps1` | Shared by the scripts: the dev root (`-DevRoot`, else `$env:PZ_DEV_ROOT`, else `C:\Development`) and the dev folder names under it. |
 | `scripts\PzServerIni.ps1` | Shared by `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1`: updates the `Mods=` line in the dev servers' ini, with the ids read from each mod's `mod.info`. |
@@ -118,11 +119,21 @@ The game is found through Steam. Pass `-GameDir` if that fails.
 ### Comparing game updates
 
 Each dump goes to `build-<Steam build id>`, so a dump from before an update stays next to the new one.
-To see what an update changed:
+To see what an update changed, use `scripts\Compare-PzBytecode.ps1`. It compares the two newest dumps by
+default and lists, per class, the methods and fields that were added (`+`), removed (`-`) or changed (`~`):
 
 ```powershell
-git diff --no-index --stat C:\Development\PZ-Bytecode\build-OLD C:\Development\PZ-Bytecode\build-NEW
+.\scripts\Compare-PzBytecode.ps1 -Class IsoPlayer, zombie.chat.ChatElement      # changed members of these classes
+.\scripts\Compare-PzBytecode.ps1 -Class GameClient -Method timeoutRemotePlayers  # the bytecode diff of one method
+.\scripts\Compare-PzBytecode.ps1 -All                                           # every changed class (about 1.5 min)
+.\scripts\Compare-PzBytecode.ps1 -Class GameClient -Old 26486631 -New 27379912  # other builds, by id or folder
 ```
+
+A plain `git diff --no-index` of two dumps shows nearly every class as changed, because source line numbers
+and bytecode offsets move whenever code is added above them. The script ignores what only moves code around:
+line markers, offsets, branch and switch targets, exception table ranges, local variable slot numbers (the
+names stay) and the `Code:` size line. Constants, the fields and methods a method uses, annotations and
+declarations still count. `-Method` needs git on the PATH. Its output quotes the game's code, like the dump.
 
 Running the script again for the same build replaces that build's dump. The script only deletes a folder
 that contains its own `_dump-info.txt`.
