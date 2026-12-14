@@ -35,6 +35,7 @@ The scripts and docs assume this layout. You don't have to use it, but it's what
 <repos>\project-zomboid\      e.g. C:\Development\source\repos\project-zomboid
     CLAUDE.md                 optional, for Claude Code: loads pz-tools\docs\PZ-NOTES.md
     pz-tools\                 this repo: scripts\, docs\ and templates\
+    .github\                  optional: my repo rules, in docs\MAINTAINING.md (Fungusfriend/.github)
     <mod-repo>\               one git repo per mod, laid out like a Workshop item
 C:\Development\               the dev root: dev profiles and bytecode dumps, no repos needed
     PZ-Dev\                   dev game profile (-cachedir)
@@ -63,21 +64,33 @@ C:\Development\               the dev root: dev profiles and bytecode dumps, no 
    This folder is not a repo. Each subfolder is its own git repo. Shared notes live in the `pz-tools` repo:
 
    @pz-tools/docs/PZ-NOTES.md
+
+   Rules for maintaining the repos live in the `.github` repo:
+
+   @.github/docs/MAINTAINING.md
    ```
 
    `PZ-NOTES.md` points Claude to the other docs when it needs them. Its For assistants section says how Claude should
-   use them; its House rules section holds my own rules, so replace that section with yours or delete it.
+   use them; its House rules section holds my own rules, so replace that section with yours or delete it. The last
+   import loads my repo rules (decisions, commit sign-off, new repo setup) from a clone of
+   [`Fungusfriend/.github`](https://github.com/Fungusfriend/.github) next to `pz-tools`: point it at your own rules, or
+   leave it out.
 5. Optional, for Claude Code cloud sessions (web and mobile): they clone only the selected repos, so the `CLAUDE.md`
-   from step 4 isn't there. Select every PZ repo, `pz-tools` included, and put this in the cloud environment's setup
-   script, which runs before Claude Code starts, so the user `CLAUDE.md` imports the notes from the `pz-tools` clone:
+   from step 4 isn't there. Select every PZ repo, `pz-tools` and `.github` included, and put this in the cloud
+   environment's setup script, which runs before Claude Code starts, so the user `CLAUDE.md` imports the notes from
+   the `pz-tools` clone and the repo rules from the `.github` clone:
 
    ```bash
    mkdir -p ~/.claude
    cat > ~/.claude/CLAUDE.md <<'EOF'
    @/home/user/pz-tools/docs/PZ-NOTES.md
 
+   @/home/user/.github/docs/MAINTAINING.md
+
    If the PZ-NOTES.md import above didn't load (pz-tools not selected), read
    https://raw.githubusercontent.com/Fungusfriend/pz-tools/main/docs/PZ-NOTES.md before working on a mod.
+   If the MAINTAINING.md import didn't load (.github not selected), read
+   https://raw.githubusercontent.com/Fungusfriend/.github/main/docs/MAINTAINING.md before committing.
    EOF
    ```
 
