@@ -852,3 +852,21 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** None recorded.
 - **By:** Claude (proposed, and what it ignores), accepted by Fungusfriend
+
+### `main` is the development branch; releases are tags with a GitHub Release
+
+- **Date:** 2026-12-14
+- **Decision:** In every mod repo, `main` is the development branch: pull requests merge into it when they're ready,
+  so it can be ahead of the Workshop, and a merge releases nothing. A release stays the annotated tag `vX.Y.Z` (see
+  [Mod versions: modversion=, a tag per release, and a changelog](#mod-versions-modversion-a-tag-per-release-and-a-changelog)),
+  and after the upload gets a GitHub Release made from the tag, titled `<Mod name> X.Y.Z`, with the changelog entry's
+  text as its notes and a last line linking the Workshop item. Each mod's README has a Versions section saying the Workshop item changes only on a release,
+  linking the Releases page and `CHANGELOG.md`, and saying `main` can have unreleased changes. Recorded in
+  `docs\PZ-NOTES.md` (house rules).
+- **Reason:** Readers on GitHub could take `main` for the version on the Workshop. The Workshop link: a GitHub Release
+  always offers the repo's source archives, which players could take for an installable download.
+- **Rejected:** Developing in a fork and merging into `main` only on a release: a fork isolates nothing a branch
+  doesn't, and adds a second remote and cross-repo pull requests. A `develop` branch with `main` holding the last
+  release (git-flow): two long-lived branches, merge-backs, and rulesets on both, and `develop` would become the default
+  branch, showing unreleased code anyway.
+- **By:** Claude (proposed), accepted by Fungusfriend

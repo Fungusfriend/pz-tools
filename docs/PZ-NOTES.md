@@ -322,6 +322,9 @@ delete it.
   - Each mod's offline tests (`tests\test_modversion.lua`) check that its `mod.info` has one `modversion=` line, and
     that it's `MAJOR.MINOR.PATCH`.
   - Between releases the bump is all: no changelog entry, no tag.
+  - `main` is the development branch: pull requests merge into it when they're ready, so it can be ahead of the
+    Workshop, and a merge releases nothing. Each mod's README has a Versions section saying so, linking the repo's
+    Releases page and `CHANGELOG.md`.
   - A release is a Workshop upload. It ships the version `modversion=` already has, with no extra bump, except the
     first release, which is `1.0.0` whatever the version was before.
   - Each mod has a `CHANGELOG.md` at the repo root (outside `Contents\`, so it doesn't ship): one entry per release,
@@ -334,9 +337,15 @@ delete it.
     `modversion=1.0.0`); merge it; pull `main` and tag it with an annotated tag (`git tag -a vX.Y.Z -m "<Mod name>
     X.Y.Z"`, then `git push origin vX.Y.Z`); deploy the tag with `scripts\Deploy-PzMods.ps1 <ModName> -Ref vX.Y.Z`,
     so what's uploaded is the tagged commit (it warns if the tag doesn't match `modversion=`); upload from the game,
-    pasting the changelog entry into the change notes. The upload rules in `docs\WORKSHOP-PAGE.md` apply:
-    `TESTING.md` passed first, and the timing agreed with the server admin (except for a first upload).
-  - Assistants: bump `modversion=` in every update, in the same change. Ask before tagging; uploads are mine.
+    pasting the changelog entry into the change notes; then make a GitHub Release from the tag, titled `<Mod name>
+    X.Y.Z`, with the changelog entry's text as its notes (`gh release create vX.Y.Z --verify-tag --title "<Mod name>
+    X.Y.Z" --notes-file <file>`). The notes end with a line linking the Workshop item, so nobody takes the source
+    archive for the download, where `<id>` is the `id=` in `workshop.txt`:
+    `Install from the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>).`
+    The upload rules in `docs\WORKSHOP-PAGE.md` apply: `TESTING.md` passed first, and the timing agreed with the
+    server admin (except for a first upload).
+  - Assistants: bump `modversion=` in every update, in the same change. Ask before tagging or making a GitHub
+    Release; uploads are mine.
 - License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
   `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
   `SPDX-License-Identifier: GPL-3.0-or-later` header in each `.lua`/`.ps1`, a License section in `README.md` and a
