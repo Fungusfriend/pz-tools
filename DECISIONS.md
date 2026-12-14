@@ -917,3 +917,13 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Claude (proposed), accepted by Fungusfriend (adding the Feature request form, and `SUPPORT.md` pointing to
   the mod's repo); Claude (form fields, blank issues enabled)
+
+### Shared pull request template
+
+- **Date:** 2026-12-14
+- **Decision:** The `.github` repo holds `.github/pull_request_template.md`, which GitHub uses for every repo without
+  its own: Summary, Testing (offline tests, and which `TESTING.md` cases ran where), a checklist (sign-off, README and
+  `workshop.txt` updated, others' material linked with permission), and AI disclosure.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Claude (proposed), accepted by Fungusfriend; Claude (sections and checklist)
