@@ -839,3 +839,16 @@ text, so an emoji or added word would break links to the entry.
   Steam-mode deploys whole so the upload staging folder matches one source.
 - **By:** Fungusfriend (mod ids, looked up first, matching case, the whole repo); Claude (ambiguity and duplicate
   handling, the case hint)
+
+### Compare-PzBytecode.ps1 compares dumps member by member
+
+- **Date:** 2026-12-14
+- **Decision:** `scripts\Compare-PzBytecode.ps1` compares two bytecode dumps (by default the two newest builds) and
+  lists per class the methods and fields added, removed or changed, or with `-Method` prints one method's bytecode
+  diff (through `git diff --no-index`). It ignores source line markers, bytecode offsets, branch and switch targets,
+  exception table ranges, local variable slot numbers and the `Code:` size line; constants, references,
+  annotations and declarations still count. Tested in `tests\test_Compare-PzBytecode.ps1` on dumps written by the
+  test.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Claude (proposed, and what it ignores), accepted by Fungusfriend
