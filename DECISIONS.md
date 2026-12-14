@@ -408,8 +408,10 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Replacing the example with a clean one.
 - **By:** Fungusfriend
 
-### Contributions: DCO sign-off, shared CONTRIBUTING.md
+### ~~Contributions: DCO sign-off, shared CONTRIBUTING.md~~
 
+- **Status:** ❌ Superseded 2026-12-14 by
+  [Contributions: DCO sign-off, guide in the `.github` repo](#contributions-dco-sign-off-guide-in-the-github-repo)
 - **Date:** 2026-12-09
 - **Decision:** Contributors agree to the repo's license, and for mods to the Steam Workshop upload licences, with a DCO
   sign-off on every commit (`git commit -s`). The rules live in one `CONTRIBUTING.md` in pz-tools. Each mod repo has a
@@ -870,3 +872,22 @@ text, so an emoji or added word would break links to the entry.
   release (git-flow): two long-lived branches, merge-backs, and rulesets on both, and `develop` would become the default
   branch, showing unreleased code anyway.
 - **By:** Claude (proposed), accepted by Fungusfriend
+
+### Contributions: DCO sign-off, guide in the `.github` repo
+
+- **Date:** 2026-12-14
+- **Decision:** Contributors agree to the repo's license, and for mods to the Steam Workshop upload licences, with a DCO
+  sign-off on every commit (`git commit -s`), as before. The contributing guide moves from pz-tools to
+  `CONTRIBUTING.md` in the public [`Fungusfriend/.github`](https://github.com/Fungusfriend/.github) repo, which GitHub
+  uses for every Fungusfriend repo that has no `CONTRIBUTING.md` of its own. The repos' short `CONTRIBUTING.md` stubs
+  and pz-tools' copy are removed; each README's Contributing section links the guide there. Its links into pz-tools
+  are absolute. The `.github` repo has the default-branch ruleset and deletes merged branches, like the other repos,
+  and its decisions are recorded here.
+- **Reason:** One file to maintain instead of one per repo, and readers get the full guide, not a stub. DCO sign-off:
+  merging GPL code from others ends sole-copyright relicensing, and uploading grants The Indie Stone a permanent
+  licence, so contributors must agree to both.
+- **Rejected:** Keeping the stubs (a copy per repo to keep in step). A script or GitHub Action copying the full guide
+  into every repo (shows in clones and on each repo's front page, but each change still takes a pull request per
+  repo). A symlink or submodule to pz-tools' copy (GitHub doesn't follow either for this file). For the sign-off: GPL
+  only, with no sign-off (leaves the Workshop licence implied); a CLA (more admin, only needed to relicense).
+- **By:** Fungusfriend (one shared guide); Claude (the `.github` repo, proposed), accepted by Fungusfriend

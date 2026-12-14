@@ -165,8 +165,9 @@ the run until `-KnownBug` and the comment are removed.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). It covers pz-tools and the mods: DCO sign-off on every commit, AI disclosure,
-and the licences that come with a Workshop upload.
+See the [contributing guide](https://github.com/Fungusfriend/.github/blob/main/CONTRIBUTING.md) in the
+`Fungusfriend/.github` repo. It covers pz-tools and the mods: DCO sign-off on every commit, AI disclosure, and the
+licences that come with a Workshop upload.
 
 ## License
 

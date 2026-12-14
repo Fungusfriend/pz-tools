@@ -354,9 +354,10 @@ delete it.
 - Ported game code: its file's header says it is not GPL and is The Indie Stone's, with the GPLv3 section 7 permission
   in that header and in the README (see [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix)
   `Text.lua`, [`player-target-selection`](https://github.com/Fungusfriend/player-target-selection) `Targets.lua`).
-- Contributions follow pz-tools' `CONTRIBUTING.md`: a DCO sign-off on every commit, and AI-generated parts disclosed
-  in the pull request. A new mod repo gets a short `CONTRIBUTING.md` and a README Contributing section linking to it,
-  like the existing repos.
+- Contributions follow the `CONTRIBUTING.md` in the [`Fungusfriend/.github`](https://github.com/Fungusfriend/.github)
+  repo: a DCO sign-off on every commit, and AI-generated parts disclosed in the pull request. GitHub uses that file
+  for every repo that has none of its own, so repos keep no copy or stub of it. A new mod repo gets a README
+  Contributing section linking to it, like the existing repos, and a link in the guide's list of repos.
 - Commit with `git commit -s` only when git's `user.name` and `user.email` are a person's, as in local sessions on my
   PC. A cloud session commits as usual, with Claude (`Claude <noreply@anthropic.com>`) as the author and no
   sign-off: I don't see its changes before they're committed and pushed, and I can't sign off on changes I haven't
