@@ -909,21 +909,25 @@ text, so an emoji or added word would break links to the entry.
 ### Shared issue forms and SUPPORT.md
 
 - **Date:** 2026-12-14
-- **Decision:** The `.github` repo holds a Bug report form (mod version, game build, where it happens, other mods,
-  steps, expected and actual, `console.txt` errors) and a Feature request form, and a `SUPPORT.md` that asks players to
-  open an issue in the mod's repo. GitHub uses them for every repo without its own. Blank issues stay enabled.
+- **Decision:** The `.github` repo holds a Bug report form (mod version, game build, where it happens, other mods
+  (optional), steps, expected and actual, `console.txt` errors) and a Feature request form, as
+  `.github/ISSUE_TEMPLATE/pz_mod_bug_report.yml` and `pz_mod_feature_request.yml`, and a `SUPPORT.md` that asks
+  players to open an issue in the mod's repo. GitHub uses them for every repo without its own. Blank issues stay
+  enabled.
 - **Reason:** Players will report issues on the Workshop page either way, but this encourages a more formal report,
   especially with a form to fill in.
 - **Rejected:** None recorded.
 - **By:** Claude (proposed), accepted by Fungusfriend (adding the Feature request form, and `SUPPORT.md` pointing to
-  the mod's repo); Claude (form fields, blank issues enabled)
+  the mod's repo; the `pz_mod_` prefix; other mods optional); Claude (form fields, blank issues enabled)
 
-### Shared pull request template
+### Shared pull request templates
 
 - **Date:** 2026-12-14
-- **Decision:** The `.github` repo holds `.github/pull_request_template.md`, which GitHub uses for every repo without
-  its own: Summary, Testing (offline tests, and which `TESTING.md` cases ran where), a checklist (sign-off, README and
-  `workshop.txt` updated, others' material linked with permission), and AI disclosure.
+- **Decision:** The `.github` repo holds pull request templates in `.github/PULL_REQUEST_TEMPLATE/`, each with
+  Summary, Testing, a checklist (sign-off, README updated, others' material linked with permission), and AI
+  disclosure. `pz_mod_pull_request_template.md` is for the mods: its Testing asks for offline tests and which
+  `TESTING.md` cases ran where, and its checklist adds `workshop.txt`. `pull_request_template.md` is a generic one.
 - **Reason:** Not recorded.
 - **Rejected:** None recorded.
-- **By:** Claude (proposed), accepted by Fungusfriend; Claude (sections and checklist)
+- **By:** Claude (proposed, sections and checklist), accepted by Fungusfriend; Fungusfriend (the folder, the
+  `pz_mod_` prefix, and the generic template)
