@@ -935,3 +935,28 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Both templates in `PULL_REQUEST_TEMPLATE/` (no template filled in by default).
 - **By:** Claude (proposed, sections and checklist), accepted by Fungusfriend; Fungusfriend (the `pz_mod_` prefix,
   the generic template, where each lives, and the address link)
+
+### Workshop pages ask for bug reports as GitHub issues
+
+- **Date:** 2026-12-14
+- **Decision:** Every mod's Workshop page gets a Bug reports and ideas section, before Source, asking players to open an
+  issue on GitHub through a link to the repo's `issues/new/choose` page, where the shared issue forms are offered. The
+  Source line drops "bug reports". `docs\WORKSHOP-PAGE.md` adds the section to its content list, template, checklist
+  and house rules.
+- **Reason:** Most players never visit GitHub, so the Workshop page is where they need to be told; GitHub issues with a
+  form get more formal reports than Workshop comments.
+- **Rejected:** None recorded.
+- **By:** Claude (proposed, and placement), accepted by Fungusfriend; Fungusfriend (wording)
+
+### Workshop AI disclosure reworded
+
+- **Date:** 2026-12-15
+- **Decision:** The Workshop pages' AI disclosure, still worded exactly as in `docs\WORKSHOP-PAGE.md` (see
+  [AI disclosure](#ai-disclosure)), becomes: "Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code,
+  docs, commits, and pull requests on my behalf. Everything it generates, I review. I test my mods thoroughly before
+  upload. I'm an experienced software developer, and I ensure it applies good coding and security practices." The
+  no-upload-before-testing house rule now rests on "I test my mods thoroughly before upload".
+- **Reason:** Not recorded.
+- **Rejected:** The previous "Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review.
+  ..." wording.
+- **By:** Fungusfriend

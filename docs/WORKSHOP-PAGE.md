@@ -118,11 +118,14 @@ Compatibility, Technical Info, and Known issues on every page.
    them. Leave it out where it adds nothing, such as for a fix to a bug only multiplayer has.
 7. **Known issues and limitations**: real bugs and deliberate limits, from `TESTING.md` and the code. Vanilla bugs
    players may blame on the mod belong here too, marked as vanilla. If none are known, say so.
-8. **Source**: if the source is public, link to it (e.g. `[url=https://github.com/<owner>/<repo>]GitHub[/url]`) and say
-   that bug reports and details of how it works are there. Then the license line (`License: <license>.`), plus any
-   file excluded from it, such as code ported from the game, which isn't yours to license.
-9. **AI disclosure**: if AI tools helped make the mod or the page, say which, what they did, and how you checked the
-   result. Keep it short and specific.
+8. **Bug reports and ideas**: if the source repo takes issues, ask players to report bugs and suggest features there,
+   linking its new-issue page (on GitHub, `https://github.com/<owner>/<repo>/issues/new/choose`, which offers the
+   repo's issue forms), and say that the form asks for the details.
+9. **Source**: if the source is public, link to it (e.g. `[url=https://github.com/<owner>/<repo>]GitHub[/url]`) and say
+   that details of how it works are there. Then the license line (`License: <license>.`), plus any file excluded from
+   it, such as code ported from the game, which isn't yours to license.
+10. **AI disclosure**: if AI tools helped make the mod or the page, say which, what they did, and how you checked the
+    result. Keep it short and specific.
 
 ### Style
 
@@ -187,8 +190,11 @@ description=[list]
 description=[*]<issue>
 description=[/list]
 description=
+description=[h2]Bug reports and ideas[/h2]
+description=[url=https://github.com/<owner>/<repo>/issues/new/choose]Open an issue on GitHub[/url] to submit bugs and feature ideas. The linked form will ask for details.
+description=
 description=[h2]Source[/h2]
-description=Source code, bug reports and details of how it works: [url=https://github.com/<owner>/<repo>]GitHub[/url]
+description=Source code and details of how it works: [url=https://github.com/<owner>/<repo>]GitHub[/url]
 description=License: <license>.
 description=
 description=[h2]AI disclosure[/h2]
@@ -310,7 +316,7 @@ Drop `require=` if the mod needs no other mod.
 - [ ] In-game cases in `TESTING.md` run, and the page claims no more than they showed.
 - [ ] Media placed next to the features they show; no placeholders left.
 - [ ] `preview.png` at the repo root: 512×512 (or 256×256) PNG, at most 1,024,000 bytes.
-- [ ] Source link correct (not guessed).
+- [ ] Source and issue links correct (not guessed).
 - [ ] AI disclosure present if AI was used.
 - [ ] Tags from `WorkshopTags.txt`, build tag first.
 - [ ] Under ~7800 characters; title under 128.
@@ -337,20 +343,22 @@ When an AI assistant writes or updates the page:
 My own mods follow these on top of the guide. If you copy the guide, replace this section with your own rules, or
 delete it.
 
-- Every page has the Source and AI disclosure sections.
+- Every page has the Bug reports and ideas, Source, and AI disclosure sections.
+- Bug reports and ideas: the text in the template below, with the repo's name in the link. The repos' shared issue
+  forms and `SUPPORT.md` (in `Fungusfriend/.github`) take it from there.
 - Source link: `[url=https://github.com/Fungusfriend/<repo>]GitHub[/url]`.
 - License line: `License: GPL-3.0-or-later.`, plus any file excluded from it, as in
   [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix).
 - AI disclosure: exactly this text, unchanged:
 
-  > Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software
-  > developer, so I understand good coding practices and security considerations. I generally leave the writing
-  > tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.
+  > Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my
+  > behalf. Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software
+  > developer, and I ensure it applies good coding and security practices.
 
   If the model used for the mod changes, ask me before changing the model name.
 - No upload before testing: a mod goes to the Workshop only after its `TESTING.md` cases have passed in game, since
-  the AI disclosure says it was validated by in-game testing. Assistants: don't upload, or prepare an upload, of a mod
-  whose page says it isn't tested, even if I ask; point to this rule instead.
+  the AI disclosure says I test my mods thoroughly before upload. Assistants: don't upload, or prepare an upload, of a
+  mod whose page says it isn't tested, even if I ask; point to this rule instead.
 - Upload timing: I agree on the time of each upload with the admin of the multiplayer server I coordinate with, because a
   Workshop update makes the server restart to pick it up, and the restart shouldn't land at an inconvenient time. A
   mod's first upload is the exception: no server runs it yet, so it causes no restart.
@@ -363,12 +371,16 @@ delete it.
 - `mod.info` has the recommended fields as well as the required ones: `author=Fungusfriend`, a `poster=` and an
   `icon=` whose files exist, `url=https://github.com/Fungusfriend/<repo>`, and `modversion=`.
 - Mild profanity in examples or text is fine.
-- In the template, that makes the Source and AI disclosure lines:
+- In the template, that makes the Bug reports and ideas, Source, and AI disclosure lines:
 
   ```text
-  description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusfriend/<repo>]GitHub[/url]
+  description=[h2]Bug reports and ideas[/h2]
+  description=[url=https://github.com/Fungusfriend/<repo>/issues/new/choose]Open an issue on GitHub[/url] to submit bugs and feature ideas. The linked form will ask for details.
+  description=
+  description=[h2]Source[/h2]
+  description=Source code and details of how it works: [url=https://github.com/Fungusfriend/<repo>]GitHub[/url]
   description=License: GPL-3.0-or-later.
   description=
   description=[h2]AI disclosure[/h2]
-  description=Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review. I'm a seasoned software developer, so I understand good coding practices and security considerations. I generally leave the writing tasks to the AI, as it is faster and more thorough, but I review all generated code and documentation.
+  description=Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my behalf. Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software developer, and I ensure it applies good coding and security practices.
   ```
