@@ -942,4 +942,17 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Most players never visit GitHub, so the Workshop page is where they need to be told; GitHub issues with a
   form get more formal reports than Workshop comments.
 - **Rejected:** None recorded.
-- **By:** Claude (proposed), accepted by Fungusfriend; Claude (wording and placement)
+- **By:** Claude (proposed, and placement), accepted by Fungusfriend; Fungusfriend (wording)
+
+### Workshop AI disclosure reworded
+
+- **Date:** 2026-12-15
+- **Decision:** The Workshop pages' AI disclosure, still worded exactly as in `docs\WORKSHOP-PAGE.md` (see
+  [AI disclosure](#ai-disclosure)), becomes: "Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code,
+  docs, commits, and pull requests on my behalf. Everything it generates, I review. I test my mods thoroughly before
+  upload. I'm an experienced software developer, and I ensure it applies good coding and security practices." The
+  no-upload-before-testing house rule now rests on "I test my mods thoroughly before upload".
+- **Reason:** Not recorded.
+- **Rejected:** The previous "Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review.
+  ..." wording.
+- **By:** Fungusfriend
