@@ -923,14 +923,18 @@ text, so an emoji or added word would break links to the entry.
 ### Shared pull request templates
 
 - **Date:** 2026-12-14
-- **Decision:** The `.github` repo holds pull request templates in `.github/PULL_REQUEST_TEMPLATE/`, each with
-  Summary, Testing, a checklist (sign-off, README updated, others' material linked with permission), and AI
-  disclosure. `pz_mod_pull_request_template.md` is for the mods: its Testing asks for offline tests and which
-  `TESTING.md` cases ran where, and its checklist adds `workshop.txt`. `pull_request_template.md` is a generic one.
-- **Reason:** Not recorded.
-- **Rejected:** None recorded.
-- **By:** Claude (proposed, sections and checklist), accepted by Fungusfriend; Fungusfriend (the folder, the
-  `pz_mod_` prefix, and the generic template)
+- **Decision:** The `.github` repo holds two pull request templates, each with Summary, Testing, a checklist
+  (sign-off, README updated, others' material linked with permission), and AI disclosure. The generic
+  `.github/pull_request_template.md` fills in every new pull request. The mods' template,
+  `.github/PULL_REQUEST_TEMPLATE/pz_mod_pull_request_template.md`, asks for offline tests and which `TESTING.md` cases
+  ran where, and its checklist adds `workshop.txt`; the contributing guide gives the address that opens a pull
+  request with it (`?quick_pull=1&template=pz_mod_pull_request_template.md`).
+- **Reason:** Fungusfriend's tests: a template in `PULL_REQUEST_TEMPLATE/` isn't applied by itself, even named
+  `pull_request_template.md`, while `.github/pull_request_template.md` is; the `template` parameter picks the mods'
+  template from the `.github` repo.
+- **Rejected:** Both templates in `PULL_REQUEST_TEMPLATE/` (no template filled in by default).
+- **By:** Claude (proposed, sections and checklist), accepted by Fungusfriend; Fungusfriend (the `pz_mod_` prefix,
+  the generic template, where each lives, and the address link)
 
 ### Workshop pages ask for bug reports as GitHub issues
 
