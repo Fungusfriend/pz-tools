@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Fungusfriend
 // SPDX-License-Identifier: MIT
+// Version: 1.0.0
 
 // PzJavap.cs - a self-contained Java class file disassembler (javap -c -p style output).
 //
@@ -12,8 +13,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+
+// The same version as the Version: line above, so a script can read it at runtime. Bump both together.
+[assembly: AssemblyInformationalVersion("1.0.0")]
 
 namespace PzTools
 {

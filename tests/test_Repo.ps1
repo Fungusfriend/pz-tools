@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
 
-# Checks across the repo: scripts parse, license headers, style, JSON, the README script table, and Markdown links.
+# Checks across the repo: scripts parse, license headers, script versions, style, JSON, the README script table, and
+# Markdown links.
 
 . (Join-Path $PSScriptRoot 'TestLib.ps1')
 
@@ -29,6 +30,19 @@ Test 'every .ps1 and .cs starts with the MIT copyright and SPDX lines' {
         $c = if ($f.Extension -eq '.cs') { '//' } else { '#' }
         if ($head.Count -lt 2 -or $head[0] -notmatch "^$c Copyright \(c\) \d{4} Fungusfriend$" -or
             $head[1] -ne "$c SPDX-License-Identifier: MIT") { $bad += Get-RepoPath $f }
+    }
+    Assert-Equal @() $bad
+}
+
+# Each script's version: bumped in every change to it (README, Versions).
+Test 'every script has a MAJOR.MINOR.PATCH version line after the license lines' {
+    $bad = @()
+    foreach ($f in $CodeFiles | Where-Object { $_.DirectoryName -like '*\scripts' }) {
+        $c = if ($f.Extension -eq '.cs') { '//' } else { '#' }
+        $head = @([IO.File]::ReadAllLines($f.FullName) | Select-Object -First 3)
+        if ($head.Count -lt 3 -or $head[2] -notmatch "^$c Version: (0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$") {
+            $bad += Get-RepoPath $f
+        }
     }
     Assert-Equal @() $bad
 }

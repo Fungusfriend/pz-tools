@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
+# Version: 1.0.0
 
 <#
 .SYNOPSIS
@@ -77,6 +78,18 @@ if (-not ('PzTools.Javap' -as [type])) {
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -Path (Join-Path $PSScriptRoot 'PzJavap.cs') `
              -ReferencedAssemblies ([System.IO.Compression.ZipArchive].Assembly.Location)
+}
+
+# This script's version (its header's Version: line) and the disassembler's, for _dump-info.txt. The disassembler's
+# comes from the compiled type, not the file: a session keeps the first PzJavap.cs it compiled, even after an edit.
+function Get-PzDumpVersions {
+    $own = 'unknown'
+    foreach ($line in [IO.File]::ReadAllLines($PSCommandPath) | Select-Object -First 5) {
+        if ($line -match '^# Version: (\S+)$') { $own = $Matches[1]; break }
+    }
+    $attr = @([PzTools.Javap].Assembly.GetCustomAttributes([Reflection.AssemblyInformationalVersionAttribute], $false))
+    $javap = if ($attr.Count) { $attr[0].InformationalVersion } else { 'unknown' }
+    "Dump-PzBytecode.ps1 $own, PzJavap.cs $javap"
 }
 
 function Find-PzGameDir {
@@ -170,6 +183,7 @@ try {
         "build id:  $(if ($buildId) { $buildId } else { 'n/a' })"
         "source date: $((Get-Item -LiteralPath $inputPath).LastWriteTime.ToString('yyyy-MM-dd HH:mm'))"
         "dumped:    $((Get-Date).ToString('yyyy-MM-dd HH:mm'))"
+        "versions:  $(Get-PzDumpVersions)"
         "include:   $($Include -join ', ')"
         "exclude:   $($Exclude -join ', ')"
         "mode:      $(if ($SignaturesOnly) { 'signatures only' } else { 'full bytecode' })"
