@@ -891,3 +891,47 @@ text, so an emoji or added word would break links to the entry.
   repo). A symlink or submodule to pz-tools' copy (GitHub doesn't follow either for this file). For the sign-off: GPL
   only, with no sign-off (leaves the Workshop licence implied); a CLA (more admin, only needed to relicense).
 - **By:** Fungusfriend (one shared guide); Claude (the `.github` repo, proposed), accepted by Fungusfriend
+
+### Repo rules move to the `.github` repo
+
+- **Date:** 2026-12-14
+- **Decision:** The house rules on recording decisions, commit sign-off and the DCO, deleting merged branches, and the
+  default-branch ruleset move from `docs\PZ-NOTES.md` to `docs/MAINTAINING.md` in
+  [`Fungusfriend/.github`](https://github.com/Fungusfriend/.github), and `docs\default-branch-ruleset.json` moves to
+  that repo's `docs/`. PZ-NOTES' House rules section links them. The `CLAUDE.md` in the folder that holds the repos
+  imports `MAINTAINING.md` from a clone of `.github` next to `pz-tools`, and the cloud setup script in the README
+  imports it from the `.github` clone. Decisions for every repo still go in pz-tools' `DECISIONS.md`.
+- **Reason:** These rules aren't specific to Project Zomboid, so they can cover every Fungusfriend repo.
+- **Rejected:** Keeping them in PZ-NOTES; a copy in `.github` with PZ-NOTES linking to it (two copies to keep in
+  step).
+- **By:** Claude (proposed), accepted by Fungusfriend
+
+### Shared issue forms and SUPPORT.md
+
+- **Date:** 2026-12-14
+- **Decision:** The `.github` repo holds a Bug report form (mod version, game build, where it happens, other mods
+  (optional), steps, expected and actual, `console.txt` errors) and a Feature request form, as
+  `.github/ISSUE_TEMPLATE/pz_mod_bug_report.yml` and `pz_mod_feature_request.yml`, and a `SUPPORT.md` that asks
+  players to open an issue in the mod's repo. GitHub uses them for every repo without its own. Blank issues stay
+  enabled.
+- **Reason:** Players will report issues on the Workshop page either way, but this encourages a more formal report,
+  especially with a form to fill in.
+- **Rejected:** None recorded.
+- **By:** Claude (proposed), accepted by Fungusfriend (adding the Feature request form, and `SUPPORT.md` pointing to
+  the mod's repo; the `pz_mod_` prefix; other mods optional); Claude (form fields, blank issues enabled)
+
+### Shared pull request templates
+
+- **Date:** 2026-12-14
+- **Decision:** The `.github` repo holds two pull request templates, each with Summary, Testing, a checklist
+  (sign-off, README updated, others' material linked with permission), and AI disclosure. The generic
+  `.github/pull_request_template.md` fills in every new pull request. The mods' template,
+  `.github/PULL_REQUEST_TEMPLATE/pz_mod_pull_request_template.md`, asks for offline tests and which `TESTING.md` cases
+  ran where, and its checklist adds `workshop.txt`; the contributing guide gives the address that opens a pull
+  request with it (`?quick_pull=1&template=pz_mod_pull_request_template.md`).
+- **Reason:** Fungusfriend's tests: a template in `PULL_REQUEST_TEMPLATE/` isn't applied by itself, even named
+  `pull_request_template.md`, while `.github/pull_request_template.md` is; the `template` parameter picks the mods'
+  template from the `.github` repo.
+- **Rejected:** Both templates in `PULL_REQUEST_TEMPLATE/` (no template filled in by default).
+- **By:** Claude (proposed, sections and checklist), accepted by Fungusfriend; Fungusfriend (the `pz_mod_` prefix,
+  the generic template, where each lives, and the address link)

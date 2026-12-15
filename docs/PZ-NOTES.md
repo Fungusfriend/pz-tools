@@ -273,11 +273,11 @@ When an AI assistant works on a mod with these notes:
   `MP-TWO-CLIENTS.md` for multiplayer tests, `WORKSHOP-PAGE.md` before writing a Workshop page. With Claude Code, a
   `CLAUDE.md` in the folder that holds the repos loads them (see the README's Setup section).
 - Claude Code cloud sessions (web and mobile) clone only the selected repos, so that `CLAUDE.md` isn't there: the
-  cloud environment's setup script imports these notes from the `pz-tools` clone instead (see the README's Setup
-  section). The repos are cloned to `/home/user/<repo>` and the session starts in `/home/user` (seen 2026-12-11; not
-  documented). Each session updates the clones when it starts, so it loads the notes from `main` as it is then.
-  Sessions with several repos don't run hooks from any repo's `.claude/settings.json`, and a repo's `CLAUDE.md` loads
-  only once Claude works in that repo.
+  cloud environment's setup script imports these notes from the `pz-tools` clone instead, and the repo rules from the
+  `.github` clone (see the README's Setup section). The repos are cloned to `/home/user/<repo>` and the session
+  starts in `/home/user` (seen 2026-12-11; not documented). Each session updates the clones when it starts, so it
+  loads the notes from `main` as it is then. Sessions with several repos don't run hooks from any repo's
+  `.claude/settings.json`, and a repo's `CLAUDE.md` loads only once Claude works in that repo.
 - In a cloud session, rename the session's `claude/...` branch to a `feature/`, `fix/`, or `docs/` branch before the
   first push (`git branch -m <new name>`), and don't push a branch that has no commits.
 - Check Java class, method and field names in the bytecode dump before writing Lua that uses them, and say which build
@@ -295,20 +295,17 @@ When an AI assistant works on a mod with these notes:
   another mod without its author's permission, donor-only features, or porting more game code than the mod needs.
 - The gotchas above are vanilla behaviour: don't try to fix them in a mod, and don't blame a mod for them.
 - When something cost time to learn, propose a note for this file.
-- Apply the house rules below if the author has them.
+- Apply the house rules below if the author has them, and the repo rules they link to.
 
 ## House rules (Fungusfriend)
 
 My own mods follow these on top of the notes. If you copy the notes, replace this section with your own rules, or
 delete it.
 
-- Decisions: each repo's `DECISIONS.md` records why things were chosen, one entry per decision (date, decision,
-  reason, rejected options, by whom). Decisions for every repo go in pz-tools' `DECISIONS.md`. When the user makes or
-  accepts a decision, add an entry at the end; don't repeat what README or CLAUDE.md already say, and don't invent a
-  reason or rejected option that wasn't stated ("Not recorded"). That I asked for it isn't a reason: the By line
-  already says who decided. A changed decision gets a new entry, and the old one is marked superseded: a
-  strikethrough on its heading (`### ~~Old decision~~`, text otherwise unchanged so its anchor holds) and a first line
-  `- **Status:** ❌ Superseded <date> by <link>`.
+- Repo rules for all my repos (recording decisions in `DECISIONS.md`, signing off commits, and setting up a new repo)
+  are in [`docs/MAINTAINING.md`](https://github.com/Fungusfriend/.github/blob/main/docs/MAINTAINING.md) in the
+  `Fungusfriend/.github` repo, next to the contributing guide, `SUPPORT.md` and the issue forms that every repo uses.
+  Claude Code loads it through the same `CLAUDE.md` as these notes (see the README's Setup section).
 - Workshop pages follow the house rules in `docs\WORKSHOP-PAGE.md` too.
 - Versions: each mod's version is `MAJOR.MINOR.PATCH` in a `modversion=` line in its `mod.info`; the game's Mods
   screen shows it. A mod not on the Workshop yet starts at `0.1.0`.
@@ -354,27 +351,3 @@ delete it.
 - Ported game code: its file's header says it is not GPL and is The Indie Stone's, with the GPLv3 section 7 permission
   in that header and in the README (see [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix)
   `Text.lua`, [`player-target-selection`](https://github.com/Fungusfriend/player-target-selection) `Targets.lua`).
-- Contributions follow the `CONTRIBUTING.md` in the [`Fungusfriend/.github`](https://github.com/Fungusfriend/.github)
-  repo: a DCO sign-off on every commit, and AI-generated parts disclosed in the pull request. GitHub uses that file
-  for every repo that has none of its own, so repos keep no copy or stub of it. A new mod repo gets a README
-  Contributing section linking to it, like the existing repos, and a link in the guide's list of repos.
-- Commit with `git commit -s` only when git's `user.name` and `user.email` are a person's, as in local sessions on my
-  PC. A cloud session commits as usual, with Claude (`Claude <noreply@anthropic.com>`) as the author and no
-  sign-off: I don't see its changes before they're committed and pushed, and I can't sign off on changes I haven't
-  seen. Before a pull request is opened, I make myself the author of those commits and sign them off (next rule), so
-  a cloud session pushes its branch and leaves opening the pull request to me.
-- The DCO GitHub app is installed on every repo and fails a pull request with any commit lacking a `Signed-off-by:`
-  line, or signed off by someone other than its author. So signing off a Claude-authored commit also makes me its
-  author: `git commit --amend --reset-author -s` for the last commit, or
-  `git rebase --exec "git commit --amend --no-edit --reset-author -s" main` for a branch. Keep the
-  `Co-Authored-By: Claude` line, and delete any `Signed-off-by:` line from Claude. A missed sign-off on my own commits:
-  `git commit --amend -s` or `git rebase --signoff main`. Then force-push the branch (never `main`).
-- New repos get automatic deletion of merged PR branches. GitHub has no account-wide default, so set it when creating
-  the repo (`gh api user/repos -f name=<repo> -F delete_branch_on_merge=true`) or right after (`gh repo edit
-  Fungusfriend/<repo> --delete-branch-on-merge`, or Settings, General, Automatically delete head branches).
-- The default branch only changes through pull requests: a ruleset with no bypass, so it applies to admins too,
-  requires a pull request (no approvals, since you can't approve your own), requires the DCO check to pass, and
-  blocks force pushes and deletion. Install the DCO app on a new repo, then add the ruleset once it has a first
-  commit:
-  `gh api -X POST repos/Fungusfriend/<repo>/rulesets --input docs/default-branch-ruleset.json` (run in pz-tools), or
-  import that file in Settings, Rules, Rulesets.
