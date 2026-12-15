@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
+# Version: 1.0.0
 
 # Dev folder locations shared by the pz-tools scripts. Dot-source it: . (Join-Path $PSScriptRoot 'PzPaths.ps1')
 #

@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
+# Version: 1.0.0
 
 # Mods= line of the dev servers' ini, shared by Deploy-PzMods.ps1 and Link-PzWorkshopMods.ps1.
 # Dot-source it after PzPaths.ps1: . (Join-Path $PSScriptRoot 'PzServerIni.ps1')

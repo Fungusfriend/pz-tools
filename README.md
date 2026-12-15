@@ -125,7 +125,8 @@ The game is found through Steam. Pass `-GameDir` if that fails.
   written out in full (`zombie.characters.IsoPlayer.getStats() : zombie.characters.Stats`), lambda
   targets, string concatenation templates (`concat "Player {} died"`), switch tables and exception tables.
 - `_index.txt`: one line per class with its declaration, quick to search.
-- `_dump-info.txt`: source jar, Steam build id, date, filters and any classes that failed to parse.
+- `_dump-info.txt`: source jar, Steam build id, date, the versions of `Dump-PzBytecode.ps1` and `PzJavap.cs` that
+  made the dump, filters and any classes that failed to parse.
 
 `-SignaturesOnly` leaves out the bytecode. It is about a tenth of the size and good for browsing the API.
 
@@ -175,6 +176,27 @@ add tests to its `tests\test_<script>.ps1`.
 A bug that's known but not fixed yet has a test of the right behavior marked `-KnownBug`, with a comment saying what
 goes wrong. It shows as `KNOWN` and doesn't fail the run while the bug is there. Once a fix makes it pass, it fails
 the run until `-KnownBug` and the comment are removed.
+
+## Versions
+
+Each file in `scripts\` has its own version, `MAJOR.MINOR.PATCH`, in a `Version:` line right after the license lines
+at its top. The scripts aren't released: there are no tags, release notes, or changelog. The version is there to say
+which copy of a script a bug report is about, and from which version a feature is there. To find the commit that set
+a version: `git log -S "Version: 1.2.0" -- scripts\Deploy-PzMods.ps1`.
+
+Every change to a script bumps its version in the same commit, also a change to its help text. Only the changed file
+is bumped: a change to `PzPaths.ps1` doesn't bump the scripts that use it. `PzJavap.cs` also has its version in an
+`AssemblyInformationalVersion` attribute, which can be read once it's compiled: bump both together.
+`Dump-PzBytecode.ps1` writes its own version and the compiled `PzJavap.cs`'s into each dump's `_dump-info.txt`.
+
+- MAJOR: an existing command line stops working or does something different, e.g. a parameter is renamed or removed,
+  a default changes, or output goes to another place or in another format that other scripts or users rely on.
+- MINOR: something is added, e.g. a new parameter or feature, that leaves existing command lines working as before.
+- PATCH: bug fixes, and changes that don't change what the script does, e.g. help text or refactoring.
+
+`tests\test_Repo.ps1` checks that every script has a `Version:` line in this format, and
+`tests\test_Dump-PzBytecode.ps1` that `PzJavap.cs`'s attribute matches its line. They can't check that a change bumped
+a version.
 
 ## Contributing
 

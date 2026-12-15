@@ -960,3 +960,22 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** The previous "Generated with Claude Opus 5.5. Validated by thorough in-game testing and code review.
   ..." wording.
 - **By:** Fungusfriend
+
+### pz-tools scripts have versions
+
+- **Date:** 2026-12-15
+- **Decision:** Each file in pz-tools' `scripts\` (the `.ps1` scripts, the dot-sourced helpers and `PzJavap.cs`) has
+  its own `MAJOR.MINOR.PATCH` version in a `Version:` comment line right after its license lines, starting at
+  `1.0.0`. Every change to a file bumps its version in the same commit; MAJOR when an existing command line stops
+  working or does something different, MINOR for additions, PATCH for fixes and changes that don't change behavior.
+  No releases, tags or changelog. `tests\test_Repo.ps1` checks the line's format. The rules are in the README,
+  Versions. `PzJavap.cs` also carries its version in an `AssemblyInformationalVersion` attribute, which
+  `tests\test_Dump-PzBytecode.ps1` checks against its `Version:` line. `Dump-PzBytecode.ps1` writes its own version
+  and the compiled disassembler's into each dump's `_dump-info.txt`.
+- **Reason:** The scripts won't be released, but a version helps locate bugs and mark when features were added. The
+  attribute makes the disassembler's version readable at runtime, which a comment isn't.
+- **Rejected:** PowerShell's `<#PSScriptInfo#>` block: `Test-ScriptFileInfo` requires a GUID, author and description
+  too (about 30 lines per file as `New-ScriptFileInfo` lays it out), the dot-sourced helpers would need help blocks
+  added for the description, and it can't go in `PzJavap.cs`.
+- **By:** Fungusfriend (versions, starting at 1.0.0; the attribute; versions in `_dump-info.txt`); Claude (header
+  line, bump rules), accepted by Fungusfriend

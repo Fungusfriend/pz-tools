@@ -117,6 +117,15 @@ function New-SampleJar([string]$Path) {
 
 # --- PzJavap.cs -------------------------------------------------------------------------------------------
 
+Test 'the compiled assembly''s version matches the Version: line in PzJavap.cs' {
+    $versions = @([IO.File]::ReadAllLines((Join-Path $ScriptsDir 'PzJavap.cs')) |
+                  ForEach-Object { if ($_ -match '^// Version: (\S+)$') { $Matches[1] } })
+    Assert-Equal 1 $versions.Count
+    $attr = [PzTools.Javap].Assembly.GetCustomAttributes([Reflection.AssemblyInformationalVersionAttribute], $false)
+    Assert-Equal 1 $attr.Count
+    Assert-Equal $versions[0] $attr[0].InformationalVersion
+}
+
 Test 'Disassemble: declaration, fields, constants, methods and bytecode' {
     $text = [PzTools.Javap]::Disassemble((New-TestClassBytes 'zombie/test/Sample' -Members), $false)
     Assert-Match $text '(?m)^// class zombie\.test\.Sample  class-file 52\.0 = Java 8$'
@@ -211,6 +220,19 @@ Test 'dump of a jar: one .txt per zombie class, _index.txt and _dump-info.txt' {
     Assert-Match $info 'classes:\s+4'
     Assert-Match $info 'errors:\s+0'
     Assert-Match $info 'mode:\s+full bytecode'
+}
+
+Test 'dump: _dump-info.txt has the script''s and PzJavap.cs''s versions from their Version: lines' {
+    $sb = New-TestSandbox
+    $jar = New-SampleJar "$sb\game.jar"
+    Assert-Ok (Invoke-Dump @{ Path = $jar; OutDir = "$sb\out" })
+    $v = @{}
+    foreach ($name in 'Dump-PzBytecode.ps1', 'PzJavap.cs') {
+        $v[$name] = @([IO.File]::ReadAllLines((Join-Path $ScriptsDir $name)) |
+                      ForEach-Object { if ($_ -match '^(#|//) Version: (\S+)$') { $Matches[2] } })[0]
+    }
+    $expected = "versions:  Dump-PzBytecode.ps1 $($v['Dump-PzBytecode.ps1']), PzJavap.cs $($v['PzJavap.cs'])"
+    Assert-Match (Get-TestFile "$sb\out\_dump-info.txt") "(?m)^$([regex]::Escape($expected))\r?$"
 }
 
 Test 'dump: -Include, -Exclude and -SignaturesOnly' {
