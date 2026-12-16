@@ -1011,3 +1011,24 @@ text, so an emoji or added word would break links to the entry.
   details, and those are on GitHub.
 - **Rejected:** Keeping Technical Info on every page (Claude flagged sip-gulp-chug's page for dropping it).
 - **By:** Fungusfriend
+
+### Workshop pages: Technical info heading in sentence case
+
+- **Date:** 2026-12-16
+- **Decision:** The guide's section is "Technical info", with the second word lowercase, in its section list and
+  template.
+- **Reason:** Like the other headings.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Workshop pages: preview in Steam Text Editor
+
+- **Date:** 2026-12-16
+- **Decision:** `docs\WORKSHOP-PAGE.md` advises previewing a page in Steam Text Editor
+  (https://daug32.github.io/SteamTextEditor/) before uploading, and its checklist asks for it.
+  `scripts\Convert-PzWorkshopText.ps1` takes the page's text out of `workshop.txt` without the `description=`
+  prefixes and, with `-Add`, puts edited text back with them.
+- **Reason:** To preview how Steam renders the page.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the advice, a script for the prefixes); Claude (the script's design: output, file or
+  clipboard, `-Add` refusing empty or already-prefixed text, and the checklist item)
