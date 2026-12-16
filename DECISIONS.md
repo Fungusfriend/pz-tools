@@ -742,8 +742,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Not recorded.
 - **By:** Claude, accepted by Fungusfriend
 
-### Workshop pages: Technical Info, no client-side line
+### ~~Workshop pages: Technical Info, no client-side line~~
 
+- **Status:** ❌ Superseded 2026-12-15 by [Workshop pages: Technical Info is optional](#workshop-pages-technical-info-is-optional)
 - **Date:** 2026-12-13
 - **Decision:** `docs\WORKSHOP-PAGE.md` no longer asks a page or `mod.info` description to say whether a mod is client
   side or server and client, or that the server must have it. The "Single player and multiplayer" section becomes
@@ -996,3 +997,17 @@ text, so an emoji or added word would break links to the entry.
   third-party PZ type-definition library (another author's, and goes stale after game updates).
 - **By:** Fungusfriend (globals, stub signatures, override markers); Claude (`runtime.version` set to Lua 5.1 in each
   `.luarc.json`, as Kahlua is Lua 5.1)
+
+### Workshop pages: Technical Info is optional
+
+- **Date:** 2026-12-15
+- **Decision:** In `docs\WORKSHOP-PAGE.md`, Technical Info is an optional section, kept only for technical details
+  players would want (such as who sees what, or single player and multiplayer differences). A short summary of the
+  tests doesn't earn it a place. Compatibility and Known issues stay on every page. The rest of
+  [the earlier decision](#workshop-pages-technical-info-no-client-side-line) stands: pages don't say whether a mod is
+  client side or that the server must have it, never call a mod a per-player install, and test cases still put
+  client-side mods in the server's `Mods=`.
+- **Reason:** No one will care to read a short description of the tests. Players who want test info want the
+  details, and those are on GitHub.
+- **Rejected:** Keeping Technical Info on every page (Claude flagged sip-gulp-chug's page for dropping it).
+- **By:** Fungusfriend

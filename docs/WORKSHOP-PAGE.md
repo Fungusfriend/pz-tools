@@ -99,7 +99,7 @@ repo for anyone interested, and the page links to it. A short "how" is fine wher
 expects (e.g. "the server decides the result").
 
 Sections, in this order. Drop a section only if it has nothing true to say (e.g. no bonus features); keep
-Compatibility, Technical Info, and Known issues on every page.
+Compatibility and Known issues on every page. Technical Info is optional.
 
 1. **Intro**: one or two sentences: the problem, and what the mod does about it. No heading.
 2. **Features**: the main features, as a list. Name the menu options, moodles, items etc. exactly as the game shows
@@ -112,10 +112,10 @@ Compatibility, Technical Info, and Known issues on every page.
    - Safe to add to an existing save or server? Safe to remove, and what's left behind if removed?
    - Other mods: which vanilla behaviour it replaces, so players can guess conflicts, and any mods known to work
      or conflict. Companion mods by the same author.
-6. **Technical Info**: technical details players may want, such as what was tested (dedicated server, hosted,
-   several players) and who sees what. The heading can say more where that fits the section (e.g. "Technical Info
-   and Testing"). Recommended: whether the mod works in single player, multiplayer or both, and what differs between
-   them. Leave it out where it adds nothing, such as for a fix to a bug only multiplayer has.
+6. **Technical Info** (optional): technical details players would want, such as who sees what, or what differs
+   between single player and multiplayer. The heading can say more where that fits the section. Leave it out when
+   there's nothing like that to say. A short summary of the tests doesn't earn it a place: players who want test
+   info want the details, and those are in `TESTING.md`, which the Source link leads to.
 7. **Known issues and limitations**: real bugs and deliberate limits, from `TESTING.md` and the code. Vanilla bugs
    players may blame on the mod belong here too, marked as vanilla. If none are known, say so.
 8. **Bug reports and ideas**: if the source repo takes issues, ask players to report bugs and suggest features there,
@@ -183,7 +183,7 @@ description=[*]<Replaces vanilla ...; mods that change the same thing may confli
 description=[/list]
 description=
 description=[h2]Technical Info[/h2]
-description=<What was tested, e.g. "Tested on a dedicated server with N players.", and, if useful, single player and multiplayer differences or "Works the same in both.">
+description=<Optional: technical details players would want, e.g. who sees what, or single player and multiplayer differences. Drop the section if there are none.>
 description=
 description=[h2]Known issues and limitations[/h2]
 description=[list]
