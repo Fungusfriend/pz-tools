@@ -979,3 +979,20 @@ text, so an emoji or added word would break links to the entry.
   added for the description, and it can't go in `PzJavap.cs`.
 - **By:** Fungusfriend (versions, starting at 1.0.0; the attribute; versions in `_dump-info.txt`); Claude (header
   line, bump rules), accepted by Fungusfriend
+
+### Lua language server: per-repo globals, real stub signatures, marked overrides
+
+- **Date:** 2026-12-15
+- **Decision:** Each mod repo has a `.luarc.json` at its root for the Lua language server (sumneko.lua in VS Code)
+  that lists, in `diagnostics.globals`, the game globals the mod and its tests use. Test stubs of game functions take
+  the same parameters as the game's (checked in vanilla Lua or the bytecode dump), so the server doesn't read a call's
+  arguments as too many. Each place a mod replaces a vanilla function gets a
+  `---@diagnostic disable-next-line: duplicate-set-field` line above it, since the override is deliberate.
+- **Reason:** The server had no definitions for the game's API, so it took test stubs as the game's definitions and
+  reported false problems: duplicate fields where a mod and its test both set a vanilla function, and wrong argument
+  counts where a stub took fewer parameters than the game.
+- **Rejected:** Leaving `tests\` out of the server's workspace (more undefined-global warnings in mod code, fewer
+  checks in tests); turning off `duplicate-set-field` and `redundant-parameter` (also hides real mistakes); a
+  third-party PZ type-definition library (another author's, and goes stale after game updates).
+- **By:** Fungusfriend (globals, stub signatures, override markers); Claude (`runtime.version` set to Lua 5.1 in each
+  `.luarc.json`, as Kahlua is Lua 5.1)
