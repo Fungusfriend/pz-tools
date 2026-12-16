@@ -14,6 +14,12 @@ at the end; if you copy this guide, replace that section with your own or delete
   from the game sends `title=`, `description=`, `tags=` and `visibility=` to Steam and overwrites the page**, so edits
   made on the Steam website are lost at the next update. Make every change in `workshop.txt`.
 - One `description=` per line; an empty `description=` is a blank line. Steam BBCode works (see the template).
+- `[code]...[/code]` is a block, not inline: Steam draws it as its own fixed-width box with a line break before and
+  after, so `Set [code]Mods=TICS[/code] in the ini.` becomes three lines. It keeps spaces and indentation, so it suits
+  multi-line snippets such as `servertest.ini` lines. Steam has no inline code tag: in a sentence, use `[b]...[/b]`
+  or plain text. `[noparse]...[/noparse]` shows BBCode tags literally (e.g. `[img]`) but isn't fixed-width.
+  [Steam's formatting help](https://steamcommunity.com/comment/Recommendation/formattinghelp) doesn't say whether
+  tags inside `[code]` are parsed: check the page after upload before relying on either.
 - The game appends `Workshop ID: <id>` and `Mod ID: <id>` lines to the end of the description on upload. Don't write
   them yourself.
 - Steam limits: description 8000 characters (including the appended ID lines, so stay under ~7800), title 128.
