@@ -32,6 +32,22 @@ at the end; if you copy this guide, replace that section with your own or delete
   Steam shows it larger and it stays sharp on high-DPI screens.
 - `workshop.txt`, `preview.png` and any page media sit outside `Contents\`, so they don't ship to players.
 
+### Previewing the page
+
+To see how Steam will render the page before uploading, paste its text into
+[Steam Text Editor](https://daug32.github.io/SteamTextEditor/), a web page that previews Steam's BBCode. It isn't
+Valve's, so check the page on Steam after the upload too. The editor takes the text without the `description=`
+prefixes: `scripts\Convert-PzWorkshopText.ps1` strips them out, and with `-Add` puts the edited text back into
+`workshop.txt`:
+
+```powershell
+.\scripts\Convert-PzWorkshopText.ps1 <repo> -Clipboard          # copy the page's text, without prefixes
+.\scripts\Convert-PzWorkshopText.ps1 <repo> -Add -Clipboard     # replace the page's text with the clipboard's
+```
+
+`-Out <file>` and `-From <file>` use a file instead of the clipboard; `-DryRun` with `-Add` shows the result without
+writing it. `workshop.txt` stays the source of truth: copy edits made in the editor back with `-Add`.
+
 ## Media
 
 Gather screenshots, GIFs or videos of the features worth showing before writing the page.
@@ -118,7 +134,7 @@ Compatibility and Known issues on every page. Technical Info is optional.
    - Safe to add to an existing save or server? Safe to remove, and what's left behind if removed?
    - Other mods: which vanilla behaviour it replaces, so players can guess conflicts, and any mods known to work
      or conflict. Companion mods by the same author.
-6. **Technical Info** (optional): technical details players would want, such as who sees what, or what differs
+6. **Technical info** (optional): technical details players would want, such as who sees what, or what differs
    between single player and multiplayer. The heading can say more where that fits the section. Leave it out when
    there's nothing like that to say. A short summary of the tests doesn't earn it a place: players who want test
    info want the details, and those are in `TESTING.md`, which the Source link leads to.
@@ -188,7 +204,7 @@ description=[*]<Safe to add to an existing save. Removing it ...>
 description=[*]<Replaces vanilla ...; mods that change the same thing may conflict.>
 description=[/list]
 description=
-description=[h2]Technical Info[/h2]
+description=[h2]Technical info[/h2]
 description=<Optional: technical details players would want, e.g. who sees what, or single player and multiplayer differences. Drop the section if there are none.>
 description=
 description=[h2]Known issues and limitations[/h2]
@@ -321,6 +337,7 @@ Drop `require=` if the mod needs no other mod.
 - [ ] Every claim backed by the code, `README.md` or `TESTING.md`.
 - [ ] In-game cases in `TESTING.md` run, and the page claims no more than they showed.
 - [ ] Media placed next to the features they show; no placeholders left.
+- [ ] Page previewed in [Steam Text Editor](#previewing-the-page).
 - [ ] `preview.png` at the repo root: 512×512 (or 256×256) PNG, at most 1,024,000 bytes.
 - [ ] Source and issue links correct (not guessed).
 - [ ] AI disclosure present if AI was used.

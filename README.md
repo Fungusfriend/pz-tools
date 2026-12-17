@@ -11,6 +11,7 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), d
 | `scripts\Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
 | `scripts\Compare-PzBytecode.ps1` | Compares two bytecode dumps member by member, to see which methods and fields a game update changed, and shows a method's bytecode diff. See "Comparing game updates" below. |
 | `scripts\Export-PzPreview.ps1` | Renders a mod's text logo, `<repo>\art\preview.html` (started from `templates\preview.html` with `-New`), with headless Edge into its Workshop `preview.png` (512×512), or with `-Poster` its `mod.info` poster (256×256). Each mod sets its own font, colors and font settings. See "Preview image and poster" in `docs\WORKSHOP-PAGE.md`. |
+| `scripts\Convert-PzWorkshopText.ps1` | Takes a mod's Workshop page text out of `workshop.txt` without the `description=` prefixes (to the output, a file, or the clipboard), to preview it in Steam Text Editor or edit it elsewhere, and with `-Add` puts edited text back with the prefixes. See "Previewing the page" in `docs\WORKSHOP-PAGE.md`. |
 | `scripts\PzPaths.ps1` | Shared by the scripts: the dev root (`-DevRoot`, else `$env:PZ_DEV_ROOT`, else `C:\Development`) and the dev folder names under it. |
 | `scripts\PzServerIni.ps1` | Shared by `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1`: updates the `Mods=` line in the dev servers' ini, with the ids read from each mod's `mod.info`. |
 
