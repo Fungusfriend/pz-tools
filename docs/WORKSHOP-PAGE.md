@@ -294,8 +294,10 @@ update.
   usually write `\ModId`; the game strips backslashes, so `ModA` works too. Don't put spaces after commas: entries
   aren't trimmed. Only the last `require=` line counts. The same format and rules apply to the next three.
 - `incompatible`: mod ids that can't be enabled with this one. While either is enabled, the other can't be selected.
-- `loadModAfter`, `loadModBefore`: load this mod after or before the listed mods, when load order matters (e.g. both
-  replace the same vanilla function).
+- `loadModAfter`, `loadModBefore`: the mods this one should load after or before, when order matters (e.g. both
+  replace the same vanilla function). Only a hint: the game doesn't enforce it, and a server's `Mods=` keeps its own
+  order. Only the Mods screen's load order panel uses it, to flag a mod out of order and for Auto-sort (see the
+  load-order note in [PZ-NOTES.md](PZ-NOTES.md#game-behavior)). Where order matters, also say it on the Workshop page.
 - `versionMax`: the newest game version the mod works on, same format as `versionMin`. Set it only when a later version
   is known to break the mod.
 - `modversion`: the mod's own version, free text, shown in the Version row of the game's Mods screen. If you set it,
