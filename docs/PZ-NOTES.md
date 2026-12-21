@@ -126,6 +126,13 @@ the build it was checked against: re-check it after a game update.
   ignoring case. So when two mods wrap the same vanilla function, the one later in `Mods=` wraps the other's version.
   `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1` add new ids at the end of `Mods=`: set the order by hand when it
   matters (`-SkipModsLine`).
+- **`loadModBefore=` and `loadModAfter=` in `mod.info` don't change the load order** (`ChooseGameInfo.readModInfoAux`
+  and `ChooseGameInfo$Mod`, `ModLoadOrderPanel.lua` and `ModOrderListBox.lua`, build 27379912). The game reads them,
+  then never uses them when loading: only the client's Mods screen does, in its load order panel. There, a mod out of
+  the order they ask for is drawn orange, and the Auto-sort button sorts by them (and `require=`). Accepting the panel
+  saves that order for the client's own mod list (single player). A server's `Mods=` is never reordered, so in
+  multiplayer only the order written there counts. Use them as a hint for players, and don't rely on them where
+  order matters: make the code work in either order, or say the order on the Workshop page.
 - **`Mods=` takes the `mod.info` id, not the folder name** (`ZomboidFileSystem.searchForModInfo`,
   `ChooseGameInfo.readModInfoAux`, `ZomboidFileSystem.getModVersionDirName`, build 26486631). The game reads each mod
   folder's `mod.info` and maps its `id=` to the folder, and looks up each `Mods=` entry by that id. A mod's folder
