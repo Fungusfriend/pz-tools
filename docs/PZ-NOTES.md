@@ -176,6 +176,15 @@ the build it was checked against: re-check it after a game update.
   client's `-modfolders` launch option changes the order (default `workshop,steam,mods`); the dedicated server doesn't
   read it. The console's `loading <id>` line has no path; for a mod without its own animations, the paths in the
   `NoSuchFileException ... AnimSets` lines after it (see [gotchas](#in-game-testing-gotchas)) show which copy loaded.
+- **A removed or renamed sandbox option is dropped without warning, and its value is lost**
+  (`SandboxOptions.readLuaFile` and `load(ByteBuffer)`, `GameServer` startup, `GameWindow.save`, build 27379912). Only
+  options the loaded mods still define are read; a value for any other is skipped, never fatal (only a Lua error in
+  the file stops the server). A dedicated server runs `Server\<name>_SandboxVars.lua`, reads each known option from
+  it, logs nothing about the rest, then writes the file back at once with only the known options, so the admin's old
+  values are gone from it after the first start. A save's `map_sand.bin` logs `ERROR unknown SandboxOption
+  "<Mod>.<Option>"` for each one when the world loads, and the next world save rewrites it without them. So removing
+  or renaming an option can't crash a server, but the server's setting for it silently stops applying and is deleted,
+  which is why the house rules make it a MAJOR version. Expect that `ERROR` line once in a test after such a change.
 - **Multiplayer: the server only runs timed actions whose class derives from `ISBaseTimedAction`**
   (`NetTimedAction.set` and `parse`, `LuaManager.getLuaClassDerivedFrom`, build 27379912). A client sends a timed
   action as its `Type` and its fields, and the server rebuilds it by calling `<Type>.new` with those fields. Since
