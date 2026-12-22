@@ -376,11 +376,12 @@ delete it.
   [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix).
 - AI disclosure: exactly this text, unchanged:
 
-  > Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my
-  > behalf. Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software
-  > developer, and I ensure it applies good coding and security practices.
+  > Assisted by Claude. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my behalf.
+  > Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software developer,
+  > and I ensure it applies good coding and security practices.
 
-  If the model used for the mod changes, ask me before changing the model name.
+  Don't name the model or its version here. Pull requests (their AI disclosure section) and commit messages (the
+  `Co-Authored-By:` line) do.
 - No upload before testing: a mod goes to the Workshop only after its `TESTING.md` cases have passed in game, since
   the AI disclosure says I test my mods thoroughly before upload. Assistants: don't upload, or prepare an upload, of a
   mod whose page says it isn't tested, even if I ask; point to this rule instead.
@@ -407,5 +408,5 @@ delete it.
   description=License: GPL-3.0-or-later.
   description=
   description=[h2]AI disclosure[/h2]
-  description=Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my behalf. Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software developer, and I ensure it applies good coding and security practices.
+  description=Assisted by Claude. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my behalf. Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software developer, and I ensure it applies good coding and security practices.
   ```

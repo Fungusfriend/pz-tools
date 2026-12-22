@@ -949,8 +949,10 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Claude (proposed, and placement), accepted by Fungusfriend; Fungusfriend (wording)
 
-### Workshop AI disclosure reworded
+### ~~Workshop AI disclosure reworded~~
 
+- **Status:** ❌ Superseded 2026-12-21 by
+  [Workshop AI disclosure without a model version](#workshop-ai-disclosure-without-a-model-version).
 - **Date:** 2026-12-15
 - **Decision:** The Workshop pages' AI disclosure, still worded exactly as in `docs\WORKSHOP-PAGE.md` (see
   [AI disclosure](#ai-disclosure)), becomes: "Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code,
@@ -1032,3 +1034,16 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the advice, a script for the prefixes); Claude (the script's design: output, file or
   clipboard, `-Add` refusing empty or already-prefixed text, and the checklist item)
+
+### Workshop AI disclosure without a model version
+
+- **Date:** 2026-12-21
+- **Decision:** The Workshop pages' AI disclosure, still worded exactly as in `docs\WORKSHOP-PAGE.md` (see
+  [AI disclosure](#ai-disclosure)), starts "Assisted by Claude." instead of "Assisted by Claude Opus 5.5."; the rest of
+  the text is unchanged. Pull requests and commit messages (the `Co-Authored-By:` line) still name the model (see
+  [AI disclosure in pull requests](#ai-disclosure-in-pull-requests-assisted-by)). The house rule to ask before changing
+  the model name is gone. The no-upload-before-testing house rule still rests on "I test my mods thoroughly before
+  upload".
+- **Reason:** Not recorded.
+- **Rejected:** A placeholder in the guide, with each page naming the models used on that mod.
+- **By:** Fungusfriend
