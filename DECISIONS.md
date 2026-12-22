@@ -1053,6 +1053,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-22
 - **Decision:** `docs\PZ-NOTES.md` recommends that any mod with mod options has a "Reset to defaults" button. It's
   in the development tips, so it's for anyone who uses the notes, not only a house rule.
-- **Reason:** Not recorded.
+- **Reason:** No such button exists by default, and it will be useful for players who experiment with mod options and
+  may want to reset back to the intended values later.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the recommendation); Claude (where it goes, how-to details)
