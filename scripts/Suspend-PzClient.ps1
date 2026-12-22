@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 <#
 .SYNOPSIS
@@ -29,7 +29,7 @@
 #>
 [CmdletBinding(DefaultParameterSetName = 'Client')]
 param(
-    # Which dev client: A, B, C (non-Steam) or Game (Steam dev game).
+    # Which dev client: A, B, C (non-Steam), or Game (Steam dev game).
     [Parameter(Mandatory, Position = 0, ParameterSetName = 'Client')]
     [ValidateSet('A', 'B', 'C', 'Game')]
     [string]$Client,

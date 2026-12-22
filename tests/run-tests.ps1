@@ -6,13 +6,13 @@
   Runs the offline tests of the pz-tools scripts: every tests\test_*.ps1, each in its own PowerShell process.
 
 .DESCRIPTION
-  The tests run the scripts against throwaway profiles, repos and a fake Steam library in %TEMP%\pz-tools-tests,
+  The tests run the scripts against throwaway profiles, repos, and a fake Steam library in %TEMP%\pz-tools-tests,
   with USERPROFILE and PZ_DEV_ROOT pointing there, so they never touch the real play or dev profiles, Steam's
-  downloads or the game. No install needed: plain Windows PowerShell 5.1, plus git for the Deploy-PzMods.ps1
+  downloads, or the game. No install needed: plain Windows PowerShell 5.1, plus git for the Deploy-PzMods.ps1
   tests. Some tests start stand-in processes named java.exe or ProjectZomboid64.exe (a compiled program that only
   sleeps) to check the scripts' running-game guards and Suspend-PzClient.ps1; they're stopped when the test ends.
 
-  They check what the scripts do with files, folders and processes, not that the game reads the result as they
+  They check what the scripts do with files, folders, and processes, not that the game reads the result as they
   expect: that still needs a check in the game.
 
 .EXAMPLE

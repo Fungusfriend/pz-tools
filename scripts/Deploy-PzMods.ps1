@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 <#
 .SYNOPSIS
@@ -11,7 +11,7 @@
     <repo>\Contents\mods\<ModId>\...
     <repo>\workshop.txt
     <repo>\preview.png
-  Only Contents\, workshop.txt and preview.png are deployed (whitelist), so .git, CI files,
+  Only Contents\, workshop.txt, and preview.png are deployed (whitelist), so .git, CI files,
   README etc. never reach the game or a Workshop upload.
 
   -Mod takes mod ids or repo folder names, e.g. ChatBubbleFix or chat-bubble-fix for the same repo. Mod ids are looked
@@ -32,7 +32,7 @@
 
   -Remove undeploys instead: it deletes what a deploy of the same mods to the same profiles would write, i.e.
   <CacheDir>\Workshop\<repo>, or with -NoSteam each <CacheDir>\mods\<ModId> the repo's working tree has under
-  Contents\mods. Nothing else in the profile is touched: other mods, the game's own files and links made by
+  Contents\mods. Nothing else in the profile is touched: other mods, the game's own files, and links made by
   Link-PzWorkshopMods.ps1 stay. A ModId the repo no longer has isn't removed; delete that folder by hand.
   It refuses to remove a deployed copy whose workshop.txt has a Workshop id the repo's workshop.txt lacks.
 
@@ -56,7 +56,7 @@
   .\Deploy-PzMods.ps1 MyModA -CacheDir D:\Dev\PZ-Dev  # one profile, any path
   .\Deploy-PzMods.ps1 MyModA -Ref v1.2.0        # committed tag/branch/commit only (git archive)
   .\Deploy-PzMods.ps1 MyModA, MyModB -DryRun    # show what would change
-  .\Deploy-PzMods.ps1 MyModA -NoSteam           # -> non-Steam client A, client B and server profiles
+  .\Deploy-PzMods.ps1 MyModA -NoSteam           # -> non-Steam client A, client B, and server profiles
   .\Deploy-PzMods.ps1 MyModA -DevRoot D:\Dev    # default profiles, under another root
   .\Deploy-PzMods.ps1 MyModA -NoSteam -Remove -DryRun  # show what undeploying from the non-Steam profiles deletes
 #>
@@ -79,7 +79,7 @@ param(
 
     # Dev profiles, same values as the -cachedir launch option. Avoid spaces.
     # Default: the game and the dedicated server; with -NoSteam, the non-Steam clients A, B (C if its folder
-    # exists) and server.
+    # exists), and server.
     [string[]]$CacheDir,
 
     # Deploy to <CacheDir>\mods\<ModId> for the game and server started without Steam.

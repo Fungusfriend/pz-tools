@@ -101,7 +101,7 @@ function New-TestJar([string]$Path, [hashtable]$Entries) {
 }
 
 # A jar like the game's, in miniature: the sample class, an inner class, a second package, a library class,
-# module-info and a META-INF class that are skipped.
+# module-info, and a META-INF class that are skipped.
 function New-SampleJar([string]$Path) {
     New-TestJar $Path @{
         'zombie/test/Sample.class'          = (New-TestClassBytes 'zombie/test/Sample' -Members)

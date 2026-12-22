@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 # Mods= line of the dev servers' ini, shared by Deploy-PzMods.ps1 and Link-PzWorkshopMods.ps1.
 # Dot-source it after PzPaths.ps1: . (Join-Path $PSScriptRoot 'PzServerIni.ps1')
@@ -99,7 +99,7 @@ function Test-PzServerRunning([string]$ProfileDir) {
 # Adds the ModIds to, or takes them out of, the Mods= line of a server profile's <ServerName>.ini. New ids go at the
 # end; other entries keep their order and form. The game strips '\' from Mods= entries (the Build 42 '\ModId' form), so
 # entries are compared without it. Case matters: the game looks each id up in a HashMap of mod.info ids
-# (ChooseGameInfo.getModDetails, ZomboidFileSystem.getModDir and searchForModInfo, build 26486631), so 'MyMod' and
+# (ChooseGameInfo.getModDetails, ZomboidFileSystem.getModDir, and searchForModInfo, build 26486631), so 'MyMod' and
 # 'mymod' are different mods, and an entry whose case differs from the mod.info id doesn't load. Left alone, with a
 # warning, when the ini doesn't exist or has no single Mods= line, or the server is running (it writes its ini from
 # memory and would undo the change). $Tag prefixes each message, e.g. '[MyModA]'.
