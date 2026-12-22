@@ -288,6 +288,9 @@ Commands and techniques that save time when testing or developing a mod. Check t
   nothing, since vanilla saves the key.
   Example: [`item-stats-expanded`](https://github.com/Fungusfriend/item-stats-expanded) `Options.lua`
   (`watchPageKeys`), which adds it once its Reset to defaults button is pressed.
+  [`reishi-balm`](https://github.com/Fungusfriend/reishi-balm) `KeyCancel.lua` fixes it for the game's keys and every
+  mod's, also the Shift, Ctrl, and Alt pressed with them. Turn it off (sandbox option "Fix: canceled key changes in
+  Options") to see what your mod does without it; in the main menu it's always on, so test in a game.
 - **Mod options: a key bind named with a translation key can't be changed.** A vanilla bug
   (`MainOptions:addModOptionsPanel` and `MainOptions.keyPressHandler`, `ISSetKeybindDialog.lua`, build 27379912;
   confirmed by running the game's Lua outside the game, not seen in game). The page translates the name given to
