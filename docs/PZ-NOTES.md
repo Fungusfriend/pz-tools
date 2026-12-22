@@ -1,9 +1,9 @@
 # Project Zomboid modding notes
 
 Notes for developing Project Zomboid mods with the pz-tools scripts: how the repos and dev profiles are laid out, how to
-read the game's Java code, how the game behaves where mods meet it, tips that speed up testing, and in-game quirks that
-cost time to learn. Add a note when something about the game, tooling, or workflow is non-obvious and cost time to
-learn.
+read the game's Java code, how to avoid false problems from the Lua language server, how the game behaves where mods
+meet it, tips that speed up testing, and in-game quirks that cost time to learn. Add a note when something about the
+game, tooling, or workflow is non-obvious and cost time to learn.
 
 They work whether you read them yourself or load them into an AI assistant: [For assistants](#for-assistants) says how
 an assistant should use them. My own rules for my mods are in [House rules](#house-rules-fungusfriend) at the end; if
@@ -112,6 +112,69 @@ come up when making mods, not legal advice; where it differs from the pages, the
 - The dump is the game's code: never commit it to a mod repo or publish it.
 - No JDK is needed: `scripts\PzJavap.cs` is compiled by Windows PowerShell 5.1, so edits to it must stay C# 5 (no
   `$""`, `?.`, `=>` members, `out var`). Start a new PowerShell process to pick up edits.
+
+## Lua language server in VS Code
+The Lua extension (`sumneko.lua`) doesn't know the game's API. It takes a mod's test stubs for the game's definitions,
+so it reports problems that aren't there. Write mod code and tests as below from the start, so that what's left in the
+Problems panel is worth reading. Checked with version 3.19.4.
+
+- **List the game's globals in `.luarc.json`** (else `undefined-global`). Each mod repo has one at its root, with
+  `runtime.version` set to Lua 5.1, which the game's Kahlua is based on, and every game global the mod and its tests
+  use, sorted ignoring case. Add a global in the same change as the code that first uses it. Check that it exists in
+  vanilla Lua or the bytecode dump first: a listed name is never reported again, typos included. Another mod's global
+  that yours checks for goes here too. The server reads the file only when the mod's repo is a workspace root in VS
+  Code, not when only the folder that holds the repos is open.
+
+  ```json
+  {
+      "runtime.version": "Lua 5.1",
+      "diagnostics.globals": [
+          "Events",
+          "getText",
+          "ISToolTipInv"
+      ]
+  }
+  ```
+
+- **Give test stubs the game's parameters** (else `redundant-parameter`), also those the stub ignores, with the names
+  and order from vanilla Lua or the bytecode dump. Use `...` where the game takes a varying number.
+
+  ```lua
+  getText = function(key, ...) return key end         -- not function(key)
+  function PZAPI.ModOptions:create(modOptionsID, name) -- not create()
+  ```
+
+- **Mark each deliberate override** (else `duplicate-set-field`): put this line directly above every place the mod
+  replaces a vanilla function, in either form (`function ISFoo:bar()` or `ISFoo.bar = function`). It clears the
+  warning on the test's stub of that function too.
+
+  ```lua
+  local previousRender = ISToolTipInv.render
+
+  ---@diagnostic disable-next-line: duplicate-set-field
+  function ISToolTipInv:render()
+  ```
+
+- **Don't assign the same stub again to change what it returns** (`duplicate-set-field`). Have it return a local, and
+  change the local: `local limit = 10`, `S.snackLimit = function() return limit end`, then `limit = 5`.
+- **Say so when a stub returns less than the game does** (else `undefined-field` or `need-check-nil` where the result
+  is used). The server takes `getPlayer = function() return nil end` to mean that it's always nil. Put `---@return any`
+  above it, or `---@return table` when it returns a table the server reads too narrowly.
+- **Start a local that another function fills with `{}` or a type** (else `need-check-nil` and `undefined-field`). After
+  `local button = nil`, the server doesn't see the function that sets it. Use `local button = {}`, or put
+  `---@type any` above it where the code has to tell nil apart.
+- **Handle a nil the server can't rule out**, if that costs nothing: `return cache and cache[key]` after a call that
+  builds `cache`. If it can't be nil, silence that line and say why:
+  `---@diagnostic disable-next-line: need-check-nil -- buildIconMap sets it`.
+- **Silence one line and one code at a time.** Don't turn a check off for a file or in `.luarc.json`, and don't leave
+  `tests\` out of the workspace: both hide real mistakes. Read a warning before silencing it: a real one gets fixed.
+
+To list a repo's problems without opening VS Code, run this in the folder that holds the repos:
+
+```powershell
+$server = Get-Item "$HOME\.vscode\extensions\sumneko.lua-*\server\bin\lua-language-server.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
+& $server --check=<repo folder> --checklevel=Warning
+```
 
 ## Game behavior
 How the game works where it matters for designing a mod, or for explaining how a mod changes vanilla. Each note names
@@ -351,6 +414,9 @@ When an AI assistant works on a mod with these notes:
   `tests\` folder, not a scratch file, even when the code it tests calls the game. pz-tools' scripts have their own
   tests in `pz-tools\tests` (plain PowerShell, `.\tests\run-tests.ps1`): change a script, update its
   `test_<script>.ps1` and bump the `Version:` line in its header (see the pz-tools README, Versions).
+- Write Lua, tests included, per [Lua language server in VS Code](#lua-language-server-in-vs-code) by default: update
+  `.luarc.json`, give stubs the game's parameters, and mark overrides in the same change as the code. Run its check
+  command if the extension is installed, and clear what your change added.
 - In-game checks are the author's to run. Write them as cases in the mod's `TESTING.md`; don't report a case as passed
   unless the author ran it.
 - Flag anything that would break the [Modding policy](#modding-policy) before writing it, such as material from

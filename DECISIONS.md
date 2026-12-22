@@ -1044,7 +1044,9 @@ text, so an emoji or added word would break links to the entry.
   [AI disclosure in pull requests](#ai-disclosure-in-pull-requests-assisted-by)). The house rule to ask before changing
   the model name is gone. The no-upload-before-testing house rule still rests on "I test my mods thoroughly before
   upload".
-- **Reason:** Not recorded.
+- **Reason:** Keeping the models up to date in each repo's files would be annoying, especially if multiple models were
+  used in a single repo. People generally don't care which model was used, anyway. Plus, the model is still included in
+  PRs and commits.
 - **Rejected:** A placeholder in the guide, with each page naming the models used on that mod.
 - **By:** Fungusfriend
 
@@ -1057,3 +1059,14 @@ text, so an emoji or added word would break links to the entry.
   may want to reset back to the intended values later.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the recommendation); Claude (where it goes, how-to details)
+
+### Lua language server guide in PZ-NOTES.md, the default for generated code
+
+- **Date:** 2026-12-22
+- **Decision:** `docs\PZ-NOTES.md` has a guide to avoiding false problems from the Lua language server in VS Code,
+  based on [the earlier decision](#lua-language-server-per-repo-globals-real-stub-signatures-marked-overrides).
+  Generated code follows it by default.
+- **Reason:** Eliminates false flags when reviewing code in VS Code.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the guide, and it being the default); Claude (the advice beyond the earlier decision: stub
+  return types, locals set later, reassigned stubs, and the command-line check)
