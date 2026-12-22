@@ -241,7 +241,8 @@ Commands and techniques that save time when testing or developing a mod. Check t
   `MainOptions:addModOptionsPanel`, build 27379912).
   - Change the page's controls (`option.element`, which exists only while the page is built), not the saved values, so
     Apply saves the defaults and Cancel drops them. `option:setValue(...)` changes the saved value at once, so Cancel
-    can't undo it.
+    can't undo it. Key binds are the exception: Cancel leaves the changed key on the page, unless your mod puts it back
+    (see [gotchas](#in-game-testing-gotchas)).
   - A slider's `setCurrentValue(value)` turns Apply on by itself. Changing a key bind, combo box, or tick box from Lua
     doesn't: tell the page with `MainOptions.instance.gameOptions:onChange(<game option>)`.
   - Examples: [`sip-gulp-chug`](https://github.com/Fungusfriend/sip-gulp-chug) `SipGulpChugOptions.lua` (sliders
@@ -274,6 +275,30 @@ Commands and techniques that save time when testing or developing a mod. Check t
   size, over its arrow buttons. The code for combo boxes skips their tooltip too (not checked in game). Tick boxes,
   text entries, color pickers, buttons, and key binds do get theirs. Put a slider's help text in an
   `options:addDescription(...)` line instead, which is always visible.
+- **Mod options: Cancel doesn't undo a changed key bind, and the next Apply saves it.** A vanilla bug
+  (`MainOptions:addModOptionsPanel` and `onConfirmModalClick`, `GameOption.lua`, `PZAPI.ModOptions:save`, build
+  27379912; confirmed by running the game's Lua outside the game, not seen in game). Cancel here is Back, then No to
+  "Options were changed. Apply the changes?". Every other control on the Mods page that holds a value has a
+  `GameOption` in the screen's `gameOptions`, which puts the saved value back when the screen opens again. A key
+  bind has none, so the changed key stays in `option.element.keyCode` and on its button, also after reopening the
+  screen, and the next Apply or Accept saves it. The mod's `getValue()` keeps returning the saved key until then. The
+  game's own keys on the Key Bindings page have the same bug (`MainOptions:addKeybindingPanel` and `saveKeys`). To fix
+  it for your mod's keys, add a `GameOption` to `MainOptions.instance.gameOptions` once the page is built, whose `toUI`
+  and `restoreOriginalValue` put the saved key back in `element.keyCode` and on `element.btn`, and whose `apply` does
+  nothing, since vanilla saves the key.
+  Example: [`item-stats-expanded`](https://github.com/Fungusfriend/item-stats-expanded) `Options.lua`
+  (`watchPageKeys`), which adds it once its Reset to defaults button is pressed.
+- **Mod options: a key bind named with a translation key can't be changed.** A vanilla bug
+  (`MainOptions:addModOptionsPanel` and `MainOptions.keyPressHandler`, `ISSetKeybindDialog.lua`, build 27379912;
+  confirmed by running the game's Lua outside the game, not seen in game). The page translates the name given to
+  `options:addKeyBind(id, name, ...)` for the label, but keeps the untranslated name on the button, then looks for the
+  key bind whose label equals the button's name. With a translation key as the name, none does: pressing a key, or
+  Default, raises `attempt to index local 'keyBinded' (a nil value)`, and Clear does nothing. So pass the text:
+  `options:addKeyBind("MyKey", getText("UI_MyMod_MyKey"), ...)`. The game loads translations before it runs mod Lua,
+  and the page's second `getText` leaves the text as it is; in debug mode it logs one `Missing translation "<text>"`
+  error per name. `ModOptions.ini` stores the option's id, not its name, so saved keys carry over. Other controls and
+  the tooltips can keep translation keys.
+  Example: [`item-stats-expanded`](https://github.com/Fungusfriend/item-stats-expanded) `Options.lua`.
 - **The server browser shows `234` before a server's first mod.** A vanilla bug (`MultiplayerUI:selectInternetServer`,
   seen in build 26486631): the details panel puts a stray `234` in the text before the mod list, so `Mods=ChatBubbleFix`
   shows as `234ChatBubbleFix`. The server sends the right id; don't change `Mods=` over it. The list only shows what the
