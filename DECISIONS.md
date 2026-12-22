@@ -1047,3 +1047,12 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** A placeholder in the guide, with each page naming the models used on that mod.
 - **By:** Fungusfriend
+
+### Recommend a "Reset to defaults" button for mod options
+
+- **Date:** 2026-12-22
+- **Decision:** `docs\PZ-NOTES.md` recommends that any mod with mod options has a "Reset to defaults" button. It's
+  in the development tips, so it's for anyone who uses the notes, not only a house rule.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the recommendation); Claude (where it goes, how-to details)

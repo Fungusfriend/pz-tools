@@ -235,6 +235,18 @@ Commands and techniques that save time when testing or developing a mod. Check t
   times them out elsewhere (see [Game behavior](#game-behavior)). Freeze the viewer for 6–9 s with
   `scripts\Suspend-PzClient.ps1`: under 5 s nothing times out, over about 10 s the server drops the viewer, and by hand
   it's easy to land outside the window. See `docs\MP-TWO-CLIENTS.md`.
+- **Give any mod with mod options a "Reset to defaults" button.** The Mods page of the options screen has no reset of
+  its own, so without one a player has to remember or look up each default. Add one button per mod, after its last
+  option, with `options:addButton(...)`, that resets all of the mod's options (`PZAPI/ModOptions.lua` and
+  `MainOptions:addModOptionsPanel`, build 27379912).
+  - Change the page's controls (`option.element`, which exists only while the page is built), not the saved values, so
+    Apply saves the defaults and Cancel drops them. `option:setValue(...)` changes the saved value at once, so Cancel
+    can't undo it.
+  - A slider's `setCurrentValue(value)` turns Apply on by itself. Changing a key bind, combo box, or tick box from Lua
+    doesn't: tell the page with `MainOptions.instance.gameOptions:onChange(<game option>)`.
+  - Examples: [`sip-gulp-chug`](https://github.com/Fungusfriend/sip-gulp-chug) `SipGulpChugOptions.lua` (sliders
+    only), [`item-stats-expanded`](https://github.com/Fungusfriend/item-stats-expanded) `Options.lua` (key binds, a
+    combo box, and tick boxes).
 
 ## In-game testing gotchas
 - **Sandbox options: "Apply Changes" in the debug menu is unreliable.** Changed values may not take effect
