@@ -256,6 +256,12 @@ Commands and techniques that save time when testing or developing a mod. Check t
   happens even in single player. The game then saves the new value. The personal text colour you pick doesn't survive
   a restart, and `options.ini` diffs always show it. `scripts\Sync-PzOptions.ps1` leaves it alone by default
   (`-KeepKey`).
+- **Mod options: a slider's tooltip never shows.** A vanilla bug (`Options:addSlider` in `PZAPI/ModOptions.lua` and
+  `MainOptions:addModOptionsPanel`, build 27379912; seen in game). `addSlider` takes a tooltip and stores it, but the
+  options screen never gives it to the slider. The only tooltip a slider shows is the widget's own, about the step
+  size, over its arrow buttons. The code for combo boxes skips their tooltip too (not checked in game). Tick boxes,
+  text entries, color pickers, buttons, and key binds do get theirs. Put a slider's help text in an
+  `options:addDescription(...)` line instead, which is always visible.
 - **The server browser shows `234` before a server's first mod.** A vanilla bug (`MultiplayerUI:selectInternetServer`,
   seen in build 26486631): the details panel puts a stray `234` in the text before the mod list, so `Mods=ChatBubbleFix`
   shows as `234ChatBubbleFix`. The server sends the right id; don't change `Mods=` over it. The list only shows what the
