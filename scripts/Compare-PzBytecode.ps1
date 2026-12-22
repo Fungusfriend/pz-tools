@@ -1,17 +1,17 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 <#
 .SYNOPSIS
   Compare two bytecode dumps from Dump-PzBytecode.ps1 member by member, to see what a game update changed.
 
 .DESCRIPTION
-  Lists the methods and fields that were added (+), removed (-) or changed (~) between two dumps, per class.
+  Lists the methods and fields that were added (+), removed (-), or changed (~) between two dumps, per class.
   Changes that only move code around are ignored: source line markers, bytecode offsets, branch and switch
-  targets, exception table ranges, local variable slot numbers (the names stay) and the Code: size line. So a
+  targets, exception table ranges, local variable slot numbers (the names stay), and the Code: size line. So a
   method shows as changed only when its instructions, the fields and methods it uses, its constants, its
-  annotations or its declaration changed.
+  annotations, or its declaration changed.
 
   With -Method, prints the diff of that method's bytecode (every overload) instead, cleaned up the same way.
   That needs git on the PATH (it runs git diff --no-index).

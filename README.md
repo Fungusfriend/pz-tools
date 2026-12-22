@@ -6,11 +6,11 @@ Scripts for Project Zomboid mod development (Windows PowerShell 5.1 or later), d
 | --- | --- |
 | `scripts\Deploy-PzMods.ps1` | Deploys mod repos into the dev game and dev server profiles (`-cachedir`), never the play profile. Takes mod ids from `mod.info` (case matters), looked up first, or repo folder names. `-NoSteam` deploys to the non-Steam profiles used for testing with two clients on one PC (see `docs\MP-TWO-CLIENTS.md`). `-Remove` undeploys. Both keep the dev servers' `Mods=` line in step. See the help at the top of the script. |
 | `scripts\Sync-PzOptions.ps1` | Copies game options and key bindings from the play profile (read only) into the dev game profiles, keeping each dev profile's display mode and window size. Backs up what it changes. See the help at the top of the script. |
-| `scripts\Link-PzWorkshopMods.ps1` | Makes Steam Workshop mods available to the non-Steam profiles (which can't download them) by directory junction, or by copy with `-Copy`. `-List` and `-Remove` too. Linking, copying and `-Remove` keep the non-Steam server's `Mods=` line in step. See the help at the top of the script. |
+| `scripts\Link-PzWorkshopMods.ps1` | Makes Steam Workshop mods available to the non-Steam profiles (which can't download them) by directory junction, or by copy with `-Copy`. `-List` and `-Remove` too. Linking, copying, and `-Remove` keep the non-Steam server's `Mods=` line in step. See the help at the top of the script. |
 | `scripts\Suspend-PzClient.ps1` | Freezes one dev client's game process for an exact number of seconds (default 7), to simulate a lag spike in multiplayer tests (see `docs\MP-TWO-CLIENTS.md`). Always resumes it, also on Ctrl+C. |
-| `scripts\Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods and fields a mod can use. |
+| `scripts\Dump-PzBytecode.ps1` | Dumps the game's Java code as readable bytecode text, for finding the classes, methods, and fields a mod can use. |
 | `scripts\Compare-PzBytecode.ps1` | Compares two bytecode dumps member by member, to see which methods and fields a game update changed, and shows a method's bytecode diff. See "Comparing game updates" below. |
-| `scripts\Export-PzPreview.ps1` | Renders a mod's text logo, `<repo>\art\preview.html` (started from `templates\preview.html` with `-New`), with headless Edge into its Workshop `preview.png` (512×512), or with `-Poster` its `mod.info` poster (256×256). Each mod sets its own font, colors and font settings. See "Preview image and poster" in `docs\WORKSHOP-PAGE.md`. |
+| `scripts\Export-PzPreview.ps1` | Renders a mod's text logo, `<repo>\art\preview.html` (started from `templates\preview.html` with `-New`), with headless Edge into its Workshop `preview.png` (512×512), or with `-Poster` its `mod.info` poster (256×256). Each mod sets its own font, colors, and font settings. See "Preview image and poster" in `docs\WORKSHOP-PAGE.md`. |
 | `scripts\Convert-PzWorkshopText.ps1` | Takes a mod's Workshop page text out of `workshop.txt` without the `description=` prefixes (to the output, a file, or the clipboard), to preview it in Steam Text Editor or edit it elsewhere, and with `-Add` puts edited text back with the prefixes. See "Previewing the page" in `docs\WORKSHOP-PAGE.md`. |
 | `scripts\PzPaths.ps1` | Shared by the scripts: the dev root (`-DevRoot`, else `$env:PZ_DEV_ROOT`, else `C:\Development`) and the dev folder names under it. |
 | `scripts\PzServerIni.ps1` | Shared by `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1`: updates the `Mods=` line in the dev servers' ini, with the ids read from each mod's `mod.info`. |
@@ -35,7 +35,7 @@ The scripts and docs assume this layout. You don't have to use it, but it's what
 ```text
 <repos>\project-zomboid\      e.g. C:\Development\source\repos\project-zomboid
     CLAUDE.md                 optional, for Claude Code: loads pz-tools\docs\PZ-NOTES.md
-    pz-tools\                 this repo: scripts\, docs\ and templates\
+    pz-tools\                 this repo: scripts\, docs\, and templates\
     .github\                  optional: my repo rules, in docs\MAINTAINING.md (Fungusfriend/.github)
     <mod-repo>\               one git repo per mod, laid out like a Workshop item
 C:\Development\               the dev root: dev profiles and bytecode dumps, no repos needed
@@ -118,16 +118,16 @@ The game is found through Steam. Pass `-GameDir` if that fails.
 
 ### What a dump contains
 
-- The class declaration with generics, annotations, superclass and interfaces. Lua-exposed classes carry
+- The class declaration with generics, annotations, superclass, and interfaces. Lua-exposed classes carry
   `@zombie.UsedFromLua` in Build 42, so `Select-String -Path ...\*.txt -Pattern UsedFromLua` lists them.
 - Fields, including the values of constants.
-- Methods with parameter names, generic types, `throws` and the raw JVM descriptor.
+- Methods with parameter names, generic types, `throws`, and the raw JVM descriptor.
 - Bytecode with `// line N` source line markers, local variable names, field and method references
   written out in full (`zombie.characters.IsoPlayer.getStats() : zombie.characters.Stats`), lambda
-  targets, string concatenation templates (`concat "Player {} died"`), switch tables and exception tables.
+  targets, string concatenation templates (`concat "Player {} died"`), switch tables, and exception tables.
 - `_index.txt`: one line per class with its declaration, quick to search.
 - `_dump-info.txt`: source jar, Steam build id, date, the versions of `Dump-PzBytecode.ps1` and `PzJavap.cs` that
-  made the dump, filters and any classes that failed to parse.
+  made the dump, filters, and any classes that failed to parse.
 
 `-SignaturesOnly` leaves out the bytecode. It is about a tenth of the size and good for browsing the API.
 
@@ -135,7 +135,7 @@ The game is found through Steam. Pass `-GameDir` if that fails.
 
 Each dump goes to `build-<Steam build id>`, so a dump from before an update stays next to the new one.
 To see what an update changed, use `scripts\Compare-PzBytecode.ps1`. It compares the two newest dumps by
-default and lists, per class, the methods and fields that were added (`+`), removed (`-`) or changed (`~`):
+default and lists, per class, the methods and fields that were added (`+`), removed (`-`), or changed (`~`):
 
 ```powershell
 .\scripts\Compare-PzBytecode.ps1 -Class IsoPlayer, zombie.chat.ChatElement      # changed members of these classes
@@ -147,7 +147,7 @@ default and lists, per class, the methods and fields that were added (`+`), remo
 A plain `git diff --no-index` of two dumps shows nearly every class as changed, because source line numbers
 and bytecode offsets move whenever code is added above them. The script ignores what only moves code around:
 line markers, offsets, branch and switch targets, exception table ranges, local variable slot numbers (the
-names stay) and the `Code:` size line. Constants, the fields and methods a method uses, annotations and
+names stay), and the `Code:` size line. Constants, the fields and methods a method uses, annotations, and
 declarations still count. `-Method` needs git on the PATH. Its output quotes the game's code, like the dump.
 
 Running the script again for the same build replaces that build's dump. The script only deletes a folder
@@ -169,8 +169,8 @@ that contains its own `_dump-info.txt`.
 ```
 
 They need only Windows PowerShell 5.1 and git, and take under a minute. They run the scripts against throwaway
-repos, profiles and a fake Steam library in `%TEMP%\pz-tools-tests`, never the real dev or play profiles, Steam's
-downloads or the game. Some start stand-in processes named `java.exe` or `ProjectZomboid64.exe` that only sleep, to
+repos, profiles, and a fake Steam library in `%TEMP%\pz-tools-tests`, never the real dev or play profiles, Steam's
+downloads, or the game. Some start stand-in processes named `java.exe` or `ProjectZomboid64.exe` that only sleep, to
 test the running-game checks and `Suspend-PzClient.ps1`; they're stopped when the test ends. When you change a script,
 add tests to its `tests\test_<script>.ps1`.
 

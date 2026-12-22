@@ -11,7 +11,7 @@ at the end; if you copy this guide, replace that section with your own or delete
 ## Where the page lives
 
 - The page is the `description=` lines of the mod's `workshop.txt`. That file is the source of truth: **every upload
-  from the game sends `title=`, `description=`, `tags=` and `visibility=` to Steam and overwrites the page**, so edits
+  from the game sends `title=`, `description=`, `tags=`, and `visibility=` to Steam and overwrites the page**, so edits
   made on the Steam website are lost at the next update. Make every change in `workshop.txt`.
 - One `description=` per line; an empty `description=` is a blank line. Steam BBCode works (see the template).
 - `[code]...[/code]` is a block, not inline: Steam draws it as its own fixed-width box with a line break before and
@@ -30,7 +30,7 @@ at the end; if you copy this guide, replace that section with your own or delete
   exactly 256×256 or 512×512, and at most 1,024,000 bytes; the uploader refuses anything else. Its error message
   says "exactly 256x256", but 512×512 passes too. Use 512×512: the upload screen shows it at 256×256 either way, but
   Steam shows it larger and it stays sharp on high-DPI screens.
-- `workshop.txt`, `preview.png` and any page media sit outside `Contents\`, so they don't ship to players.
+- `workshop.txt`, `preview.png`, and any page media sit outside `Contents\`, so they don't ship to players.
 
 ### Previewing the page
 
@@ -50,7 +50,7 @@ writing it. `workshop.txt` stays the source of truth: copy edits made in the edi
 
 ## Media
 
-Gather screenshots, GIFs or videos of the features worth showing before writing the page.
+Gather screenshots, GIFs, or videos of the features worth showing before writing the page.
 
 Inline images use `[img]<url>[/img]` and need a public https URL. Put each one next to the feature it shows. If a URL
 isn't available yet, leave a clear placeholder (`[img]TODO: <what it shows>[/img]`) and replace it before uploading.
@@ -59,7 +59,7 @@ Media that only fits the carousel doesn't go in the description.
 ### Preview image and poster
 
 A text logo makes a quick `preview.png` and `mod.info` poster: the mod's name in a web font, drawn from an HTML page
-in the repo by `scripts\Export-PzPreview.ps1` with headless Microsoft Edge. Each mod picks its own font, colors and
+in the repo by `scripts\Export-PzPreview.ps1` with headless Microsoft Edge. Each mod picks its own font, colors, and
 font settings in its page. Rendering needs Edge and, for a Google Fonts font, internet access.
 
 1. **Start the page:** `.\scripts\Export-PzPreview.ps1 <repo> -New` copies `templates\preview.html` to
@@ -89,7 +89,7 @@ change it. Steam's own steps, as of December 2026:
 1. Open the item's Workshop page on Steam, signed in as its owner. The page exists only after the first upload, so
    add the carousel right after it, before announcing the mod.
 2. Under **Owner Controls** on the right, click **Add/edit images & videos**.
-3. Upload images (PNG, JPG or GIF), or link YouTube videos (Steam asks to link your YouTube account first). The
+3. Upload images (PNG, JPG, or GIF), or link YouTube videos (Steam asks to link your YouTube account first). The
    dialog shows Steam's current size and count limits.
 4. Drag the thumbnails to set the order. `preview.png` always comes first.
 
@@ -245,14 +245,14 @@ update.
 - Name it `mod.info` in lowercase (Linux and macOS are case-sensitive), and check it hasn't got a hidden `.txt`
   extension.
 - One `key=value` per line. Keys are case-sensitive. There's no comment syntax; lines without a known key are ignored.
-- The parser matches a line by the first key it *contains*, not the one it starts with (only `id=`, `versionMin=` and
+- The parser matches a line by the first key it *contains*, not the one it starts with (only `id=`, `versionMin=`, and
   `versionMax=` must start the line), and checks `name=` first, then `poster=`, then `description=`. So a description
   line containing `name=` becomes the mod's name. Keep `<key>=` text out of values.
 
 ### Fields every mod has
 
 - `name`: shown in the mod list. Same as the Workshop `title=`. Translatable (see `description`).
-- `id`: the mod id that servers' `Mods=` lines, saves and other mods' `require=` refer to. Not the Workshop ID. Use
+- `id`: the mod id that servers' `Mods=` lines, saves, and other mods' `require=` refer to. Not the Workshop ID. Use
   the mod folder name (`Contents\mods\<ModId>`). It must be unique across all mods: two mods with the same id
   overwrite each other. Never change it after release; that drops the mod from every server and save that uses it.
 - `description`: one or two sentences: the Workshop page's intro. The mod list
@@ -303,7 +303,7 @@ update.
 - `modversion`: the mod's own version, free text, shown in the Version row of the game's Mods screen. If you set it,
   update it every release, or it misleads. It isn't the `version=1` line in `workshop.txt`, which is that file's
   format version.
-- `category`: a filter in the mod list. Only `map`, `vehicle`, `features` and `modpack` do anything.
+- `category`: a filter in the mod list. Only `map`, `vehicle`, `features`, and `modpack` do anything.
 - `pack`: a texture or tile pack file the game must load. See the API docs.
 - `tiledef`: `tiledef=<name> <number>`, for mods that add tiles. The number must be unique: check and add it to the
   wiki's list of tiledef numbers used by mods.
@@ -336,7 +336,7 @@ Drop `require=` if the mod needs no other mod.
 ## Checklist before uploading
 
 - [ ] Every section present (or deliberately dropped, with nothing true to say).
-- [ ] Every claim backed by the code, `README.md` or `TESTING.md`.
+- [ ] Every claim backed by the code, `README.md`, or `TESTING.md`.
 - [ ] In-game cases in `TESTING.md` run, and the page claims no more than they showed.
 - [ ] Media placed next to the features they show; no placeholders left.
 - [ ] Page previewed in [Steam Text Editor](#previewing-the-page).

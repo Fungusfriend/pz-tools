@@ -18,7 +18,7 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   mods in the folder above pz-tools (`-ReposRoot` to change it). The README's Setup section shows the whole layout.
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`. Only
   `Contents\` ships to players.
-- Each mod's in-game test cases, sandbox test values and results table go in its own `TESTING.md`. General multiplayer
+- Each mod's in-game test cases, sandbox test values, and results table go in its own `TESTING.md`. General multiplayer
   setup and test practice stay in `docs\MP-TEST-SETUP.md` (and `docs\MP-TWO-CLIENTS.md`).
 - Offline tests go in the mod's `tests\` folder, run by `tests\run-tests.ps1` (LuaJIT, every `test_*.lua`). Any check
   that can run outside the game and could catch a bug belongs there, also for code that calls the game: stub the game
@@ -57,13 +57,13 @@ Mods must follow The Indie Stone's [Modding Policy](https://projectzomboid.com/b
 The Indie Stone (TIS) can change them without notice, so re-check before a release. This is a summary of the rules that
 come up when making mods, not legal advice; where it differs from the pages, the pages win.
 - **Never:** harm users' devices, remove or bypass the login system, or let anyone play PZ (or unreleased content)
-  without buying it. No cheats, exploits or griefing tools. No offensive, harassing, discriminatory, sexual or
+  without buying it. No cheats, exploits, or griefing tools. No offensive, harassing, discriminatory, sexual, or
   privacy-invading content. No overt political messaging (TIS may remove it).
 - **Not "Official":** never call a mod official or make it look like TIS made it: not in its name, Workshop page,
-  preview image or in-game text.
+  preview image, or in-game text.
 - **No paywalls:** donations are fine, but no donor-only mods or donor-only content or bonuses in a mod. Mods and mod
   content can't be sold. Commissioned mods are fine if the result isn't sold. Servers may charge for access, but not for
-  items, mods or gameplay made only for that server.
+  items, mods, or gameplay made only for that server.
 - **Third-party material:** anything you didn't make (code, art, sounds, models, from another mod or anywhere else)
   needs its author's permission first, and credit in the `workshop.txt` description. A free download isn't free to
   reuse. Changing other people's Workshop mods is fine for personal use; uploading the result needs the owner's
@@ -71,7 +71,7 @@ come up when making mods, not legal advice; where it differs from the pages, the
 - **No hidden content:** an update that adds content or messages that aren't obvious in the mod must say so on the
   Workshop page, or show visible attribution of where it came from and who made it.
 - **Licence to TIS:** you keep ownership of the mod. Uploading grants TIS a non-exclusive, permanent, irrevocable,
-  sub-licensable, royalty-free licence to use, change, copy and distribute the mod, and build on it, in connection
+  sub-licensable, royalty-free licence to use, change, copy, and distribute the mod, and build on it, in connection
   with PZ, and states that you have the rights to everything in it. That licence is separate from the mod's own
   license (dual licensing): TIS doesn't need the GPL to put the mod's code in the game, and the GPL release stays
   valid for everyone else. You can only grant it for what you own, so code or assets from contributors need their
@@ -80,12 +80,12 @@ come up when making mods, not legal advice; where it differs from the pages, the
   author.
 - **Code ported from the game:** the T&C let you change and distribute the game's files and contents in any way, as
   long as that doesn't make PZ available to play or download ("this includes making it available open source") and
-  isn't for cheating, exploits, griefing or malice. So a mod can ship a port of game code. But your licence is personal
+  isn't for cheating, exploits, griefing, or malice. So a mod can ship a port of game code. But your licence is personal
   and non-transferable and TIS keeps every other right, so you can't license their code to anyone: keep it out of your
   mod's license (see Layout), port only what the mod needs, and never publish whole classes or the bytecode dump. The
   "open source" limit is about making the game itself available: a ported function in a file kept out of the mod's
   open-source license doesn't do that.
-- **Game assets outside mods:** using PZ art, music or other assets in other creative works must be non-commercial,
+- **Game assets outside mods:** using PZ art, music, or other assets in other creative works must be non-commercial,
   promote PZ or TIS, and carry the attribution wording given in the T&C (section 2.2). Mods themselves come under the
   Modding Policy instead.
 - **Modpacks:** a public or unlisted pack needs explicit permission from every included mod's author (no answer means
@@ -96,7 +96,7 @@ come up when making mods, not legal advice; where it differs from the pages, the
 - **Be lovely:** stay respectful to players and other modders on Workshop pages and in comments.
 
 ## Reading the game's Java code
-- Use `scripts\Dump-PzBytecode.ps1` to check what Java classes, methods and fields exist before writing Lua that calls
+- Use `scripts\Dump-PzBytecode.ps1` to check what Java classes, methods, and fields exist before writing Lua that calls
   them. Don't guess Java API names from memory: they change between builds.
 - Quick lookup: `.\scripts\Dump-PzBytecode.ps1 -Class IsoPlayer -SignaturesOnly` prints one class to the console
   (partial names like `IsoGameCharacter.Location` work). Drop `-SignaturesOnly` to see method bytecode.
@@ -105,7 +105,7 @@ come up when making mods, not legal advice; where it differs from the pages, the
   line). Search that folder instead of re-dumping; check `_dump-info.txt` for the build id, and re-run after a game
   update (old builds stay for diffing).
 - What an update changed: `.\scripts\Compare-PzBytecode.ps1 -Class IsoPlayer` lists the methods and fields added,
-  removed or changed between the two newest dumps; `-Method <name>` prints that method's bytecode diff, `-All`
+  removed, or changed between the two newest dumps; `-Method <name>` prints that method's bytecode diff, `-All`
   every changed class. A plain `git diff` of two dumps shows nearly every class as changed, because line numbers and
   offsets move; the script ignores those.
 - Build 42 marks Lua-exposed classes with `@zombie.UsedFromLua`; search the dump for it to see what Lua can reach.
@@ -143,7 +143,7 @@ the build it was checked against: re-check it after a game update.
   `id=` line must start the line; it's trimmed, and a later one wins (rechecked in build 27379912). An old id listed
   in another mod's `renamedFromId=` also finds that mod (see below). `Link-PzWorkshopMods.ps1` and
   `Deploy-PzMods.ps1` put the id in `Mods=`.
-- **Mod ids are case-sensitive** (`ChooseGameInfo.getModDetails`, `ZomboidFileSystem.getModDir`, `searchForModInfo` and
+- **Mod ids are case-sensitive** (`ChooseGameInfo.getModDetails`, `ZomboidFileSystem.getModDir`, `searchForModInfo`, and
   `loadModAndRequired`, build 26486631). The game maps each `mod.info` `id=` to its folder in a `HashMap`, and looks up
   each `Mods=` entry, and each `require=` id, as written. So `mymod` in `Mods=` doesn't load a mod with `id=MyMod`: the
   console logs `required mod "mymod" not found` (the same line as for any mod it can't find), and a server drops the
@@ -153,7 +153,7 @@ the build it was checked against: re-check it after a game update.
   case, as Windows does), and both add and remove `Mods=` entries only in the id's own case.
 - **Mod ids should fit ModStorage's format** (`ChooseGameInfo.describeModIdProblem` and `readModInfoAux`, build
   27379912). Since 42.23, `getModStorage()` gives each mod an object that reads and writes files in a folder named
-  after its id. So the id must start with A-Z, a-z or 0-9, and use only those plus `_`, `.` and `-` as separators,
+  after its id. So the id must start with A-Z, a-z, or 0-9, and use only those plus `_`, `.` and `-` as separators,
   one at a time (`My_Mod.v2` is fine, `My__Mod` and `My Mod` aren't). A mod whose id doesn't fit still loads, but the
   console logs `broken modid "<id>" in <mod.info path>: <what to change>. Until then this mod cannot use mod storage`,
   and ModStorage is off for that mod. To fix it, change the id and keep the old one in `renamedFromId=` (next note).
@@ -302,10 +302,10 @@ When an AI assistant works on a mod with these notes:
   `.claude/settings.json`, and a repo's `CLAUDE.md` loads only once Claude works in that repo.
 - In a cloud session, rename the session's `claude/...` branch to a `feature/`, `fix/`, or `docs/` branch before the
   first push (`git branch -m <new name>`), and don't push a branch that has no commits.
-- Check Java class, method and field names in the bytecode dump before writing Lua that uses them, and say which build
+- Check Java class, method, and field names in the bytecode dump before writing Lua that uses them, and say which build
   they were checked against. If there is no dump, ask the author to run `scripts\Dump-PzBytecode.ps1` rather than
   guessing.
-- Ask before running `scripts\Deploy-PzMods.ps1`, `scripts\Link-PzWorkshopMods.ps1` or `scripts\Sync-PzOptions.ps1`
+- Ask before running `scripts\Deploy-PzMods.ps1`, `scripts\Link-PzWorkshopMods.ps1`, or `scripts\Sync-PzOptions.ps1`
   for real: they write into the game's profile folders. Use `-DryRun`, or throwaway folders, to test them.
 - Add offline tests for logic you add or change, and run them. A check you write to verify a change goes in the mod's
   `tests\` folder, not a scratch file, even when the code it tests calls the game. pz-tools' scripts have their own
@@ -326,7 +326,7 @@ delete it.
 
 - Repo rules for all my repos (recording decisions in `DECISIONS.md`, signing off commits, and setting up a new repo)
   are in [`docs/MAINTAINING.md`](https://github.com/Fungusfriend/.github/blob/main/docs/MAINTAINING.md) in the
-  `Fungusfriend/.github` repo, next to the contributing guide, `SUPPORT.md` and the issue forms that every repo uses.
+  `Fungusfriend/.github` repo, next to the contributing guide, `SUPPORT.md`, and the issue forms that every repo uses.
   Claude Code loads it through the same `CLAUDE.md` as these notes (see the README's Setup section).
 - Workshop pages follow the house rules in `docs\WORKSHOP-PAGE.md` too.
 - Versions: each mod's version is `MAJOR.MINOR.PATCH` in a `modversion=` line in its `mod.info`; the game's Mods
@@ -367,7 +367,7 @@ delete it.
     Release; uploads are mine.
 - License: mods are GPL-3.0-or-later, `pz-tools` is MIT. A mod has the GPL text in `LICENSE` and again in
   `Contents\mods\<ModId>\LICENSE` (only `Contents\` ships), a `Copyright (C) <year> Fungusfriend` and
-  `SPDX-License-Identifier: GPL-3.0-or-later` header in each `.lua`/`.ps1`, a License section in `README.md` and a
+  `SPDX-License-Identifier: GPL-3.0-or-later` header in each `.lua`/`.ps1`, a License section in `README.md`, and a
   `License:` line in `workshop.txt`. Fungusfriend is the author of these mods: if you copy the convention, put your own
   name or handle in the header.
 - Ported game code: its file's header says it is not GPL and is The Indie Stone's, with the GPLv3 section 7 permission

@@ -148,7 +148,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-07
 - **Decision:** Workshop pages follow `WORKSHOP-PAGE.md`. A page covers main and bonus features, compatibility,
-  multiplayer vs single-player differences, known bugs, the GitHub link and the AI disclosure, with only a short note
+  multiplayer vs single-player differences, known bugs, the GitHub link, and the AI disclosure, with only a short note
   on how the mod works. Fungusfriend provides the media. `workshop.txt` is the source of the page; the page is never
   edited on Steam only.
 - **Reason:** Uploading from the game overwrites the Steam page with `workshop.txt`.
@@ -196,7 +196,7 @@ text, so an emoji or added word would break links to the entry.
 ### Options sync
 
 - **Date:** 2026-12-07
-- **Decision:** `Sync-PzOptions.ps1` copies keys, volume, presets, FPS and similar options from the play profile to the
+- **Decision:** `Sync-PzOptions.ps1` copies keys, volume, presets, FPS, and similar options from the play profile to the
   dev profiles. The play profile is the source and is only ever read. When in doubt, its options win.
 - **Reason:** The play profile is never written to.
 - **Rejected:** None recorded.
@@ -283,7 +283,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-08
 - **Decision:** sip-gulp-chug and snack-dine-gorge are public, each a new repo with rewritten history; the private
-  originals are archived as `<repo>-private`. chat-bubble-fix, fungal-rp-chat, player-target-selection and
+  originals are archived as `<repo>-private`. chat-bubble-fix, fungal-rp-chat, player-target-selection, and
   rp-item-manipulation are new public repos (they had no history).
 - **Reason:** Making them public was always the plan, because these will be free public mods. I re-created repos
   with rewritten history to remove my personal email from it.
@@ -294,8 +294,8 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-08
 - **Decision:** Each repo keeps a `DECISIONS.md`: one entry per decision with the date, decision, reason, rejected
-  options and who decided. Decisions for every repo go here in pz-tools.
-- **Reason:** README and CLAUDE.md say what things do, not why, what was rejected or who decided. A record of the
+  options, and who decided. Decisions for every repo go here in pz-tools.
+- **Reason:** README and CLAUDE.md say what things do, not why, what was rejected, or who decided. A record of the
   decisions Fungusfriend made is also evidence of human authorship of AI-assisted code.
 - **Rejected:** A full ADR folder (too much for mods this size). Repeating what README and CLAUDE.md already say (it
   would drift).
@@ -328,7 +328,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-09
 - **Decision:** pz-tools keeps its scripts in `scripts\` (with `PzJavap.cs`) and its docs in `docs\`. `README.md`,
-  `LICENSE` and `DECISIONS.md` stay at the root, where the mod repos link to `DECISIONS.md`. `Deploy-PzMods.ps1` still
+  `LICENSE`, and `DECISIONS.md` stay at the root, where the mod repos link to `DECISIONS.md`. `Deploy-PzMods.ps1` still
   looks for mod repos in the folder above pz-tools.
 - **Reason:** Better organization. Keeps the file listing small when all you want to see are the scripts or the docs.
 - **Rejected:** None recorded.
@@ -339,7 +339,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-09
 - **Decision:** `PZ-NOTES.md` is written for anyone using pz-tools, following the pattern of `WORKSHOP-PAGE.md`: general
   notes first, then a For assistants section (how an AI assistant should use the notes) and a House rules
-  (Fungusfriend) section that others replace or delete. The decisions rule, the license convention and the new-repo
+  (Fungusfriend) section that others replace or delete. The decisions rule, the license convention, and the new-repo
   setting moved to the house rules.
 - **Reason:** pz-tools is public.
 - **Rejected:** None recorded.
@@ -397,7 +397,7 @@ text, so an emoji or added word would break links to the entry.
 - **Precedent:** A check of Project Zomboid Workshop pages on 2026-12-09 confirmed it is common:
   - Three of the 30 most-subscribed mods have mild profanity: "that DAMN Library" (about 4.1M subscribers, the
     library behind every KI5 vehicle mod, mod ID `damnlib`), "Filibuster Rhymes' Used Cars!" ("a hell of a lot
-    easier") and "Better Sorting" ("WTF is "Item"?").
+    easier"), and "Better Sorting" ("WTF is "Item"?").
   - In two random pages of 30 (one of the most-subscribed list, one of the most-recent list), 1 page had any.
   - Title searches find many small mods named with "damn" ("Get In The Damn Car!", about 33k subscribers) and "hell"
     ("Hell Yeah Moodle"), and some with stronger words ("Drive 90's - A Shit Car Collection", about 32k subscribers).
@@ -473,7 +473,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-09
 - **Decision:** `Deploy-PzMods.ps1 -Remove` deletes the folders a deploy of the named repos writes (`Workshop\<repo>`,
-  or each `mods\<ModId>` with `-NoSteam`), with the deploy's play-profile, link and Workshop id guards. Every guard is
+  or each `mods\<ModId>` with `-NoSteam`), with the deploy's play-profile, link, and Workshop id guards. Every guard is
   checked before anything is deleted, and links inside a deployed folder are removed without following them.
 - **Reason:** Useful for setting up the environment precisely for test setups.
 - **Rejected:** A "remove every mod" mode (Claude): a profile's `mods` and `Workshop` folders also hold the game's
@@ -513,14 +513,14 @@ text, so an emoji or added word would break links to the entry.
   freeze of A didn't reproduce the bug.
 - **By:** Fungusfriend (Claude proposed the approach)
 
-### mod.info has author, poster, icon and url
+### mod.info has author, poster, icon, and url
 
 - **Date:** 2026-12-10
-- **Decision:** Every mod's `mod.info` has, besides `name`, `id`, `description` and `versionMin`: `author=Fungusfriend`,
-  a `poster=` and an `icon=` whose files exist, and `url=https://github.com/Fungusfriend/<repo>`. Recorded as a house
-  rule in `docs\WORKSHOP-PAGE.md`.
+- **Decision:** Every mod's `mod.info` has, besides `name`, `id`, `description`, and `versionMin`:
+  `author=Fungusfriend`, a `poster=` and an `icon=` whose files exist, and
+  `url=https://github.com/Fungusfriend/<repo>`. Recorded as a house rule in `docs\WORKSHOP-PAGE.md`.
 - **Reason:** The PZwiki and API docs recommend these fields, and all seven mods had only the required ones, so the
-  in-game mod list showed no author, image or link. The `author` and `url` values (Claude) match the license headers
+  in-game mod list showed no author, image, or link. The `author` and `url` values (Claude) match the license headers
   and the Workshop page's Source link.
 - **Rejected:** Not recorded.
 - **By:** Claude, accepted by Fungusfriend
@@ -593,7 +593,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-11
 - **Decision:** `Link-PzWorkshopMods.ps1` updates `Mods=` the same way `Deploy-PzMods.ps1` does, with the same
   `-ServerName` and `-SkipModsLine` and the same skips (no ini, running server). It adds the ModIds it put in place
-  in a dev server profile, linked, copied or already up to date, but not one skipped because another folder holds
+  in a dev server profile, linked, copied, or already up to date, but not one skipped because another folder holds
   its name. `-Remove` takes out the ModIds whose link or copy it removed, and those of the item with no folder in that
   profile; a ModId whose folder holds something else, such as a dev copy from `Deploy-PzMods.ps1`, keeps its entry.
   `Map=` stays manual. The `Mods=` code moved from `Deploy-PzMods.ps1` to `scripts\PzServerIni.ps1`, shared by both.
@@ -664,7 +664,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-12
 - **Decision:** `-List` shows the folder name and the `mod.info` id of every entry in a profile's `mods` folder, as
-  columns headed `Target`, `ModId` and `What`, whether or not they match (`-` when there's no id to read). `What`
+  columns headed `Target`, `ModId`, and `What`, whether or not they match (`-` when there's no id to read). `What`
   is a link and where it points, a Workshop copy, `folder` for any other directory, or `not a mod` for anything else,
   such as a file.
 - **Reason:** ModId is the part that uniquely identifies a mod.
@@ -676,7 +676,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-12
 - **Decision:** pz-tools' scripts have offline tests in `tests\`, run by `tests\run-tests.ps1`: every `test_*.ps1`,
   each in its own PowerShell process, with a small shared harness (`tests\TestLib.ps1`) instead of a test framework.
-  The tests run the scripts against throwaway repos, profiles and a fake Steam library in `%TEMP%`, with `USERPROFILE`
+  The tests run the scripts against throwaway repos, profiles, and a fake Steam library in `%TEMP%`, with `USERPROFILE`
   and `PZ_DEV_ROOT` pointing there.
 - **Reason:** No install needed: they run on the Windows PowerShell 5.1 every Windows PC has, like the mods'
   `tests\run-tests.ps1`. Pester's mocks wouldn't reach into the scripts anyway, since each script dot-sources its
@@ -705,7 +705,7 @@ text, so an emoji or added word would break links to the entry.
   empty `.gitkeep` so Git tracks the folder. The `.gitkeep` files came with each repo's first commit; this entry
   records keeping them.
 - **Reason:** `common\` is part of the Build 42 mod layout, and it isn't known for sure that the game works without
-  it. The mod list, mod setup and Workshop upload code read in build 26486631 didn't need the folder, but that wasn't
+  it. The mod list, mod setup, and Workshop upload code read in build 26486631 didn't need the folder, but that wasn't
   tested in game, and other builds may differ.
 - **Rejected:** Removing the `.gitkeep` files and leaving out empty `common\` folders.
 - **By:** Claude, accepted by Fungusfriend
@@ -749,7 +749,7 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** `docs\WORKSHOP-PAGE.md` no longer asks a page or `mod.info` description to say whether a mod is client
   side or server and client, or that the server must have it. The "Single player and multiplayer" section becomes
   "Technical Info" (a heading such as "Technical Info and Testing" is fine), kept on every page; saying whether the
-  mod works in single player, multiplayer or both is recommended there, not required. Pages still never call a mod a
+  mod works in single player, multiplayer, or both is recommended there, not required. Pages still never call a mod a
   per-player install, and test cases still put client-side mods in the server's `Mods=`. This also makes the
   multiplayer vs single-player differences in [Workshop pages](#workshop-pages) optional.
 - **Reason:** Most players know a client can only join a server whose mods match theirs; that applies to every mod
@@ -764,7 +764,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-13
 - **Decision:** A mod's text-logo `preview.png` (512×512) and `mod.info` poster (256×256) are rendered from an HTML
   page in the repo, `art\preview.html`, by `scripts\Export-PzPreview.ps1` with headless Microsoft Edge. Pages start
-  from `templates\preview.html`; each mod sets its own font, colors and font settings. The font's license must allow
+  from `templates\preview.html`; each mod sets its own font, colors, and font settings. The font's license must allow
   making images with it, and the page credits it. `docs\WORKSHOP-PAGE.md` has the steps. First used for
   chat-bubble-fix.
 - **Reason:** The image can be made again and tracked in git, a change is one edit away, every setting of a variable
@@ -847,10 +847,10 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-14
 - **Decision:** `scripts\Compare-PzBytecode.ps1` compares two bytecode dumps (by default the two newest builds) and
-  lists per class the methods and fields added, removed or changed, or with `-Method` prints one method's bytecode
+  lists per class the methods and fields added, removed, or changed, or with `-Method` prints one method's bytecode
   diff (through `git diff --no-index`). It ignores source line markers, bytecode offsets, branch and switch targets,
-  exception table ranges, local variable slot numbers and the `Code:` size line; constants, references,
-  annotations and declarations still count. Tested in `tests\test_Compare-PzBytecode.ps1` on dumps written by the
+  exception table ranges, local variable slot numbers, and the `Code:` size line; constants, references,
+  annotations, and declarations still count. Tested in `tests\test_Compare-PzBytecode.ps1` on dumps written by the
   test.
 - **Reason:** Not recorded.
 - **Rejected:** None recorded.
@@ -896,7 +896,7 @@ text, so an emoji or added word would break links to the entry.
 ### Repo rules move to the `.github` repo
 
 - **Date:** 2026-12-14
-- **Decision:** The house rules on recording decisions, commit sign-off and the DCO, deleting merged branches, and the
+- **Decision:** The house rules on recording decisions, commit sign-off, and the DCO, deleting merged branches, and the
   default-branch ruleset move from `docs\PZ-NOTES.md` to `docs/MAINTAINING.md` in
   [`Fungusfriend/.github`](https://github.com/Fungusfriend/.github), and `docs\default-branch-ruleset.json` moves to
   that repo's `docs/`. PZ-NOTES' House rules section links them. The `CLAUDE.md` in the folder that holds the repos
@@ -942,7 +942,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-14
 - **Decision:** Every mod's Workshop page gets a Bug reports and ideas section, before Source, asking players to open an
   issue on GitHub through a link to the repo's `issues/new/choose` page, where the shared issue forms are offered. The
-  Source line drops "bug reports". `docs\WORKSHOP-PAGE.md` adds the section to its content list, template, checklist
+  Source line drops "bug reports". `docs\WORKSHOP-PAGE.md` adds the section to its content list, template, checklist,
   and house rules.
 - **Reason:** Most players never visit GitHub, so the Workshop page is where they need to be told; GitHub issues with a
   form get more formal reports than Workshop comments.
@@ -967,17 +967,17 @@ text, so an emoji or added word would break links to the entry.
 ### pz-tools scripts have versions
 
 - **Date:** 2026-12-15
-- **Decision:** Each file in pz-tools' `scripts\` (the `.ps1` scripts, the dot-sourced helpers and `PzJavap.cs`) has
+- **Decision:** Each file in pz-tools' `scripts\` (the `.ps1` scripts, the dot-sourced helpers, and `PzJavap.cs`) has
   its own `MAJOR.MINOR.PATCH` version in a `Version:` comment line right after its license lines, starting at
   `1.0.0`. Every change to a file bumps its version in the same commit; MAJOR when an existing command line stops
   working or does something different, MINOR for additions, PATCH for fixes and changes that don't change behavior.
-  No releases, tags or changelog. `tests\test_Repo.ps1` checks the line's format. The rules are in the README,
+  No releases, tags, or changelog. `tests\test_Repo.ps1` checks the line's format. The rules are in the README,
   Versions. `PzJavap.cs` also carries its version in an `AssemblyInformationalVersion` attribute, which
   `tests\test_Dump-PzBytecode.ps1` checks against its `Version:` line. `Dump-PzBytecode.ps1` writes its own version
   and the compiled disassembler's into each dump's `_dump-info.txt`.
 - **Reason:** The scripts won't be released, but a version helps locate bugs and mark when features were added. The
   attribute makes the disassembler's version readable at runtime, which a comment isn't.
-- **Rejected:** PowerShell's `<#PSScriptInfo#>` block: `Test-ScriptFileInfo` requires a GUID, author and description
+- **Rejected:** PowerShell's `<#PSScriptInfo#>` block: `Test-ScriptFileInfo` requires a GUID, author, and description
   too (about 30 lines per file as `New-ScriptFileInfo` lays it out), the dot-sourced helpers would need help blocks
   added for the description, and it can't go in `PzJavap.cs`.
 - **By:** Fungusfriend (versions, starting at 1.0.0; the attribute; versions in `_dump-info.txt`); Claude (header
@@ -1032,7 +1032,7 @@ text, so an emoji or added word would break links to the entry.
   prefixes and, with `-Add`, puts edited text back with them.
 - **Reason:** To preview how Steam renders the page.
 - **Rejected:** None recorded.
-- **By:** Fungusfriend (the advice, a script for the prefixes); Claude (the script's design: output, file or
+- **By:** Fungusfriend (the advice, a script for the prefixes); Claude (the script's design: output, file, or
   clipboard, `-Add` refusing empty or already-prefixed text, and the checklist item)
 
 ### Workshop AI disclosure without a model version

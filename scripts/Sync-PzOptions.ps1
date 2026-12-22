@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 <#
 .SYNOPSIS
@@ -38,7 +38,7 @@ param(
     [string]$Source = (Join-Path $env:USERPROFILE 'Zomboid'),
 
     # Dev game profiles to update, same values as the -cachedir launch option.
-    # Default: PZ-Dev, PZ-Dev-NoSteam-A and PZ-Dev-NoSteam-B (and PZ-Dev-NoSteam-C if it exists) under the dev root.
+    # Default: PZ-Dev, PZ-Dev-NoSteam-A, and PZ-Dev-NoSteam-B (and PZ-Dev-NoSteam-C if it exists) under the dev root.
     [string[]]$CacheDir,
 
     # Folder holding the default dev profiles. Default: $env:PZ_DEV_ROOT, else C:\Development (PzPaths.ps1).

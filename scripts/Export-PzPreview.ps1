@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 <#
 .SYNOPSIS
@@ -9,7 +9,7 @@
 
 .DESCRIPTION
   A text logo for a mod: an HTML page with the mod's name in a web font, made from templates\preview.html (-New
-  copies it into the repo). The font, colors and font settings are the page's, so each mod can have its own; see
+  copies it into the repo). The font, colors, and font settings are the page's, so each mod can have its own; see
   docs\WORKSHOP-PAGE.md, "Preview image and poster".
 
   The page lays itself out at 512x512 and scales itself with ?size=<n>, so the 256x256 poster is drawn sharp rather

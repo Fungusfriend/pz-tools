@@ -163,7 +163,7 @@ function Test-Junction([string]$Path) {
 # --- Running the scripts ----------------------------------------------------------------------
 
 # Runs a script in this process with splatted parameters. Returns Text (every stream as text, one line per record),
-# Warnings, Error (the message of the error that stopped it, else $null) and ExitCode. Never throws for the script's
+# Warnings, Error (the message of the error that stopped it, else $null), and ExitCode. Never throws for the script's
 # own errors: check them with Assert-Ok and Assert-Failed.
 function Invoke-TestScript([string]$Path, [hashtable]$Params = @{}) {
     if (-not [IO.Path]::IsPathRooted($Path)) { $Path = Join-Path $ScriptsDir $Path }

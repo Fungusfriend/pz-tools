@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 <#
 .SYNOPSIS
@@ -62,7 +62,7 @@ param(
     # Game install folder. Default: found through Steam.
     [string]$GameDir,
 
-    # Jar, folder of .class files or single .class file to read instead of the game's code.
+    # Jar, folder of .class files, or single .class file to read instead of the game's code.
     # With -Path, the output goes straight into -OutDir (no build subfolder).
     [string]$Path
 )

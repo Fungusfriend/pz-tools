@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 <#
 .SYNOPSIS
@@ -85,7 +85,7 @@ param(
     [Parameter(ParameterSetName = 'Remove')]
     [switch]$Force,
 
-    # Profiles to update. Default: the non-Steam client A, B (C if its folder exists) and server profiles under
+    # Profiles to update. Default: the non-Steam client A, B (C if its folder exists), and server profiles under
     # the dev root.
     [string[]]$CacheDir,
 

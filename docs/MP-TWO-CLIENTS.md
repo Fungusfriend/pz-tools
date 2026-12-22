@@ -27,7 +27,7 @@ Run the clients windowed at a low resolution, side by side.
 ## Shortcuts
 
 One shortcut per client: each needs its own `-cachedir`, because two running games can't share a profile (they'd write
-the same `console.txt`, options and multiplayer cache).
+the same `console.txt`, options, and multiplayer cache).
 
 Desktop → New → Shortcut, then fix **Start in** in the shortcut's Properties.
 
@@ -121,7 +121,7 @@ bigger limit: every client runs the full game and renders its own window, and th
 Keep all three windowed at a low resolution with low graphics settings and a frame rate cap, and close other heavy
 apps. If the game stutters, the stutter can hide or fake timing bugs: run client C only for the tests that need it.
 
-**Opt in by creating the profile folder.** `Deploy-PzMods.ps1 -NoSteam`, `Link-PzWorkshopMods.ps1` and
+**Opt in by creating the profile folder.** `Deploy-PzMods.ps1 -NoSteam`, `Link-PzWorkshopMods.ps1`, and
 `Sync-PzOptions.ps1` include client C only when `C:\Development\PZ-Dev-NoSteam-C` exists, so two-client setups are
 unchanged. To stop using C, run `.\scripts\Link-PzWorkshopMods.ps1 -List` and `-Remove` any linked items first (see
 Workshop mods below), then delete or rename the folder.
@@ -194,7 +194,7 @@ still need their map folders in `Map=` by hand. The item id is the number in the
 
 **Staff clients get everyone's updates.** A client whose role ranks above a player's (or is admin) gets that player's
 movement updates every 2 s from anywhere on the map. An ordinary player only gets updates from players in its loaded
-area and visible to it. So anything that depends on a player going out of range, invisible or timing out (5 s without
+area and visible to it. So anything that depends on a player going out of range, invisible, or timing out (5 s without
 updates) only happens on an ordinary player's client: make client B the viewer for those tests.
 
 To simulate a lag spike, freeze the **viewer**, the client that should lose sight of the others:

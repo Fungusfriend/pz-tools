@@ -1,6 +1,6 @@
 # Multiplayer test setup
 
-General setup for testing a mod in multiplayer. Each mod's test cases, sandbox test values and results live in its own
+General setup for testing a mod in multiplayer. Each mod's test cases, sandbox test values, and results live in its own
 repo's `TESTING.md`. For two players on one PC, see `MP-TWO-CLIENTS.md`.
 
 Paths in this doc:
@@ -15,7 +15,7 @@ Run the `.\scripts\...` commands from the pz-tools folder.
 
 - **Set sandbox values that differ from the defaults** on the server. Then a value that falls back to the default on the
   client can't pass for one that synced. Each mod's `TESTING.md` lists its test values.
-- **Start every run with the error check.** After joining, search both consoles for the mod's ID, `ERROR` and
+- **Start every run with the error check.** After joining, search both consoles for the mod's ID, `ERROR`, and
   `tried to call nil`.
 - **Check the Sandbox Options page** from the client in admin: it should show the values set on the server.
 - **Record each run** in the mod's `TESTING.md` results table: game and server build, server type, date, pass / fail,

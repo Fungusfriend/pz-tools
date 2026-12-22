@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.0.1
 
 <#
 .SYNOPSIS
@@ -83,7 +83,7 @@ function Resolve-UserPath([string]$Path) {
     [IO.Path]::GetFullPath($Path)
 }
 
-# Splits text into lines on CRLF, LF or CR. With -DropFinal, a newline at the very end doesn't make an extra line.
+# Splits text into lines on CRLF, LF, or CR. With -DropFinal, a newline at the very end doesn't make an extra line.
 function Split-Lines([string]$Text, [switch]$DropFinal) {
     $lines = @([regex]::Split($Text, "\r\n|\n|\r"))
     if ($DropFinal -and $lines.Count -gt 1 -and $lines[-1] -eq '') { $lines = @($lines[0..($lines.Count - 2)]) }
