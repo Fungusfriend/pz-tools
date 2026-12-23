@@ -244,10 +244,12 @@ the build it was checked against: re-check it after a game update.
   options the loaded mods still define are read; a value for any other is skipped, never fatal (only a Lua error in
   the file stops the server). A dedicated server runs `Server\<name>_SandboxVars.lua`, reads each known option from
   it, logs nothing about the rest, then writes the file back at once with only the known options, so the admin's old
-  values are gone from it after the first start. A save's `map_sand.bin` logs `ERROR unknown SandboxOption
-  "<Mod>.<Option>"` for each one when the world loads, and the next world save rewrites it without them. So removing
-  or renaming an option can't crash a server, but the server's setting for it silently stops applying and is deleted,
-  which is why the house rules make it a MAJOR version. Expect that `ERROR` line once in a test after such a change.
+  values are gone from it after the first start (confirmed on a dev server, December 22, 2026). In single player, a
+  save's `map_sand.bin` logs `ERROR unknown SandboxOption "<Mod>.<Option>"` for each one when the world loads, and the
+  next world save rewrites it without them (from the bytecode, not seen in game). The dev servers' saves have no
+  `map_sand.bin`, and their logs have no such line, so don't expect it on a dedicated server. So removing or renaming
+  an option can't crash a server, but the server's setting for it silently stops applying and is deleted, which is why
+  the house rules make it a MAJOR version.
 - **Multiplayer: the server only runs timed actions whose class derives from `ISBaseTimedAction`**
   (`NetTimedAction.set` and `parse`, `LuaManager.getLuaClassDerivedFrom`, build 27379912). A client sends a timed
   action as its `Type` and its fields, and the server rebuilds it by calling `<Type>.new` with those fields. Since
