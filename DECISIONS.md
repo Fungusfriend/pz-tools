@@ -1070,3 +1070,16 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the guide, and it being the default); Claude (the advice beyond the earlier decision: stub
   return types, locals set later, reassigned stubs, and the command-line check)
+
+### TESTING.md layout: a section per test case
+
+- **Date:** 2026-12-24
+- **Decision:** Every mod's `TESTING.md` uses the layout first made for `chat-bubble-fix`, described in
+  `docs\PZ-NOTES.md`: a section per case with numbered steps, a short index table linking the cases, notes from past
+  runs under their case, and a short Results table. Repos that still have their cases in table cells are converted one
+  at a time, each in a pull request of its own.
+- **Reason:** Long descriptions in table cells have no line breaks, which makes them difficult to read. A shared note
+  gets the other repos to adopt the layout.
+- **Rejected:** Numbered lists as HTML inside the table cells: each case would still be one very long line in the file.
+- **By:** Fungusfriend (the layout for all repos); Claude (the layout's design, and converting in separate pull
+  requests)

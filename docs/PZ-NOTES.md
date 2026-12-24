@@ -19,7 +19,8 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
 - Repo root matches the Workshop item layout: `Contents\mods\<ModId>\...`, `workshop.txt`, `preview.png`. Only
   `Contents\` ships to players.
 - Each mod's in-game test cases, sandbox test values, and results table go in its own `TESTING.md`. General multiplayer
-  setup and test practice stay in `docs\MP-TEST-SETUP.md` (and `docs\MP-TWO-CLIENTS.md`).
+  setup and test practice stay in `docs\MP-TEST-SETUP.md` (and `docs\MP-TWO-CLIENTS.md`). For the layout, see
+  [Test cases in TESTING.md](#test-cases-in-testingmd).
 - Offline tests go in the mod's `tests\` folder, run by `tests\run-tests.ps1` (LuaJIT, every `test_*.lua`). Any check
   that can run outside the game and could catch a bug belongs there, also for code that calls the game: stub the game
   API. Don't leave such checks in scratch files. Stubs only show what the mod does with what the game returns, not
@@ -49,6 +50,51 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
   copy). Like a deploy, it adds the mods' ids to the non-Steam server's `Mods=` (`-Remove` takes them out) while that
   server is stopped.
+
+## Test cases in TESTING.md
+Each case is its own section with numbered steps, not a table cell: long text in a cell has no line breaks, so it's
+hard to read and to review. Example: [`chat-bubble-fix`](https://github.com/Fungusfriend/chat-bubble-fix)
+`TESTING.md`.
+
+```markdown
+## In-game cases
+
+| # | Case | Last run |
+|---|---|---|
+| 1 | [Bubble after a timeout](#case-1-bubble-after-a-timeout) | 2026-12-20 |
+
+### Case 1: Bubble after a timeout
+
+What the case checks and why, if the name doesn't say it.
+
+**Setup:** mods, settings, and state needed before step 1.
+
+1. One action per step. What should happen right after it, if that matters.
+2. The next action.
+
+**Pass:** what you see if it works.
+
+**Results:**
+
+- **2026-12-20, pass** (42.23.0): what was run and seen.
+
+## Results
+
+| Build | Date | Case | Result |
+|---|---|---|---|
+| 42.23.0 (Steam build 27379912) | 2026-12-20 | 1 | pass |
+```
+
+- **Index table:** number, linked name, and last run (empty until the case is run), plus a short column the mod needs,
+  such as Mode or Clients. No steps in it. Cases in groups get an index table per group.
+- **Case parts:** leave out those a case doesn't need, and add **Repro** (what the bug looks like without the fix),
+  **Known limit**, or **If it fails** where they help. Put console commands in a code block in their step.
+- **Results:** the table has one short row per run and case, oldest first, plus a column such as Server type if the mod
+  needs it. Everything else about a run goes in the case's own **Results** list.
+- **Case numbers never change**, since results, `DECISIONS.md`, and code comments refer to them. Letters such as `S4`
+  are fine. A new case gets the next number.
+- **Converting an older `TESTING.md`:** do it in a pull request of its own. Keep the case numbers and the wording of
+  past results, and check that no command, setting, or log line got lost.
 
 ## Modding policy
 Mods must follow The Indie Stone's [Modding Policy](https://projectzomboid.com/blog/modding-policy/) (last updated
@@ -419,8 +465,9 @@ When an AI assistant works on a mod with these notes:
 - Write Lua, tests included, per [Lua language server in VS Code](#lua-language-server-in-vs-code) by default: update
   `.luarc.json`, give stubs the game's parameters, and mark overrides in the same change as the code. Run its check
   command if the extension is installed, and clear what your change added.
-- In-game checks are the author's to run. Write them as cases in the mod's `TESTING.md`; don't report a case as passed
-  unless the author ran it.
+- In-game checks are the author's to run. Write them as cases in the mod's `TESTING.md`, laid out per
+  [Test cases in TESTING.md](#test-cases-in-testingmd); don't report a case as passed unless the author ran it. If the
+  file still has its cases in table cells, offer to convert it, separately from the change at hand.
 - Flag anything that would break the [Modding policy](#modding-policy) before writing it, such as material from
   another mod without its author's permission, donor-only features, or porting more game code than the mod needs.
 - The gotchas above are vanilla behaviour: don't try to fix them in a mod, and don't blame a mod for them.
