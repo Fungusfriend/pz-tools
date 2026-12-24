@@ -1093,3 +1093,16 @@ text, so an emoji or added word would break links to the entry.
   the table wasn't clear about whether each test needs attention.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### Only changes to a mod's behavior bump its version
+
+- **Date:** 2026-12-24
+- **Decision:** `modversion=` is bumped for changes to what the mod does or shows in game, and for code changes that might
+  affect its behavior. Docs (`TESTING.md` included), offline tests, code comments, and `workshop.txt` don't bump it. This
+  clarifies "changes how a test might be read" in
+  [Mod versions: modversion=, a tag per release, and a changelog](#mod-versions-modversion-a-tag-per-release-and-a-changelog);
+  the rest of that entry stands.
+- **Reason:** The phrase was meant for updates that change how a test result might be perceived, which takes a change to
+  the mod's behavior. It was misread as covering changes to the test docs alone.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (what the rule means); Claude (the wording, and bumping when a code change might affect behavior)
