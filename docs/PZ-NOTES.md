@@ -489,8 +489,10 @@ delete it.
 - Workshop pages follow the house rules in `docs\WORKSHOP-PAGE.md` too.
 - Versions: each mod's version is `MAJOR.MINOR.PATCH` in a `modversion=` line in its `mod.info`; the game's Mods
   screen shows it. A mod not on the Workshop yet starts at `0.1.0`.
-  - Every update bumps it, before `1.0.0` too. An update is any change that changes how something works, fixes
-    something, or changes how a test might be read (e.g. a `TESTING.md` case).
+  - Every update bumps it, before `1.0.0` too. An update is any change to what the mod does or shows in game: how
+    something works, a fix, or text such as a label or tooltip. That way, a test result always says which behavior was
+    tested. Changes that players can't see in game don't bump it: docs (`TESTING.md` included), offline tests, code
+    comments, and `workshop.txt`. When a code change might affect behavior, bump it.
   - MINOR for updates that add, remove, or significantly change features. PATCH for bug fixes and changes that don't
     affect mechanics (e.g. a label typo, or a change to how a tooltip is worded). MAJOR only for a change that can
     break things for players: it breaks saves, or renames or removes a sandbox option; it changes the mod id or a
