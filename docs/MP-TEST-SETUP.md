@@ -18,8 +18,8 @@ Run the `.\scripts\...` commands from the pz-tools folder.
 - **Start every run with the error check.** After joining, search both consoles for the mod's ID, `ERROR`, and
   `tried to call nil`.
 - **Check the Sandbox Options page** from the client in admin: it should show the values set on the server.
-- **Record each run** in the mod's `TESTING.md` results table: game and server build, server type, date, pass / fail,
-  and any cases not run.
+- **Record each run** in the mod's `TESTING.md`: game and server build, server type, date, pass / fail, and any cases
+  not run. For what goes where, see "Test cases in TESTING.md" in `PZ-NOTES.md`.
 
 ## Pick a server
 
