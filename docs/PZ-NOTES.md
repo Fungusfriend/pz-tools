@@ -59,9 +59,9 @@ hard to read and to review. Example: [`chat-bubble-fix`](https://github.com/Fung
 ```markdown
 ## In-game cases
 
-| # | Case | Last run |
-|---|---|---|
-| 1 | [Bubble after a timeout](#case-1-bubble-after-a-timeout) | 2026-12-20 |
+| # | Case | Last run | Last result |
+|---|---|---|---|
+| 1 | [Bubble after a timeout](#case-1-bubble-after-a-timeout) | 2026-12-20 | pass |
 
 ### Case 1: Bubble after a timeout
 
@@ -85,8 +85,11 @@ What the case checks and why, if the name doesn't say it.
 | 42.23.0 (Steam build 27379912) | 2026-12-20 | 1 | pass |
 ```
 
-- **Index table:** number, linked name, and last run (empty until the case is run), plus a short column the mod needs,
-  such as Mode or Clients. No steps in it. Cases in groups get an index table per group.
+- **Index table:** number, linked name, last run, and last result, plus a short column the mod needs, such as Mode or
+  Clients. No steps in it. Cases in groups get an index table per group.
+- **Last result:** how the last run went, in the same words as the Results table, such as `pass`, `fail`,
+  `partial pass` (only part of the case was run, and that part passed), or `inconclusive`. Last run and last result are
+  both empty until the case is run, and are cleared when the case or the mod changes so that it has to be run again.
 - **Case parts:** leave out those a case doesn't need, and add **Repro** (what the bug looks like without the fix),
   **Known limit**, or **If it fails** where they help. Put console commands in a code block in their step.
 - **Results:** the table has one short row per run and case, oldest first, plus a column such as Server type if the mod
