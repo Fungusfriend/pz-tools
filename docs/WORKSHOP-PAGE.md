@@ -133,7 +133,7 @@ Compatibility and Known issues on every page. Technical Info is optional.
    - Game build (e.g. Build 42).
    - Safe to add to an existing save or server? Safe to remove, and what's left behind if removed?
    - Other mods: which vanilla behaviour it replaces, so players can guess conflicts, and any mods known to work
-     or conflict. Companion mods by the same author.
+     or conflict. Companion mods by the same author. Recommended mods to enhance the experience.
 6. **Technical info** (optional): technical details players would want, such as who sees what, or what differs
    between single player and multiplayer. The heading can say more where that fits the section. Leave it out when
    there's nothing like that to say. A short summary of the tests doesn't earn it a place: players who want test
@@ -168,7 +168,7 @@ after a game update. As of build 26486631 it holds:
 `WIP`, `Weapons`.
 
 - Always the build tag (e.g. `Build 42`).
-- Then one to three that describe the mod. `QoL` for convenience mods, `Interface` for UI changes, `Multiplayer` only
+- Then one to five that describe the mod. `QoL` for convenience mods, `Interface` for UI changes, `Multiplayer` only
   if the mod is mainly about multiplayer (e.g. a multiplayer bug fix), `Framework` only if other mods are meant to
   build on it. `Misc` only if nothing else fits.
 - `WIP` while the mod is unfinished or still in testing.
