@@ -1083,3 +1083,13 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Numbered lists as HTML inside the table cells: each case would still be one very long line in the file.
 - **By:** Fungusfriend (the layout for all repos); Claude (the layout's design, and converting in separate pull
   requests)
+
+### TESTING.md index tables have a Last result column
+
+- **Date:** 2026-12-24
+- **Decision:** Each index table in a mod's `TESTING.md` has a Last result column to the right of Last run, saying
+  how the last run went, such as pass, fail, partial pass, or inconclusive.
+- **Reason:** The test tables are meant to give an overview of the state of the tests. With just the last run date,
+  the table wasn't clear about whether each test needs attention.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
