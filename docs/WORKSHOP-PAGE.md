@@ -20,6 +20,12 @@ at the end; if you copy this guide, replace that section with your own or delete
   or plain text. `[noparse]...[/noparse]` shows BBCode tags literally (e.g. `[img]`) but isn't fixed-width.
   [Steam's formatting help](https://steamcommunity.com/comment/Recommendation/formattinghelp) doesn't say whether
   tags inside `[code]` are parsed: check the page after upload before relying on either.
+- Steam can show a link's full URL instead of its text when the link goes to a Steam page. Seen December 24, 2026, with
+  `[url=<Workshop page>]Sip, Gulp, Chug[/url]`: the same text failed with another Workshop page as the target, and in
+  bold, while `Sip Gulp Chug` and `Companion mod` worked. Commas alone don't cause it (other mods' links have them), and
+  a link to GitHub with the text `Snack, Dine, Gorge` works. The exact rule isn't known, so check each link to a Steam
+  page after upload. If one shows its URL, put the name outside the link:
+  `Sip, Gulp, Chug ([url=<Workshop page>]Workshop page[/url])`.
 - The game appends `Workshop ID: <id>` and `Mod ID: <id>` lines to the end of the description on upload. Don't write
   them yourself.
 - Steam limits: description 8000 characters (including the appended ID lines, so stay under ~7800), title 128.
@@ -55,6 +61,11 @@ Gather screenshots, GIFs, or videos of the features worth showing before writing
 Inline images use `[img]<url>[/img]` and need a public https URL. Put each one next to the feature it shows. If a URL
 isn't available yet, leave a clear placeholder (`[img]TODO: <what it shows>[/img]`) and replace it before uploading.
 Media that only fits the carousel doesn't go in the description.
+
+Keep inline images to 600 px wide in a list, and 630 px outside one. Steam scales wider images down to 630 px, which can
+make a screenshot's text too small to read, and it doesn't allow for a list's 40 px indent: only about 607 px is left
+there, so a wider image runs over toward the side panel (measured on a live page in a desktop browser, December 24,
+2026). Crop a wide screenshot to the part that matters instead of scaling it down.
 
 ### Preview image and poster
 
@@ -338,10 +349,11 @@ Drop `require=` if the mod needs no other mod.
 - [ ] Every section present (or deliberately dropped, with nothing true to say).
 - [ ] Every claim backed by the code, `README.md`, or `TESTING.md`.
 - [ ] In-game cases in `TESTING.md` run, and the page claims no more than they showed.
-- [ ] Media placed next to the features they show; no placeholders left.
+- [ ] Media placed next to the features they show; no placeholders left. Images at most 600 px wide in lists, 630 px
+  outside them.
 - [ ] Page previewed in [Steam Text Editor](#previewing-the-page).
 - [ ] `preview.png` at the repo root: 512×512 (or 256×256) PNG, at most 1,024,000 bytes.
-- [ ] Source and issue links correct (not guessed).
+- [ ] Source and issue links correct (not guessed). After the upload: links to Steam pages show their text, not the URL.
 - [ ] AI disclosure present if AI was used.
 - [ ] Tags from `WorkshopTags.txt`, build tag first.
 - [ ] Under ~7800 characters; title under 128.
