@@ -335,6 +335,23 @@ the build it was checked against: re-check it after a game update.
     the player faces the TV.
   - A mod that draws a bubble with `IsoPlayer:addLineChatElement` goes through the same code, so it garbles the same
     way.
+- **The order of the game's moodles is arbitrary, and Lua can't read it** (`MoodlesUI`, build 27379912). The moodle
+  display keeps its moodles in a `HashMap` keyed by `MoodleType`, which has no `hashCode` of its own, so the order
+  isn't the registry's and can differ between game launches (from the bytecode). The map is private, and so is each
+  moodle's position. What Lua can work out is the first free slot below them: count the types in
+  `Registries.MOODLE_TYPE:values()` with a level above 0, but the food eaten moodle only from level 3 (Stuffed), since
+  the display skips it below that. Slots are the display's width plus 10 px apart.
+- **Moodles slide at a speed that depends on the frame rate** (`MoodlesUI.update`, build 27379912). Each game frame, a
+  moodle moves 15% of the way to its slot, and a new one starts 500 px below it: about 0.3 s at 120 FPS, but over 1 s
+  at 30. The UI can be drawn less often than the game runs, so to match the speed from a UI event, take
+  `0.85 ^ (milliseconds since the last draw / 1000 * getAverageFPS())` as the share of the way still to go.
+- **Moodle Framework changes the background color of every moodle, the game's own included** (Workshop item
+  3396446795, version 2.8). The game mixes a moodle's good or bad color into `Color.gray`, and the framework sets that
+  to white by default (its option Reference Color for Backgrounds). A mod that draws its own moodle should read
+  `Color.gray` each time instead of using a fixed gray. The framework's moodles start in the first free slot below the
+  game's, so a moodle drawn there overlaps them. It has no function that returns how many it shows; its list is
+  `MF.MoodlesStorage[playerNum]`. Example: [`snack-dine-gorge`](https://github.com/Fungusfriend/snack-dine-gorge)
+  `SnackDineGorgeMoodles.lua`.
 
 ## Testing and development tips
 Commands and techniques that save time when testing or developing a mod. Check the
