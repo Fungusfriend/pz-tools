@@ -430,6 +430,12 @@ Commands and techniques that save time when testing or developing a mod. Check t
 - **Multiplayer: a client started with `-debug` can't join as an ordinary player.** It fails with "Debug connection is
   not allowed for non admin." unless the account's role has the `ConnectWithDebug` capability (moderator and up by
   default). Start non-admin test clients without `-debug`.
+- **Multiplayer: Toggle UI can turn the whole screen black instead of hiding the UI.** A vanilla bug, not a mod bug. Seen
+  in build 27379912 on a dedicated server, as an admin in a client started with `-debug`. An ordinary player in a client
+  without `-debug` could hide the UI as usual. Not checked: which of the two causes it, and single player. To test how a
+  mod behaves with the UI hidden, join as an ordinary player without `-debug` (see the note above). Toggle UI has no key
+  by default: set one in Options, Key Bindings. It does nothing while a vehicle or animal is close enough to interact
+  with (`ISUIHandler.lua`).
 - **God mode hides damage and every need** (`BodyDamage.Update`, `BodyDamage.RestoreToFullHealth`,
   `Stats.resetStats`, `Nutrition`, build 26486631). While it's on, zombies still attack but do no damage and can't
   drag the player down. Every body update calls `RestoreToFullHealth`, which heals every body part, stops bleeding,
