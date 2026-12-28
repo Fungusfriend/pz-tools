@@ -444,6 +444,13 @@ Commands and techniques that save time when testing or developing a mod. Check t
   electric stove's running hum, food boiling on it, and eating canned chili are silent, while the burning sound of the
   same food is clear. Above 50% all of them can be heard. Before calling a sound missing, test with Sound Volume above
   50%. (Seen in build 26486631.)
+- **Walking with thousands of items in the inventory drops the framerate.** Vanilla, not a mod bug: seen with about
+  18,000 nails in single player, with and without a mod (build 27379912). Standing still, the framerate is normal. For
+  speed tests with many items, put them in crates nearby, or stand still.
+- **Dragging a stack of thousands of items to a container freezes the game for a moment**
+  (`ISInventoryPane:transferItemsByWeight`, build 27379912). Seen from about 2,000 items; with 16,000 it lasts several
+  seconds. Then all the items move as normal, so wait it out. Vanilla, not a mod bug: from the code, it sorts the stack,
+  then makes and queues one transfer action per item, all before the next frame (not measured which part is slow).
 - **Multiplayer: a client started with `-debug` can't join as an ordinary player.** It fails with "Debug connection is
   not allowed for non admin." unless the account's role has the `ConnectWithDebug` capability (moderator and up by
   default). Start non-admin test clients without `-debug`.
