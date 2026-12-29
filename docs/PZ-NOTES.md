@@ -394,7 +394,7 @@ Commands and techniques that save time when testing or developing a mod. Check t
 - **Give any mod with sandbox options a "Reset to Defaults" button too.** Vanilla has none for a sandbox page. Three
   screens show them: `ISServerSandboxOptionsUI` (in game, from the admin panel or debug menu),
   `SandboxOptionsScreen` (a new single player game), and `ServerSettingsScreen` (a hosted server's settings; its pages
-  are in `pageEdit`, whose class is local). Build 27379912, from the game's Lua, not tried in game yet.
+  are in `pageEdit`, whose class is local). Build 27379912, seen in game on all three.
   - Each screen builds all its pages once, as panels in `listbox.items[i].item.panel`. So wrap `createChildren` on the
     first and `create` on the other two, call vanilla's, then find the page whose `settingNames` start with your mod's
     option prefix. Add the button with `addChild` at `getScrollHeight()`, then raise `setScrollHeight`.
