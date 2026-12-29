@@ -309,6 +309,18 @@ the build it was checked against: re-check it after a game update.
   (`ISEatFoodAction:derive("MyTaste")`), passes, as long as it's stored in a global of the same name as its `Type`.
   A local class, one stored under another name, or one built by hand with `setmetatable` without `SuperType` is
   dropped. Before 42.23 any global table with a `new` function was accepted.
+- **Multiplayer: `item:syncItemFields()` doesn't tell the other side that a custom name or the last mod data is gone**
+  (`SyncItemFieldsPacket.setData`, `write`, `processServer`, and `processClient`, `InventoryItem.hasModData`, build
+  27379912). It's how vanilla's Rename reaches the server, and works the same from server to client.
+  - Name: the packet always carries the custom-name flag, but the name only while the flag is on. After
+    `item:setName(default)` and `item:setCustomName(false)`, the server clears its flag and keeps the old name, which
+    comes back once the item is moved to a container (seen in game). To put a default name back, call `setName`,
+    `setCustomName(true)`, and `syncItemFields()`, then `setCustomName(false)` and `syncItemFields()` again.
+  - Mod data: the packet carries all of it, and the other side replaces its own with it. But it's left out when
+    `hasModData()` is false, which includes an empty table. So setting the only key to nil never arrives, and the other
+    side keeps it. Set the key to `false` instead.
+  - Example: [`item-personalization`](https://github.com/Fungusfriend/item-personalization) `Core.lua`
+    (`clearCustomName` and `forgetName`).
 - **Walking doesn't cancel eating or drinking.** You can walk while doing either. Esc cancels the action.
 - **Multiplayer: remote players time out after 5 s** (`GameClient.timeoutRemotePlayers`,
   `GameServer.sendSilentPlayersLimiter`, build 26486631). A client drops a remote player it hasn't had an update for in
