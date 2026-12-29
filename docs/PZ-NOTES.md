@@ -391,6 +391,19 @@ Commands and techniques that save time when testing or developing a mod. Check t
   - Examples: [`sip-gulp-chug`](https://github.com/Fungusfriend/sip-gulp-chug) `SipGulpChugOptions.lua` (sliders
     only), [`item-stats-expanded`](https://github.com/Fungusfriend/item-stats-expanded) `Options.lua` (key binds, a
     combo box, and tick boxes).
+- **Give any mod with sandbox options a "Reset to Defaults" button too.** Vanilla has none for a sandbox page. Three
+  screens show them: `ISServerSandboxOptionsUI` (in game, from the admin panel or debug menu),
+  `SandboxOptionsScreen` (a new single player game), and `ServerSettingsScreen` (a hosted server's settings; its pages
+  are in `pageEdit`, whose class is local). Build 27379912, from the game's Lua, not tried in game yet.
+  - Each screen builds all its pages once, as panels in `listbox.items[i].item.panel`. So wrap `createChildren` on the
+    first and `create` on the other two, call vanilla's, then find the page whose `settingNames` start with your mod's
+    option prefix. Add the button with `addChild` at `getScrollHeight()`, then raise `setScrollHeight`.
+    `insertNewLineOfButtons` makes it work with a gamepad.
+  - Change only the controls (`panel.controls[name]`), so closing the page drops the reset: `selected[1]` of a tick box,
+    `selected` of a combo box, `setText` of a text or number box. The default is
+    `getSandboxOptions():getOptionByName(name):getDefaultValue()`.
+  - Example: [`item-personalization`](https://github.com/Fungusfriend/item-personalization) `SandboxReset.lua` (tick
+    boxes and number boxes).
 
 ## In-game testing gotchas
 - **Sandbox options: "Apply Changes" in the debug menu is unreliable.** Changed values may not take effect

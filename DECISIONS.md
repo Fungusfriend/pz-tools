@@ -1106,3 +1106,13 @@ text, so an emoji or added word would break links to the entry.
   the mod's behavior. It was misread as covering changes to the test docs alone.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (what the rule means); Claude (the wording, and bumping when a code change might affect behavior)
+
+### Mods with sandbox options get a Reset to Defaults button
+
+- **Date:** 2026-12-28
+- **Decision:** `PZ-NOTES.md` recommends a Reset to Defaults button for every mod with sandbox options, as it already
+  does for mod options.
+- **Reason:** Same reason as that for mod options. Admins who experiment with sandbox options may want to reset back
+  to the originally designed values later.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
