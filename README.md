@@ -41,6 +41,7 @@ The scripts and docs assume this layout. You don't have to use it, but it's what
 C:\Development\               the dev root: dev profiles and bytecode dumps, no repos needed
     PZ-Dev\                   dev game profile (-cachedir)
     PZ-Dev-Server\            dev dedicated server profile
+    PZ-Dev-Dump-NoSteam\      optional: non-Steam server profile for data dumps without the game
     PZ-Bytecode\              scripts\Dump-PzBytecode.ps1 output
 ```
 

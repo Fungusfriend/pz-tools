@@ -1116,3 +1116,14 @@ text, so an emoji or added word would break links to the entry.
   to the originally designed values later.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### A dev profile for data dumps
+
+- **Date:** 2027-01-01
+- **Decision:** `PZ-Dev-Dump-NoSteam` is a dev server profile next to the others, for servers that only write data from the
+  game's scripts and are then stopped. `Deploy-PzMods.ps1` and `Link-PzWorkshopMods.ps1` keep its `Mods=` up to date, but
+  only write to it when `-CacheDir` names it.
+- **Reason:** Its mods can be managed with regular deployments, and its setup viewed. It isn't a default target, so that a
+  dump covers only the mods chosen for it.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the profile); Claude (only with `-CacheDir`)

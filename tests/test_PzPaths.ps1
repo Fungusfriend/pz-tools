@@ -42,6 +42,7 @@ Test 'Get-PzDevRoot: keeps the backslash of a drive root' {
 
 Test 'Get-PzDevPath: joins the folder name to the root' {
     Assert-Equal 'X:\Dev\PZ-Dev-Server-NoSteam' (Get-PzDevPath 'X:\Dev' NoSteamServer)
+    Assert-Equal 'X:\Dev\PZ-Dev-Dump-NoSteam' (Get-PzDevPath 'X:\Dev' NoSteamDump)
     Assert-Equal 'X:\Dev\PZ-Bytecode' (Get-PzDevPath 'X:\Dev' Bytecode)
 }
 

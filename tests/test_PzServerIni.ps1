@@ -9,11 +9,12 @@
 
 # --- Get-PzServerTargets ---------------------------------------------------------------------
 
-Test 'Get-PzServerTargets: only the two dev server profiles, ignoring case' {
+Test 'Get-PzServerTargets: only the dev server profiles, ignoring case' {
     $root = $env:PZ_DEV_ROOT
     $targets = @("$root\PZ-Dev", "$root\pz-dev-server", "$root\PZ-Dev-NoSteam-A", "$root\PZ-Dev-Server-NoSteam",
-                 'X:\Elsewhere\PZ-Dev-Server')
-    Assert-Equal @("$root\pz-dev-server", "$root\PZ-Dev-Server-NoSteam") (Get-PzServerTargets $targets '' 'servertest')
+                 "$root\PZ-Dev-Dump-NoSteam", 'X:\Elsewhere\PZ-Dev-Server')
+    Assert-Equal @("$root\pz-dev-server", "$root\PZ-Dev-Server-NoSteam", "$root\PZ-Dev-Dump-NoSteam") `
+        (Get-PzServerTargets $targets '' 'servertest')
 }
 
 Test 'Get-PzServerTargets: -DevRoot picks the root' {

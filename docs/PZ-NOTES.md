@@ -50,6 +50,14 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
   copy). Like a deploy, it adds the mods' ids to the non-Steam server's `Mods=` (`-Remove` takes them out) while that
   server is stopped.
+- Data from the game's scripts without playing: a dedicated server loads every mod's scripts and its `shared` and
+  `server` Lua, then fires `OnGameBoot`, all before it loads a world or opens its ports (`GameServer.main` and
+  `doMinimumInit`, build 27379912). It only checksums `client` Lua. So a mod can write a file from `OnGameBoot` and the
+  server can be stopped right after. The profile for that is `C:\Development\PZ-Dev-Dump-NoSteam`. No deploy writes to
+  it by default: use `scripts\Deploy-PzMods.ps1 <ModName> -NoSteam -CacheDir C:\Development\PZ-Dev-Dump-NoSteam`. Set
+  `UPnP=false` in its ini before the first start, since the server asks the router to forward ports before that
+  point. Example: [`item-personalization`](https://github.com/Fungusfriend/item-personalization)
+  `tests\Dump-Items.ps1`.
 
 ## Test cases in TESTING.md
 Each case is its own section with numbered steps, not a table cell: long text in a cell has no line breaks, so it's
