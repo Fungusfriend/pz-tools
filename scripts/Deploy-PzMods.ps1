@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.1
+# Version: 1.1.0
 
 <#
 .SYNOPSIS
@@ -36,7 +36,8 @@
   Link-PzWorkshopMods.ps1 stay. A ModId the repo no longer has isn't removed; delete that folder by hand.
   It refuses to remove a deployed copy whose workshop.txt has a Workshop id the repo's workshop.txt lacks.
 
-  For each target that is a dev server profile (PZ-Dev-Server or PZ-Dev-Server-NoSteam under the dev root),
+  For each target that is a dev server profile (PZ-Dev-Server, PZ-Dev-Server-NoSteam, or PZ-Dev-Dump-NoSteam under
+  the dev root; the last only when -CacheDir names it),
   the mods' ids are also added to (or with -Remove, taken out of) the Mods= line of
   <CacheDir>\Server\<ServerName>.ini. An id is the id= in the mod's mod.info (the newest version folder's,
   else common\'s, else the top-level one), which the game goes by, not the folder name. New ids go at the end;

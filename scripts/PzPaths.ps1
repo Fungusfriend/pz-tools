@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.0
+# Version: 1.1.0
 
 # Dev folder locations shared by the pz-tools scripts. Dot-source it: . (Join-Path $PSScriptRoot 'PzPaths.ps1')
 #
@@ -19,6 +19,7 @@ $PzDevFolders = @{
     NoSteamB      = 'PZ-Dev-NoSteam-B'        # non-Steam client B
     NoSteamC      = 'PZ-Dev-NoSteam-C'        # non-Steam client C, optional (see Get-PzNoSteamClients)
     NoSteamServer = 'PZ-Dev-Server-NoSteam'   # non-Steam dedicated server
+    NoSteamDump   = 'PZ-Dev-Dump-NoSteam'     # non-Steam server for data dumps, optional
     Bytecode      = 'PZ-Bytecode'             # Dump-PzBytecode.ps1 output
 }
 

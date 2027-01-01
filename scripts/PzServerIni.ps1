@@ -1,13 +1,14 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.1
+# Version: 1.1.0
 
 # Mods= line of the dev servers' ini, shared by Deploy-PzMods.ps1 and Link-PzWorkshopMods.ps1.
 # Dot-source it after PzPaths.ps1: . (Join-Path $PSScriptRoot 'PzServerIni.ps1')
 
-# The targets that are dev server profiles (PZ-Dev-Server, PZ-Dev-Server-NoSteam under the dev root). Only their
-# ini gets the Mods= change: a client profile gets a Server\ folder too when it hosts a game. $Targets are full paths
-# without a trailing '\'. Empty when there is no dev root (a custom -CacheDir may not need one).
+# The targets that are dev server profiles (PZ-Dev-Server, PZ-Dev-Server-NoSteam, and PZ-Dev-Dump-NoSteam under the
+# dev root). Only their ini gets the Mods= change: a client profile gets a Server\ folder too when it hosts a game.
+# $Targets are full paths without a trailing '\'. Empty when there is no dev root (a custom -CacheDir may not need
+# one).
 function Get-PzServerTargets([string[]]$Targets, [string]$DevRoot, [string]$ServerName) {
     if ($ServerName -notmatch '^[^\\/:*?"<>|]+$' -or $ServerName -match '^\.+$') {
         throw "'$ServerName' isn't a server name."
@@ -15,7 +16,7 @@ function Get-PzServerTargets([string[]]$Targets, [string]$DevRoot, [string]$Serv
     $root = $null
     try { $root = Get-PzDevRoot $DevRoot } catch { }
     if (-not $root) { return @() }
-    $serverPaths = @(foreach ($n in 'Server', 'NoSteamServer') {
+    $serverPaths = @(foreach ($n in 'Server', 'NoSteamServer', 'NoSteamDump') {
         [IO.Path]::GetFullPath((Get-PzDevPath $root $n)).TrimEnd('\')
     })
     @($Targets | Where-Object { $serverPaths -contains $_ })   # -contains ignores case

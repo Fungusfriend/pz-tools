@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.0.1
+# Version: 1.1.0
 
 <#
 .SYNOPSIS
@@ -32,7 +32,8 @@
   Subscribe to the items in Steam first, and let Steam download them (start the game once in Steam mode if
   needed).
 
-  For each target that is a dev server profile (PZ-Dev-Server or PZ-Dev-Server-NoSteam under the dev root), the
+  For each target that is a dev server profile (PZ-Dev-Server, PZ-Dev-Server-NoSteam, or
+  PZ-Dev-Dump-NoSteam under the dev root; the last only when -CacheDir names it), the
   ids of the mods put in place there are also added to the Mods= line of <CacheDir>\Server\<ServerName>.ini, as
   Deploy-PzMods.ps1 does: new ones at the end, other entries and their order kept. -Remove takes out the ids of
   the links and copies it removes, and those of the item's mods that have no folder there at all; an id that a
