@@ -500,6 +500,13 @@ Commands and techniques that save time when testing or developing a mod. Check t
   fatigue, endurance, pain, stress, unhappiness, boredom, panic, sickness, poison, drunkenness, wetness, and the
   rest. So a thirsty or hungry player is back to normal a moment after getting god mode. Nutrition stops changing.
   Turn god mode off for any test that depends on those, such as food, drink, or healing effects.
+- **Multiplayer: an item added with `AddItem` in a client's Lua console exists only on that client**
+  (`ItemContainer.AddItem`, `AddItemCommand`, build 27379912). `getPlayer():getInventory():AddItem("Base.Axe")` sends
+  nothing to the server. The item shows in the inventory, but timed actions with it, such as dropping it, start and
+  then stop at once, and it's gone after a re-log (seen in game). A mod's own action can log a Lua error on the
+  server, since it gets nil for the item there. To get test items, use the debug menu's item list, or type
+  `/additem "<username>" "Base.Axe" 1` in chat: both add the item on the server, which sends it to the client. They
+  need the `AddItem` capability. In single player, `AddItem` works.
 - **Multiplayer: the debugger's Eaten Food Timer doesn't stick.** Changing it from a client in multiplayer doesn't
   hold (the health from food timer goes back to the old value). To set up a timer state in multiplayer, eat to it, or
   test that case in single player, where the control works. Reading the value is fine.
