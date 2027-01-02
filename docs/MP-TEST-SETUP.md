@@ -56,6 +56,7 @@ The dev server profile is `C:\Development\PZ-Dev-Server`, next to the dev game p
    `C:\Development\PZ-Dev-Server\server-console.txt` afterwards.
 3. **Deploy.** `.\scripts\Deploy-PzMods.ps1 <ModName>[, <ModName>...]` deploys to both profiles by default:
    `<profile>\Workshop\<repo>`. A Steam-mode server loads mods from its profile's `Workshop` folder, the same as the client.
+   It also turns the mods on for new single player games in the dev game profile, which doesn't affect joining a server.
 4. **First start.** Run the shortcut. It creates the profile and asks in the console for an admin password (twice). Allow
    Windows Firewall on private networks only. When it logs `SERVER STARTED`, type `quit` and press Enter to stop it cleanly.
 

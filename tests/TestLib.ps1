@@ -310,6 +310,19 @@ function Get-TestModsLine([string]$ProfileDir) {
     $m.Groups[1].Value
 }
 
+# Writes <ProfileDir>\mods\default.txt as the game does, with the given active mod ids.
+function New-TestDefaultMods([string]$ProfileDir, [string[]]$Ids = @(), [string]$Newline = "`r`n") {
+    $lines = @('VERSION = 1,', '', 'mods', '{') + @($Ids | ForEach-Object { "    mod = $_," }) +
+             @('}', '', 'maps', '{', '}', '')
+    Set-TestFile (Join-Path $ProfileDir 'mods\default.txt') ($lines -join $Newline)
+}
+
+# The active mod ids in <ProfileDir>\mods\default.txt, joined with ';'.
+function Get-TestDefaultMods([string]$ProfileDir) {
+    $text = Get-TestFile (Join-Path $ProfileDir 'mods\default.txt')
+    @([regex]::Matches($text, '(?m)^\s*mod = ([^,\r\n]*),') | ForEach-Object { $_.Groups[1].Value }) -join ';'
+}
+
 # The default dev profile folders under the test's dev root (PZ_DEV_ROOT). -NoSteamC creates client C's too.
 function New-TestDevProfiles([switch]$NoSteamC) {
     $names = 'PZ-Dev', 'PZ-Dev-Server', 'PZ-Dev-NoSteam-A', 'PZ-Dev-NoSteam-B', 'PZ-Dev-Server-NoSteam'

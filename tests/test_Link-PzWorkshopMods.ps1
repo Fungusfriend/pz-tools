@@ -302,6 +302,85 @@ Test '-Remove -DryRun changes nothing' {
 
 # --- -List ---------------------------------------------------------------------------------------------
 
+# --- Active mods of the dev client profiles ---------------------------------------------------------------
+
+Test 'turns the mods on in clients A, B, and C, and -Remove turns them off' {
+    $s = New-Setup
+    $c = New-TestDir "$env:PZ_DEV_ROOT\PZ-Dev-NoSteam-C"
+    $clients = $s.A, $s.Prof['PZ-Dev-NoSteam-B'], $c
+    foreach ($p in $clients + $s.Server) { New-TestDefaultMods $p 'Existing' }
+    Assert-Ok (Invoke-Link @{ ItemId = '111' })
+    Assert-Ok (Invoke-Link @{ ItemId = '111' })   # again: nothing added twice
+    foreach ($p in $clients) { Assert-Equal 'Existing;Plain;TICS' (Get-TestDefaultMods $p) $p }
+    Assert-Equal 'Existing' (Get-TestDefaultMods $s.Server) 'server profile'
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; Remove = $true; ModId = 'TICS' })
+    foreach ($p in $clients) { Assert-Equal 'Existing;Plain' (Get-TestDefaultMods $p) "$p -Remove -ModId" }
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; Remove = $true })
+    foreach ($p in $clients) { Assert-Equal 'Existing' (Get-TestDefaultMods $p) "$p -Remove" }
+}
+
+Test 'active mods: PZ-Dev when -CacheDir names it; no other folder' {
+    $s = New-Setup
+    $custom = New-TestDir (Join-Path (New-TestSandbox) 'Custom')
+    foreach ($p in $s.Prof['PZ-Dev'], $custom) { New-TestDefaultMods $p }
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.Prof['PZ-Dev'], $custom; Copy = $true })
+    Assert-Equal 'Plain;TICS' (Get-TestDefaultMods $s.Prof['PZ-Dev'])
+    Assert-Equal '' (Get-TestDefaultMods $custom)
+}
+
+Test 'active mods follow the folder there: one it did not make isn''t turned on, nor off' {
+    $s = New-Setup
+    New-TestModFolder "$($s.A)\mods\Plain" 'Plain'
+    New-TestDefaultMods $s.A
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.A })
+    Assert-Equal 'TICS' (Get-TestDefaultMods $s.A)
+    New-TestDefaultMods $s.A 'Plain', 'TICS'
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.A; Remove = $true })
+    Assert-Equal 'Plain' (Get-TestDefaultMods $s.A)
+}
+
+Test '-Remove: in the Steam profiles, an id that a mod in Workshop\ has stays on' {
+    $s = New-Setup
+    $game = $s.Prof['PZ-Dev']
+    $server = $s.Prof['PZ-Dev-Server']
+    New-TestDefaultMods $game 'Keep'
+    New-TestServerIni $server 'Keep'
+    foreach ($p in $game, $server) { New-TestModFolder "$p\Workshop\my-repo\Contents\mods\DevFolder" 'Plain' }
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $game, $server })
+    Assert-Equal 'Keep;Plain;TICS' (Get-TestDefaultMods $game)
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $game, $server; Remove = $true })
+    foreach ($p in $game, $server) {
+        Assert-Missing "$p\mods\Plain"
+        Assert-Exists "$p\Workshop\my-repo\Contents\mods\DevFolder\42\mod.info"
+    }
+    Assert-Equal 'Keep;Plain' (Get-TestDefaultMods $game)
+    Assert-Equal 'Keep;Plain' (Get-TestModsLine $server)
+}
+
+Test '-Remove: in the non-Steam profiles, a mod in Workshop\ doesn''t keep its id on' {
+    $s = New-Setup
+    New-TestDefaultMods $s.A
+    New-TestServerIni $s.Server ''
+    foreach ($p in $s.A, $s.Server) { New-TestModFolder "$p\Workshop\my-repo\Contents\mods\Plain" 'Plain' }
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.A, $s.Server })
+    Assert-Equal 'Plain;TICS' (Get-TestDefaultMods $s.A)
+    Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.A, $s.Server; Remove = $true })
+    Assert-Equal '' (Get-TestDefaultMods $s.A)
+    Assert-Equal '' (Get-TestModsLine $s.Server)
+}
+
+Test '-DryRun and -SkipModsLine leave the active mods alone, also with -Remove' {
+    $s = New-Setup
+    foreach ($switch in 'DryRun', 'SkipModsLine') {
+        New-TestDefaultMods $s.A 'Existing'
+        Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.A; $switch = $true })
+        Assert-Equal 'Existing' (Get-TestDefaultMods $s.A) $switch
+        New-TestDefaultMods $s.A 'TICS'
+        Assert-Ok (Invoke-Link @{ ItemId = '111'; CacheDir = $s.A; $switch = $true; Remove = $true })
+        Assert-Equal 'TICS' (Get-TestDefaultMods $s.A) "$switch -Remove"
+    }
+}
+
 Test '-List: each entry''s folder, mod.info id and what it is' {
     $s = New-Setup
     New-FakeItem '222' @{ Gone = 'GoneId' } | Out-Null

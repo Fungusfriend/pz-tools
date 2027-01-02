@@ -1127,3 +1127,29 @@ text, so an emoji or added word would break links to the entry.
   dump covers only the mods chosen for it.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the profile); Claude (only with `-CacheDir`)
+
+### Deploy-PzMods.ps1 keeps the dev client profiles' active mods in step
+
+- **Date:** 2027-01-01
+- **Decision:** A deploy to a dev client profile (`PZ-Dev`, or the non-Steam clients A, B, and C) turns the mod on in
+  its `mods\default.txt`, and `-Remove` turns it off, the way both do for the dev servers' `Mods=`: new ids at the end,
+  the rest untouched, and a warning instead of a change when the file doesn't exist yet or the game is running.
+  `-SkipModsLine` leaves it alone too. Existing saves aren't changed.
+- **Reason:** For single player to work like the server profiles. A running game is skipped (Claude) because it keeps
+  the list in memory and writes it back when its Mods screen is accepted. Saves are left alone (Claude) because each
+  has its own mod list, and adding or removing a mod can change a save for good.
+- **Rejected:** Leaving out the non-Steam clients, since they're for joining a server, which decides their mods (Claude).
+- **By:** Fungusfriend (Claude proposed the details)
+
+### Link-PzWorkshopMods.ps1 keeps the dev client profiles' active mods in step
+
+- **Date:** 2027-01-01
+- **Decision:** `Link-PzWorkshopMods.ps1` turns mods on and off in the dev client profiles' `mods\default.txt` the same
+  way `Deploy-PzMods.ps1` does, with the same skips and `-SkipModsLine`. Which ids change follows the rules it has for
+  `Mods=`: an id that another folder still in the profile has isn't touched. In the Steam profiles (`PZ-Dev` and
+  `PZ-Dev-Server`), `-Remove` now counts the mods in `Workshop\` as such folders too, for both lists. The code for the
+  active mods is shared, in `scripts\PzClientMods.ps1`.
+- **Reason:** Not recorded for the active mods. `Workshop\` (Claude): a Steam deploy goes there, so removing a link to
+  the same mod turned the deployed copy off. Non-Steam mode ignores that folder, so it doesn't count there.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (Claude proposed the details)
