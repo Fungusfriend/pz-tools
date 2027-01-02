@@ -102,6 +102,8 @@ Start the clients from these shortcuts, not from Steam: Steam's Play button star
    vanilla bug a mod fixes, run `.\scripts\Deploy-PzMods.ps1 <repo> -NoSteam -Remove`: it deletes the mod's copies
    from every non-Steam profile and takes its ids out of `Mods=`. Both change `Mods=` only while the server is
    stopped (a running server would write its old list back); otherwise they warn and leave it.
+   They also turn the mod on or off in each closed client's own mod list, which only counts in the main menu and in single
+   player: a client that joins a server loads the server's mods.
 2. Start the server and wait for `SERVER STARTED`.
 3. Start client A and client B. In each: Join → add server `127.0.0.1`, port `16261`. A logs in as `admin`, B as
    `tester2`.
@@ -167,10 +169,11 @@ The non-Steam game and server can't download Workshop items. Subscribe in Steam 
 This puts a directory junction to Steam's download at `<profile>\mods\<folder>` in every non-Steam profile (client
 C's too, if it exists), under the folder name the item uses: no extra disk space, and all of them load the same files.
 It also adds the mod ids to `Mods=` in the server's `servertest.ini`, and `-Remove` takes them out, the same way
-`Deploy-PzMods.ps1` does: only while the server is stopped and the file exists (`-SkipModsLine` leaves it alone). The
+`Deploy-PzMods.ps1` does: only while the server is stopped and the file exists (`-SkipModsLine` leaves it alone).
+Both also turn the mods on or off in each closed client's own mod list, for the main menu and single player. The
 ids come from each mod's `mod.info`, not the folder name: Total Immersive Chat System's folder is
 `TotalImmersiveChatSystem` but its id is `TICS`. `-List` shows each folder with its id, and `-ModId`
-takes either. A mod id that a folder still in the server profile has, such as your dev copy, keeps its entry. Map mods
+takes either. A mod id that a folder still in the profile has, such as your dev copy, keeps its entry. Map mods
 still need their map folders in `Map=` by hand. The item id is the number in the item's Steam URL.
 
 - **Steam updates** reach every profile at once, also mid-session. Don't let Steam update mods while testing.

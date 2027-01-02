@@ -105,6 +105,60 @@ Test '-SkipModsLine leaves Mods= alone' {
     Assert-Exists "$($prof['PZ-Dev-Server'])\Workshop\MyRepo"
 }
 
+# --- Active mods of the dev client profiles -------------------------------------------------------------
+
+Test 'turns the mod on in the dev game profile, and -Remove turns it off' {
+    $prof = New-TestDevProfiles
+    New-TestDefaultMods $prof['PZ-Dev'] 'Existing'
+    New-TestDefaultMods $prof['PZ-Dev-Server'] 'Existing'
+    $save = "$($prof['PZ-Dev'])\Saves\Sandbox\One\mods.txt"
+    Set-TestFile $save "VERSION = 1,`r`n`r`nmods`r`n{`r`n}`r`n"
+    $before = Get-TestFile $save
+    $repos = New-TestRepos
+    New-TestModRepo $repos 'MyRepo' @{ FolderA = 'IdA'; FolderB = 'IdB' } -Git | Out-Null
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos })
+    Assert-Equal 'Existing;IdA;IdB' (Get-TestDefaultMods $prof['PZ-Dev'])
+    Assert-Equal 'Existing' (Get-TestDefaultMods $prof['PZ-Dev-Server']) 'server profile'
+    Assert-Equal $before (Get-TestFile $save) 'save'
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; Remove = $true })
+    Assert-Equal 'Existing' (Get-TestDefaultMods $prof['PZ-Dev'])
+}
+
+Test '-DryRun and -SkipModsLine leave the active mods alone, also with -Remove' {
+    $prof = New-TestDevProfiles
+    $repos = New-StandardRepo
+    foreach ($switch in 'DryRun', 'SkipModsLine') {
+        New-TestDefaultMods $prof['PZ-Dev'] 'Existing'
+        Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; $switch = $true })
+        Assert-Equal 'Existing' (Get-TestDefaultMods $prof['PZ-Dev']) $switch
+        New-TestDefaultMods $prof['PZ-Dev'] 'IdA'
+        Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; $switch = $true; Remove = $true })
+        Assert-Equal 'IdA' (Get-TestDefaultMods $prof['PZ-Dev']) "$switch -Remove"
+    }
+}
+
+Test '-NoSteam: turns the mod on in clients A, B, and C, and -Remove turns it off' {
+    $prof = New-TestDevProfiles -NoSteamC
+    $clients = 'PZ-Dev-NoSteam-A', 'PZ-Dev-NoSteam-B', 'PZ-Dev-NoSteam-C'
+    $others = 'PZ-Dev', 'PZ-Dev-Server-NoSteam'
+    foreach ($p in $clients + $others) { New-TestDefaultMods $prof[$p] 'Existing' }
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true })
+    foreach ($p in $clients) { Assert-Equal 'Existing;IdA' (Get-TestDefaultMods $prof[$p]) $p }
+    foreach ($p in $others) { Assert-Equal 'Existing' (Get-TestDefaultMods $prof[$p]) $p }
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; NoSteam = $true; Remove = $true })
+    foreach ($p in $clients) { Assert-Equal 'Existing' (Get-TestDefaultMods $prof[$p]) "$p -Remove" }
+}
+
+Test 'active mods do not change in a -CacheDir that is no dev client profile' {
+    New-TestDevProfiles | Out-Null
+    $custom = New-TestDir (Join-Path (New-TestSandbox) 'Custom')
+    New-TestDefaultMods $custom 'Existing'
+    $repos = New-StandardRepo
+    Assert-Ok (Invoke-Deploy @{ Mod = 'MyRepo'; ReposRoot = $repos; CacheDir = $custom })
+    Assert-Equal 'Existing' (Get-TestDefaultMods $custom)
+}
+
 Test '-ServerName picks the ini' {
     $prof = New-TestDevProfiles
     New-TestServerIni $prof['PZ-Dev-Server'] ''

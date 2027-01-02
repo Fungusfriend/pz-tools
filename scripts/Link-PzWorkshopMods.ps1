@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.1.0
+# Version: 1.2.0
 
 <#
 .SYNOPSIS
@@ -32,17 +32,26 @@
   Subscribe to the items in Steam first, and let Steam download them (start the game once in Steam mode if
   needed).
 
-  For each target that is a dev server profile (PZ-Dev-Server, PZ-Dev-Server-NoSteam, or
-  PZ-Dev-Dump-NoSteam under the dev root; the last only when -CacheDir names it), the
-  ids of the mods put in place there are also added to the Mods= line of <CacheDir>\Server\<ServerName>.ini, as
-  Deploy-PzMods.ps1 does: new ones at the end, other entries and their order kept. -Remove takes out the ids of
-  the links and copies it removes, and those of the item's mods that have no folder there at all; an id that a
-  folder still there has (such as a dev mod from Deploy-PzMods.ps1) stays. A broken link's mod.info is gone, so
-  for it -Remove takes out the folder name unless Steam's download still has that folder; if the item isn't
-  downloaded any more, add its ids with -ModId. Such an item's broken links can't be told apart, so -Remove -ModId
-  removes all of them, whichever ids it names. Skipped, with a warning, when the ini doesn't exist yet (start the
-  server once) or that server is running: a running server writes its ini from memory and would undo the change.
-  -SkipModsLine leaves Mods= alone. Map mods still need their map folders in Map= by hand.
+  For each target that is a dev server profile (PZ-Dev-Server, PZ-Dev-Server-NoSteam, or PZ-Dev-Dump-NoSteam under
+  the dev root; the last only when -CacheDir names it), the ids of the mods put in place there are also added to the
+  Mods= line of <CacheDir>\Server\<ServerName>.ini, as Deploy-PzMods.ps1 does: new ones at the end, other entries
+  and their order kept. -Remove takes out the ids of the links and copies it removes, and those of the item's mods
+  that have no folder there at all; an id that a folder still there has (such as a dev mod from Deploy-PzMods.ps1)
+  stays. In the Steam profiles (PZ-Dev and PZ-Dev-Server), that includes the mods in <CacheDir>\Workshop\, which
+  only Steam mode loads. A broken link's mod.info is gone, so for it -Remove takes out the folder name unless
+  Steam's download still has that folder; if the item isn't downloaded any more, add its ids with -ModId. Such an
+  item's broken links can't be told apart, so -Remove -ModId removes all of them, whichever ids it names. Skipped,
+  with a warning, when the ini doesn't exist yet (start the server once) or that server is running: a running server
+  writes its ini from memory and would undo the change.
+  Map mods still need their map folders in Map= by hand.
+
+  For each target that is a dev client profile (PZ-Dev-NoSteam-A, -B, or -C, or PZ-Dev under the dev root; the last
+  only when -CacheDir names it), the same ids are turned on, or with -Remove off, in <CacheDir>\mods\default.txt, as
+  Deploy-PzMods.ps1 does: the active mods in the main menu and in new single player games. Skipped, with a warning,
+  when the file doesn't exist yet (start the game once) or a game with that profile is running. Existing saves keep
+  their own lists, and a client that joins a server loads the server's mods.
+
+  -SkipModsLine leaves both Mods= and default.txt alone.
 
   Default targets are the non-Steam profiles (client A, client B, client C if its folder exists, server) under
   the dev root (PzPaths.ps1).
@@ -91,7 +100,8 @@ param(
     [string[]]$CacheDir,
 
     # Folder holding the default dev profiles. Default: $env:PZ_DEV_ROOT, else C:\Development (PzPaths.ps1).
-    # With -CacheDir, used only to tell which targets are the dev server profiles (for Mods=).
+    # With -CacheDir, used only to tell which targets are the dev server profiles (for Mods=) or dev client
+    # profiles (for their active mods).
     [string]$DevRoot,
 
     # Server name (the -servername launch option) whose <ServerName>.ini gets the Mods= change.
@@ -99,7 +109,7 @@ param(
     [Parameter(ParameterSetName = 'Remove')]
     [string]$ServerName = 'servertest',
 
-    # Don't change Mods= in the dev server profiles' ini.
+    # Don't change Mods= in the dev server profiles' ini, nor the dev client profiles' active mods.
     [Parameter(ParameterSetName = 'Add')]
     [Parameter(ParameterSetName = 'Remove')]
     [switch]$SkipModsLine,
@@ -110,6 +120,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'PzPaths.ps1')
 . (Join-Path $PSScriptRoot 'PzServerIni.ps1')
+. (Join-Path $PSScriptRoot 'PzClientMods.ps1')
 
 $Marker = '.pz-tools-workshop-item'
 
@@ -128,9 +139,23 @@ $targets = @(foreach ($c in $CacheDir) {
     $t
 })
 
-# --- Dev server profiles among the targets: their ini gets the Mods= change -----------
+# --- Dev profiles whose mod list changes: the servers' Mods=, the clients' active mods -----------
 $serverTargets = @()
-if (-not $List -and -not $SkipModsLine) { $serverTargets = @(Get-PzServerTargets $targets $DevRoot $ServerName) }
+$clientTargets = @()
+if (-not $List -and -not $SkipModsLine) {
+    $serverTargets = @(Get-PzServerTargets $targets $DevRoot $ServerName)
+    $clientTargets = @(Get-PzClientTargets $targets $DevRoot)
+}
+# The Steam profiles among them: in Steam mode the game also loads mods from <profile>\Workshop\<folder>\Contents\mods,
+# before mods\ (ZomboidFileSystem.getAllModFolders, build 26486631). Without Steam it ignores that folder.
+$steamTargets = @()
+if ($serverTargets.Count -or $clientTargets.Count) {
+    $steamRoot = Get-PzDevRoot $DevRoot
+    $steamPaths = @(foreach ($n in 'Game', 'Server') {
+        [IO.Path]::GetFullPath((Get-PzDevPath $steamRoot $n)).TrimEnd('\')
+    })
+    $steamTargets = @($targets | Where-Object { $steamPaths -contains $_ })   # -contains ignores case
+}
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 
@@ -245,7 +270,8 @@ foreach ($t in $targets) {
     }
     $mods = Join-Path $t 'mods'
     $isServer = $serverTargets -contains $t
-    $modsLineIds = @()   # mod.info ids to add to, or take out of, Mods=
+    $isClient = $clientTargets -contains $t
+    $modsLineIds = @()   # mod.info ids to add to, or take out of, Mods= or the active mods
 
     # --- Remove ---------------------------------------------------------------------
     if ($Remove) {
@@ -295,16 +321,29 @@ foreach ($t in $targets) {
             $candidates += $itemIds
         }
 
-        # Out of Mods=: the ids of what was removed, and the items' ids (a stale entry when they have no folder
-        # here). An id that a folder still here has keeps its entry: that folder is what the server loads. A folder
-        # with no readable mod.info keeps the entry named like it. Ids match case, as in the game (Update-PzModsLine).
+        # Out of Mods= or the active mods: the ids of what was removed, and the items' ids (a stale entry when they
+        # have no folder here). An id that a folder still here has keeps its entry: that folder is what the game
+        # loads. A folder with no readable mod.info keeps the entry named like it. Ids match case, as in the game
+        # (Update-PzModsLine).
         $kept = @($here | Where-Object { $removed -notcontains $_.Dir.FullName } | ForEach-Object {
             if ($_.Id) { $_.Id } else { $_.Dir.Name }
         })
+        # A Steam profile's Workshop\ holds mods too, such as those Deploy-PzMods.ps1 puts there.
+        if ($steamTargets -contains $t) {
+            $workshop = Join-Path $t 'Workshop'
+            foreach ($w in Get-ChildItem -LiteralPath $workshop -Directory -ErrorAction SilentlyContinue) {
+                $staged = Join-Path $w.FullName 'Contents\mods'
+                foreach ($d in Get-ChildItem -LiteralPath $staged -Directory -ErrorAction SilentlyContinue) {
+                    $wid = Get-PzModInfoId $d.FullName
+                    $kept += if ($wid) { $wid } else { $d.Name }
+                }
+            }
+        }
         $modsLineIds = @($candidates | Where-Object { $kept -cnotcontains $_ } | Select-Object -Unique)
         if ($isServer -and $modsLineIds.Count -gt 0) {
             Update-PzModsLine $t $ServerName $modsLineIds $false $tag $DryRun
         }
+        if ($isClient -and $modsLineIds.Count -gt 0) { Update-PzDefaultMods $t $modsLineIds $false $tag $DryRun }
         continue
     }
 
@@ -357,8 +396,9 @@ foreach ($t in $targets) {
         $modsLineIds += $s.Id
     }
 
-    # --- Server mod list: the ModIds now in place (not those skipped above) ----------------
+    # --- Server or client mod list: the ModIds now in place (not those skipped above) ----------------
     if ($isServer -and $modsLineIds.Count -gt 0) { Update-PzModsLine $t $ServerName $modsLineIds $true $tag $DryRun }
+    if ($isClient -and $modsLineIds.Count -gt 0) { Update-PzDefaultMods $t $modsLineIds $true $tag $DryRun }
 }
 
 exit 0   # don't leak robocopy's exit codes

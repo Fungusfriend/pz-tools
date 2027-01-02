@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Fungusfriend
 # SPDX-License-Identifier: MIT
-# Version: 1.1.0
+# Version: 1.2.0
 
 <#
 .SYNOPSIS
@@ -43,7 +43,15 @@
   else common\'s, else the top-level one), which the game goes by, not the folder name. New ids go at the end;
   other entries and their order stay. Skipped, with a warning, when the ini doesn't exist yet (start the server
   once) or that server is running: a running server writes its ini from memory and would undo the change.
-  -SkipModsLine leaves Mods= alone.
+
+  For each target that is a dev client profile (PZ-Dev, or PZ-Dev-NoSteam-A, -B, or -C under the dev root), the ids
+  are also turned on (or with -Remove, off) in <CacheDir>\mods\default.txt, the list of active mods that the main
+  menu's Mods screen edits and new single player games start with. Same rules: new ids at the end, the rest stays.
+  Skipped, with a warning, when the file doesn't exist yet (start the game once) or a game with that profile is
+  running. Existing saves don't change: each has its own list (Load, pick the save, then its mods). A client that
+  joins a server loads the server's mods, whatever its own list says.
+
+  -SkipModsLine leaves both Mods= and default.txt alone.
 
   With a -Ref that looks like a release tag (v followed by a digit, e.g. v1.2.0), it warns when a mod's mod.info
   (the same one as for the id) at that ref has no modversion=, or one that differs from the tag without its v.
@@ -87,7 +95,8 @@ param(
     [switch]$NoSteam,
 
     # Folder holding the default dev profiles. Default: $env:PZ_DEV_ROOT, else C:\Development (PzPaths.ps1).
-    # With -CacheDir, used only to tell which targets are the dev server profiles (for Mods=).
+    # With -CacheDir, used only to tell which targets are the dev server profiles (for Mods=) or dev client
+    # profiles (for their active mods).
     [string]$DevRoot,
 
     # Undeploy: delete the mods' deployed copies from the profiles instead of copying them.
@@ -96,7 +105,7 @@ param(
     # Server name (the -servername launch option) whose <ServerName>.ini gets the Mods= change.
     [string]$ServerName = 'servertest',
 
-    # Don't change Mods= in the dev server profiles' ini.
+    # Don't change Mods= in the dev server profiles' ini, nor the dev client profiles' active mods.
     [switch]$SkipModsLine,
 
     [switch]$DryRun
@@ -106,6 +115,7 @@ $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot 'PzPaths.ps1')
 . (Join-Path $PSScriptRoot 'PzServerIni.ps1')
+. (Join-Path $PSScriptRoot 'PzClientMods.ps1')
 
 if ($Remove -and $Ref) { throw "-Ref has no effect with -Remove. Leave it out." }
 
@@ -196,9 +206,13 @@ $targets = @(foreach ($c in $CacheDir) {
     $t
 })
 
-# --- Dev server profiles among the targets: their ini gets the Mods= change -----------
+# --- Dev profiles whose mod list changes: the servers' Mods=, the clients' active mods -----------
 $serverTargets = @()
-if (-not $SkipModsLine) { $serverTargets = @(Get-PzServerTargets $targets $DevRoot $ServerName) }
+$clientTargets = @()
+if (-not $SkipModsLine) {
+    $serverTargets = @(Get-PzServerTargets $targets $DevRoot $ServerName)
+    $clientTargets = @(Get-PzClientTargets $targets $DevRoot)
+}
 
 # A mirror into a junction or symbolic link would write into its target (e.g. Steam's Workshop download made
 # available by Link-PzWorkshopMods.ps1) and /MIR would delete files there.
@@ -277,6 +291,7 @@ if ($Remove) {
     foreach ($d in $doomed) { Remove-Deployed $d.Path $d.Name }
     foreach ($u in $undeployed) {
         foreach ($s in $serverTargets) { Update-PzModsLine $s $ServerName $u.Ids $false "[$($u.Name)]" $DryRun }
+        foreach ($c in $clientTargets) { Update-PzDefaultMods $c $u.Ids $false "[$($u.Name)]" $DryRun }
     }
     exit 0
 }
@@ -388,8 +403,9 @@ foreach ($m in $Mod) {
             }
         }
 
-        # --- Server mod list ---------------------------------------------------
+        # --- Server and client mod lists ---------------------------------------
         foreach ($s in $serverTargets) { Update-PzModsLine $s $ServerName $infoIds $true "[$m]" $DryRun }
+        foreach ($c in $clientTargets) { Update-PzDefaultMods $c $infoIds $true "[$m]" $DryRun }
     }
     finally {
         if ($tmp -and (Test-Path -LiteralPath $tmp)) { Remove-Item -LiteralPath $tmp -Recurse -Force }

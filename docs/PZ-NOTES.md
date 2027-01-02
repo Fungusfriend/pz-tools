@@ -37,7 +37,8 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   profile. `-CacheDir` picks one. `-Remove` undeploys: it deletes only the folders a deploy of that mod writes, e.g. to
   repro a vanilla bug. Both also add the mod's ids to, or take them out of, `Mods=` in the dev servers'
   `Server\servertest.ini`, but only while that server is stopped: a running server writes its ini back from memory.
-  `-SkipModsLine` leaves it.
+  In the dev client profiles they write to (the non-Steam clients too), they turn the mods on or off for new single
+  player games (`mods\default.txt`), while that client is closed. `-SkipModsLine` leaves both lists.
 - Dev folders (profiles, bytecode dump) all sit under one dev root, `C:\Development` by default. To move them, move the
   folders, then set the user environment variable `PZ_DEV_ROOT` (or change the default in `scripts\PzPaths.ps1`) and
   fix the `-cachedir` paths in the launch shortcuts. Scripts stop with an error if the root doesn't exist. Docs show
@@ -49,7 +50,7 @@ profiles and the bytecode dumps are kept. It's the default; see the Layout secti
   `<profile>\Workshop`, so deploy with `scripts\Deploy-PzMods.ps1 <ModName> -NoSteam`, which targets separate non-Steam profiles. Workshop
   mods for those profiles: `scripts\Link-PzWorkshopMods.ps1 <item id>` (junctions to Steam's download; `-Copy` to
   copy). Like a deploy, it adds the mods' ids to the non-Steam server's `Mods=` (`-Remove` takes them out) while that
-  server is stopped.
+  server is stopped, and turns the mods on (or off) for new single player games in each closed non-Steam client.
 - Data from the game's scripts without playing: a dedicated server loads every mod's scripts and its `shared` and
   `server` Lua, then fires `OnGameBoot`, all before it loads a world or opens its ports (`GameServer.main` and
   `doMinimumInit`, build 27379912). It only checksums `client` Lua. So a mod can write a file from `OnGameBoot` and the
@@ -253,6 +254,12 @@ the build it was checked against: re-check it after a game update.
   saves that order for the client's own mod list (single player). A server's `Mods=` is never reordered, so in
   multiplayer only the order written there counts. Use them as a hint for players, and don't rely on them where
   order matters: make the code work in either order, or say the order on the Workshop page.
+- **Single player: each save has its own mod list** (`ActiveModsFile`, `ZomboidFileSystem.loadMods`, `MainScreen.lua`, and
+  `ModSelectorModel.lua`, build 27379912). `<profile>\mods\default.txt` holds the mods turned on in the main menu's Mods
+  screen, and a new game starts with those. A save keeps its own in `mods.txt` in its folder, and loads with that list.
+  So turning a mod on, or deploying it, doesn't add it to an existing save: change the save's mods from the Load screen.
+  The game reads `default.txt` when it starts and when a game exits to the main menu, and writes it when the Mods
+  screen's changes are accepted. A client that joins a server loads the server's mods instead.
 - **`Mods=` takes the `mod.info` id, not the folder name** (`ZomboidFileSystem.searchForModInfo`,
   `ChooseGameInfo.readModInfoAux`, `ZomboidFileSystem.getModVersionDirName`, build 26486631). The game reads each mod
   folder's `mod.info` and maps its `id=` to the folder, and looks up each `Mods=` entry by that id. A mod's folder
